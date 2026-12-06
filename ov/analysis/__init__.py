@@ -30,8 +30,17 @@ def load_builtin_analyzers() -> None:
     Safe to call repeatedly. Invoked once at the bottom of this module so the
     registry is fully populated on import (no order-dependent gaps).
     """
-    from .arch import api, bundles, dependencies, framework, graphql, rendering  # noqa: F401
-    from .ux import a11y, contrast_focus, cwv, forms, heuristics, metrics  # noqa: F401
+    from .arch import (
+        api,
+        bundles,
+        dependencies,
+        framework,
+        graphql,
+        realtime,
+        rendering,
+        storage,
+    )  # noqa: F401
+    from .ux import a11y, contrast_focus, cwv, forms, heuristics, metrics, perf_timing  # noqa: F401
 
 
 load_builtin_analyzers()
