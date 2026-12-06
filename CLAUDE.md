@@ -70,9 +70,10 @@ primitives. Phase 2 = deterministic analysis + reports + Node sidecar. Phase 3 =
 host-agent skills + evidence bundle + reliability passes. Phase 4 = in-package
 agents (shipped) + **review-mode own-target diffing** (shipped:
 `ov/analysis/diff.py` → `ov.diff`; `RunDiff`/`FindingDelta` in `base.py`; drift in
-the `40_review_audit` section + a regression synopsis). Remaining Phase-4 depth
-(source-map recovery, GraphQL introspection, Lighthouse, full WS/perf/storage) is
-deferred (issue #13).
+the `40_review_audit` section + a regression synopsis). Phase-4 depth (issue #13):
+source-map recovery, GraphQL introspection and the recorded-data WS/perf/storage
+analyzers (`arch/realtime.py`, `arch/storage.py`, `ux/perf_timing.py`) are shipped;
+Lighthouse (needs a browser) and deeper live capture remain.
 
 ## Running things
 
