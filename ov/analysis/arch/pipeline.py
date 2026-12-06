@@ -14,7 +14,7 @@ from ..context import AnalysisContext, AnalyzerOutput
 from ..run import merge_output
 
 #: Canonical arch stage order (fingerprint detection -> bundle recovery -> API synthesis).
-ARCH_STAGES = ("rendering", "framework", "bundles", "api_surface", "dependencies")
+ARCH_STAGES = ("rendering", "framework", "bundles", "api_surface", "graphql_introspection", "dependencies")
 
 
 def run_arch_pipeline(ctx: AnalysisContext) -> AnalyzerOutput:
