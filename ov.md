@@ -1,4 +1,4 @@
-> built 2026-12-06 11:09 UTC from b68a7c8 (main) · ov 0.1.6. Details: build_info.json
+> built 2026-12-06 15:15 UTC from d3a9aea (main) · ov 0.1.7. Details: build_info.json
 
 # index.html.md
 
@@ -1324,16 +1324,18 @@ in the optional Node sidecar; everything degrades gracefully without it.
 
 ### Modules
 
-| [`api`](_autosummary/ov.analysis.arch.api.html.md#module-ov.analysis.arch.api)                   | API-surface synthesis: merge schemas across journeys, classify, detect auth (D2 §4).       |
-|----------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
-| [`bundles`](_autosummary/ov.analysis.arch.bundles.html.md#module-ov.analysis.arch.bundles)           | Source-map detection + recovery -- the decisive bimodal lever (D2).                        |
-| [`dependencies`](_autosummary/ov.analysis.arch.dependencies.html.md#module-ov.analysis.arch.dependencies) | Dependency inventory + known-vulnerability flags (D2).                                     |
-| [`framework`](_autosummary/ov.analysis.arch.framework.html.md#module-ov.analysis.arch.framework)       | Framework / bundler / state-management / routing enrichment (D2 §5).                       |
-| [`graphql`](_autosummary/ov.analysis.arch.graphql.html.md#module-ov.analysis.arch.graphql)           | GraphQL introspection synthesis: a recorded introspection response -> `api_surface` (#13). |
-| [`pipeline`](_autosummary/ov.analysis.arch.pipeline.html.md#module-ov.analysis.arch.pipeline)         | The arch pipeline as a composable transform (§6: fingerprint -> bundles -> api).           |
-| [`rendering`](_autosummary/ov.analysis.arch.rendering.html.md#module-ov.analysis.arch.rendering)       | Rendering-model classifier: CSR vs SSR/SSG via raw-HTML-vs-rendered-DOM diff (D2).         |
-| [`sidecar`](_autosummary/ov.analysis.arch.sidecar.html.md#module-ov.analysis.arch.sidecar)           | Python facade over the Node reverse-engineering sidecar (§6.1, D2).                        |
-| [`sourcemaps`](_autosummary/ov.analysis.arch.sourcemaps.html.md#module-ov.analysis.arch.sourcemaps)     | Pure source-map recovery: original file tree + `node_modules` versions (D2).               |
+| [`api`](_autosummary/ov.analysis.arch.api.html.md#module-ov.analysis.arch.api)                   | API-surface synthesis: merge schemas across journeys, classify, detect auth (D2 §4).               |
+|----------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------|
+| [`bundles`](_autosummary/ov.analysis.arch.bundles.html.md#module-ov.analysis.arch.bundles)           | Source-map detection + recovery -- the decisive bimodal lever (D2).                                |
+| [`dependencies`](_autosummary/ov.analysis.arch.dependencies.html.md#module-ov.analysis.arch.dependencies) | Dependency inventory + known-vulnerability flags (D2).                                             |
+| [`framework`](_autosummary/ov.analysis.arch.framework.html.md#module-ov.analysis.arch.framework)       | Framework / bundler / state-management / routing enrichment (D2 §5).                               |
+| [`graphql`](_autosummary/ov.analysis.arch.graphql.html.md#module-ov.analysis.arch.graphql)           | GraphQL introspection synthesis: a recorded introspection response -> `api_surface` (#13).         |
+| [`pipeline`](_autosummary/ov.analysis.arch.pipeline.html.md#module-ov.analysis.arch.pipeline)         | The arch pipeline as a composable transform (§6: fingerprint -> bundles -> api).                   |
+| [`realtime`](_autosummary/ov.analysis.arch.realtime.html.md#module-ov.analysis.arch.realtime)         | WebSocket shape synthesis: recorded frames -> `arch_fact` findings (#13).                          |
+| [`rendering`](_autosummary/ov.analysis.arch.rendering.html.md#module-ov.analysis.arch.rendering)       | Rendering-model classifier: CSR vs SSR/SSG via raw-HTML-vs-rendered-DOM diff (D2).                 |
+| [`sidecar`](_autosummary/ov.analysis.arch.sidecar.html.md#module-ov.analysis.arch.sidecar)           | Python facade over the Node reverse-engineering sidecar (§6.1, D2).                                |
+| [`sourcemaps`](_autosummary/ov.analysis.arch.sourcemaps.html.md#module-ov.analysis.arch.sourcemaps)     | Pure source-map recovery: original file tree + `node_modules` versions (D2).                       |
+| [`storage`](_autosummary/ov.analysis.arch.storage.html.md#module-ov.analysis.arch.storage)           | Client-state analysis: recorded `storage` snapshots -> architecture and robustness findings (#13). |
 
 
 # _autosummary/ov.analysis.arch.pipeline.html.md
@@ -1358,7 +1360,7 @@ that want architecture facts without the full UX pass.
 | [`run_arch_pipeline`](_autosummary/ov.analysis.arch.pipeline.html.md#ov.analysis.arch.pipeline.run_arch_pipeline)(ctx)   | Run the arch-lens analyzers in dependency order; return one merged output.   |
 |---------------------------------------------------------------------------|------------------------------------------------------------------------------|
 
-### ov.analysis.arch.pipeline.ARCH_STAGES *= ('rendering', 'framework', 'bundles', 'api_surface', 'graphql_introspection', 'dependencies')*
+### ov.analysis.arch.pipeline.ARCH_STAGES *= ('rendering', 'framework', 'bundles', 'api_surface', 'graphql_introspection', 'realtime', 'storage', 'dependencies')*
 
 Canonical arch stage order (fingerprint detection -> bundle recovery -> API synthesis).
 
@@ -1368,6 +1370,103 @@ Run the arch-lens analyzers in dependency order; return one merged output.
 
 * **Return type:**
   [`AnalyzerOutput`](_autosummary/ov.analysis.context.html.md#ov.analysis.context.AnalyzerOutput)
+
+
+# _autosummary/ov.analysis.arch.realtime.html.md
+
+# ov.analysis.arch.realtime
+
+WebSocket shape synthesis: recorded frames -> `arch_fact` findings (#13).
+
+The `websocket` probe records each socket’s URL, its sent/received frames and
+whether it closed. This analyzer reads that recording (no live socket) and says
+what the realtime layer *is*: the wire protocol (`graphql-ws`, `socket.io`,
+JSON-RPC, STOMP, plain JSON or binary), the message vocabulary (the values of a
+frame’s `type` / `event` / `action` / `op` / `method` key) per direction
+and the traffic shape. One `arch_fact` per socket; no new shapes (it is a
+[`Finding`](_autosummary/ov.base.html.md#ov.base.Finding), its details in `metric_detail`).
+
+### Module Attributes
+
+| [`MESSAGE_KEYS`](_autosummary/ov.analysis.arch.realtime.html.md#ov.analysis.arch.realtime.MESSAGE_KEYS)         | Keys whose string value names a message, in the order they are tried.   |
+|-----------------------------------------------------------------------|-------------------------------------------------------------------------|
+| [`GRAPHQL_WS_HANDSHAKE`](_autosummary/ov.analysis.arch.realtime.html.md#ov.analysis.arch.realtime.GRAPHQL_WS_HANDSHAKE) | Message names that identify a protocol, when a frame carries one.       |
+| [`MAX_NAMES`](_autosummary/ov.analysis.arch.realtime.html.md#ov.analysis.arch.realtime.MAX_NAMES)            | Most distinct message names listed per direction.                       |
+| [`PROTOCOL_CONFIDENCE`](_autosummary/ov.analysis.arch.realtime.html.md#ov.analysis.arch.realtime.PROTOCOL_CONFIDENCE)  | Confidence of a protocol read from the frames themselves.               |
+
+### Functions
+
+| [`analyze_realtime`](_autosummary/ov.analysis.arch.realtime.html.md#ov.analysis.arch.realtime.analyze_realtime)(ctx)   | One `arch_fact` per recorded WebSocket: what protocol it speaks and what it says.          |
+|--------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
+| [`describe_socket`](_autosummary/ov.analysis.arch.realtime.html.md#ov.analysis.arch.realtime.describe_socket)(socket) | The shape of one recorded socket (pure): protocol, per-direction counts and message names. |
+| [`message_name`](_autosummary/ov.analysis.arch.realtime.html.md#ov.analysis.arch.realtime.message_name)(payload)   | The name a frame's payload gives its message, if any (pure).                               |
+| [`protocol_of`](_autosummary/ov.analysis.arch.realtime.html.md#ov.analysis.arch.realtime.protocol_of)(frames)     | The wire protocol the frames speak (pure); one of `_PROTOCOLS`.                            |
+
+### ov.analysis.arch.realtime.GRAPHQL_WS_HANDSHAKE *= frozenset({'connection_ack', 'connection_init'})*
+
+Message names that identify a protocol, when a frame carries one.
+
+### ov.analysis.arch.realtime.MAX_NAMES *= 20*
+
+Most distinct message names listed per direction.
+
+### ov.analysis.arch.realtime.MESSAGE_KEYS *= ('type', 'event', 'action', 'op', 'method', 'cmd')*
+
+Keys whose string value names a message, in the order they are tried.
+
+### ov.analysis.arch.realtime.PROTOCOL_CONFIDENCE *= 0.7*
+
+Confidence of a protocol read from the frames themselves.
+
+### ov.analysis.arch.realtime.analyze_realtime(ctx)
+
+One `arch_fact` per recorded WebSocket: what protocol it speaks and what it says.
+
+* **Return type:**
+  [`AnalyzerOutput`](_autosummary/ov.analysis.context.html.md#ov.analysis.context.AnalyzerOutput)
+
+### ov.analysis.arch.realtime.describe_socket(socket)
+
+The shape of one recorded socket (pure): protocol, per-direction counts and message names.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
+
+### ov.analysis.arch.realtime.message_name(payload)
+
+The name a frame’s payload gives its message, if any (pure).
+
+```pycon
+>>> message_name('{"type": "subscribe", "id": "1"}')
+'subscribe'
+>>> message_name('42["chat",{"a":1}]')
+'chat'
+>>> message_name("plain text") is None
+True
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+### ov.analysis.arch.realtime.protocol_of(frames)
+
+The wire protocol the frames speak (pure); one of `_PROTOCOLS`.
+
+```pycon
+>>> protocol_of([{"dir": "sent", "payload": '{"type": "connection_init"}'}])
+'graphql-ws'
+>>> protocol_of([{"dir": "recv", "payload": '0{"sid":"x","pingInterval":25000}'}])
+'socket.io'
+>>> protocol_of([{"dir": "sent", "payload": '{"jsonrpc": "2.0", "method": "ping"}'}])
+'json-rpc'
+>>> protocol_of([{"dir": "recv", "payload": {"binary": True, "len": 4}}])
+'binary'
+>>> protocol_of([])
+'none'
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 
 # _autosummary/ov.analysis.arch.rendering.html.md
@@ -1672,6 +1771,92 @@ True
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+
+# _autosummary/ov.analysis.arch.storage.html.md
+
+# ov.analysis.arch.storage
+
+Client-state analysis: recorded `storage` snapshots -> architecture and robustness findings (#13).
+
+The `storage` probe keeps the *shape* of client state (key names, value lengths,
+cookie flags, IndexedDB names; values are redacted by default). This analyzer reads
+those recordings (no browser) and emits, as plain :class:
+
+```
+`
+```
+
+~ov.base.Finding\`s:
+
+- one `arch_fact` (`arch.client_state`): what the app keeps on the client;
+- `risk` findings (category `robustness`): credential-looking keys in web storage
+  (readable by any script on the page), session-looking cookies without `HttpOnly`
+  or `Secure`, and oversized entries.
+
+A cookie flag that was not recorded (`None`) is never reported as missing.
+
+### Module Attributes
+
+| [`SENSITIVE_NAME`](_autosummary/ov.analysis.arch.storage.html.md#ov.analysis.arch.storage.SENSITIVE_NAME)    | Names that suggest a credential or session (matched case-insensitively against a key or cookie name).   |
+|--------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
+| [`LARGE_ENTRY_CHARS`](_autosummary/ov.analysis.arch.storage.html.md#ov.analysis.arch.storage.LARGE_ENTRY_CHARS) | storage is synchronous and capped.                                                                      |
+| [`MAX_NAMES`](_autosummary/ov.analysis.arch.storage.html.md#ov.analysis.arch.storage.MAX_NAMES)         | Most names listed in a finding's text.                                                                  |
+
+### Functions
+
+| [`analyze_storage`](_autosummary/ov.analysis.arch.storage.html.md#ov.analysis.arch.storage.analyze_storage)(ctx)         | Client-state footprint plus the hygiene risks a recorded snapshot can show.       |
+|-------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
+| [`summarize_storage`](_autosummary/ov.analysis.arch.storage.html.md#ov.analysis.arch.storage.summarize_storage)(snapshots) | Merge storage snapshots (one per captured state) into one footprint (pure).       |
+| [`value_length`](_autosummary/ov.analysis.arch.storage.html.md#ov.analysis.arch.storage.value_length)(value)          | The length of a stored value, reading a `<redacted:N>` placeholder as `N` (pure). |
+
+### ov.analysis.arch.storage.LARGE_ENTRY_CHARS *= 50000*
+
+storage is synchronous and capped.
+
+* **Type:**
+  A web-storage value this long (characters) is worth a finding
+
+### ov.analysis.arch.storage.MAX_NAMES *= 20*
+
+Most names listed in a finding’s text.
+
+### ov.analysis.arch.storage.SENSITIVE_NAME *= re.compile('token|jwt|auth(?!or)|session|sessid|secret|passw|bearer|credential', re.IGNORECASE)*
+
+Names that suggest a credential or session (matched case-insensitively against a key or cookie name).
+
+### ov.analysis.arch.storage.analyze_storage(ctx)
+
+Client-state footprint plus the hygiene risks a recorded snapshot can show.
+
+* **Return type:**
+  [`AnalyzerOutput`](_autosummary/ov.analysis.context.html.md#ov.analysis.context.AnalyzerOutput)
+
+### ov.analysis.arch.storage.summarize_storage(snapshots)
+
+Merge storage snapshots (one per captured state) into one footprint (pure).
+
+```pycon
+>>> s = summarize_storage([{"localStorage": {"a": "<redacted:4>"}, "cookies": [{"name": "c", "domain": "x"}]},
+...                        {"localStorage": {"a": "<redacted:9>", "b": "x"}}])
+>>> s["localStorage"], [c["name"] for c in s["cookies"]]
+({'a': 9, 'b': 1}, ['c'])
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
+
+### ov.analysis.arch.storage.value_length(value)
+
+The length of a stored value, reading a `<redacted:N>` placeholder as `N` (pure).
+
+```pycon
+>>> value_length("<redacted:120>"), value_length("abc"), value_length(None)
+(120, 3, 0)
+```
+
+* **Return type:**
+  [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
 
 # _autosummary/ov.analysis.context.html.md
@@ -2468,6 +2653,7 @@ The hard honesty constraint (D3) lives here: automated tooling catches only
 | [`forms`](_autosummary/ov.analysis.ux.forms.html.md#module-ov.analysis.ux.forms)                   | Form-records analyzer: the state-changing actions a page offers, and what guards them (#21). |
 | [`heuristics`](_autosummary/ov.analysis.ux.heuristics.html.md#module-ov.analysis.ux.heuristics)         | Heuristic analyzer: the automatable subset of Nielsen / cognitive-walkthrough (D3 §6).       |
 | [`metrics`](_autosummary/ov.analysis.ux.metrics.html.md#module-ov.analysis.ux.metrics)               | Journey-metrics analyzer: form friction, backtracking, and journey summary (D3 §5).          |
+| [`perf_timing`](_autosummary/ov.analysis.ux.perf_timing.html.md#module-ov.analysis.ux.perf_timing)       | Load-timing and runtime-cost analysis of the recorded `perf` snapshots (#13).                |
 | [`severity`](_autosummary/ov.analysis.ux.severity.html.md#module-ov.analysis.ux.severity)             | Severity scoring: `score = impact_tier x reach` (D3 §1).                                     |
 
 
@@ -2511,6 +2697,97 @@ True
 
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+
+# _autosummary/ov.analysis.ux.perf_timing.html.md
+
+# ov.analysis.ux.perf_timing
+
+Load-timing and runtime-cost analysis of the recorded `perf` snapshots (#13).
+
+Beyond the Core Web Vitals the `cwv` analyzer reads, a `perf` snapshot holds
+Navigation Timing, paint entries and (on Chromium) `Performance.getMetrics`. This
+analyzer turns them into `Finding`s: a slow load event or first
+contentful paint (initial-load only, so provisional, as in ``cwv``), a large DOM, and
+JS heap growth across the run’s snapshots (a leak hint, needs human review).
+
+### Module Attributes
+
+| [`LOAD_MS`](_autosummary/ov.analysis.ux.perf_timing.html.md#ov.analysis.ux.perf_timing.LOAD_MS)           | `cwv` owns LCP).                                                                                             |
+|--------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------|
+| [`FCP_MS`](_autosummary/ov.analysis.ux.perf_timing.html.md#ov.analysis.ux.perf_timing.FCP_MS)            | web.dev's "good" bound.                                                                                      |
+| [`DOM_NODES`](_autosummary/ov.analysis.ux.perf_timing.html.md#ov.analysis.ux.perf_timing.DOM_NODES)         | DOM node count past which Lighthouse's `dom-size` audit fails.                                               |
+| [`HEAP_GROWTH_RATIO`](_autosummary/ov.analysis.ux.perf_timing.html.md#ov.analysis.ux.perf_timing.HEAP_GROWTH_RATIO) | Heap growth between the first and last snapshot (ratio) that is reported, with at least this many snapshots. |
+| [`HEAP_FLOOR_BYTES`](_autosummary/ov.analysis.ux.perf_timing.html.md#ov.analysis.ux.perf_timing.HEAP_FLOOR_BYTES)  | A heap smaller than this (bytes) is not worth a finding whatever its growth.                                 |
+
+### Functions
+
+| [`analyze_perf_timing`](_autosummary/ov.analysis.ux.perf_timing.html.md#ov.analysis.ux.perf_timing.analyze_perf_timing)(ctx)   | Findings for a slow load, a large DOM and heap growth, from the recorded perf snapshots.   |
+|-----------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
+| [`heap_growth`](_autosummary/ov.analysis.ux.perf_timing.html.md#ov.analysis.ux.perf_timing.heap_growth)(heaps)         | Last over first heap size when the series is long enough and big enough (pure).            |
+| [`timing_metrics`](_autosummary/ov.analysis.ux.perf_timing.html.md#ov.analysis.ux.perf_timing.timing_metrics)(payload)    | `{load, fcp, dom_nodes, heap}` from one perf payload (pure).                               |
+
+### ov.analysis.ux.perf_timing.DOM_NODES *= 1400.0*
+
+DOM node count past which Lighthouse’s `dom-size` audit fails.
+
+### ov.analysis.ux.perf_timing.FCP_MS *= 1800.0*
+
+web.dev’s “good” bound.
+
+* **Type:**
+  First Contentful Paint, in ms
+
+### ov.analysis.ux.perf_timing.HEAP_FLOOR_BYTES *= 10000000*
+
+A heap smaller than this (bytes) is not worth a finding whatever its growth.
+
+### ov.analysis.ux.perf_timing.HEAP_GROWTH_RATIO *= 2.0*
+
+Heap growth between the first and last snapshot (ratio) that is reported, with at least this many snapshots.
+
+### ov.analysis.ux.perf_timing.LOAD_MS *= 4000.0*
+
+`cwv` owns LCP).
+
+* **Type:**
+  Load event end, in ms, past which the load is reported (a generous bound
+
+### ov.analysis.ux.perf_timing.analyze_perf_timing(ctx)
+
+Findings for a slow load, a large DOM and heap growth, from the recorded perf snapshots.
+
+* **Return type:**
+  [`AnalyzerOutput`](_autosummary/ov.analysis.context.html.md#ov.analysis.context.AnalyzerOutput)
+
+### ov.analysis.ux.perf_timing.heap_growth(heaps)
+
+Last over first heap size when the series is long enough and big enough (pure).
+
+```pycon
+>>> heap_growth([20e6, 30e6, 50e6])
+2.5
+>>> heap_growth([20e6, 50e6]) is None
+True
+```
+
+* **Return type:**
+  [`float`](https://docs.python.org/3/builtins/functions.html#float) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+### ov.analysis.ux.perf_timing.timing_metrics(payload)
+
+`{load, fcp, dom_nodes, heap}` from one perf payload (pure).
+
+```pycon
+>>> timing_metrics({"navigation": {"load": 5200}, "paints": {"first-contentful-paint": 900},
+...                 "cdp_metrics": {"Nodes": 2000, "JSHeapUsedSize": 3e6}})
+{'load': 5200, 'fcp': 900, 'dom_nodes': 2000, 'heap': 3000000.0}
+>>> timing_metrics({})
+{'load': None, 'fcp': None, 'dom_nodes': None, 'heap': None}
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`float`](https://docs.python.org/3/builtins/functions.html#float) | [`None`](https://docs.python.org/3/builtins/constants.html#None)]
 
 
 # _autosummary/ov.analysis.ux.severity.html.md
@@ -4895,16 +5172,18 @@ True
 
 # About this build
 
-This documentation was built on **2026-12-06 11:09 UTC** from commit <a href="https://github.com/thorwhalen/ov/commit/b68a7c8339e8a1410ba13dc903630ff4e91df173"><code>b68a7c8</code></a> on branch <code>main</code>, for **ov 0.1.6** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-06 15:15 UTC** from commit <a href="https://github.com/thorwhalen/ov/commit/d3a9aea2182b9404a9bf7251e022e53a0245e819"><code>d3a9aea</code></a> on branch <code>main</code>, for **ov 0.1.7** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.1.7) is behind the latest release on PyPI (0.1.8): `pip install ov` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                      |
 |---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/ov/commit/b68a7c8339e8a1410ba13dc903630ff4e91df173"><code>b68a7c8339e8a1410ba13dc903630ff4e91df173</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/ov/commit/d3a9aea2182b9404a9bf7251e022e53a0245e819"><code>d3a9aea2182b9404a9bf7251e022e53a0245e819</code></a> |
 | Branch              | <code>main</code>                                                                                                                                    |
 | Tags at this commit | none                                                                                                                                                 |
 | Working tree        | clean                                                                                                                                                |
@@ -4915,9 +5194,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/ov</code>                                                                 |
-| Run          | <a href="https://github.com/thorwhalen/ov/actions/runs/47642172086">47642172086</a>        |
+| Run          | <a href="https://github.com/thorwhalen/ov/actions/runs/47665663778">47665663778</a>        |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>b68a7c8339e8a1410ba13dc903630ff4e91df173</code> (in the history of the built commit) |
+| Event commit | <code>d3a9aea2182b9404a9bf7251e022e53a0245e819</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -4942,13 +5221,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/ov/0.1.6/">0.1.6</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/ov/0.1.8/">0.1.8</a>, newer than the documented version (0.1.7).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/ov && cd ov
-git checkout b68a7c8339e8a1410ba13dc903630ff4e91df173
+git checkout d3a9aea2182b9404a9bf7251e022e53a0245e819
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

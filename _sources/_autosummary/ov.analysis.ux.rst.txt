@@ -16,4 +16,5 @@ ov.analysis.ux
    forms
    heuristics
    metrics
+   perf_timing
    severity

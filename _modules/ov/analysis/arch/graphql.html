@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=6e0256f3"></script>
+    <script src="../../../../_static/documentation_options.js?v=ca7ad2ea"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.6" />
+  <meta name="docsearch:version" content="0.1.7" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -773,14 +773,21 @@ window.runMermaid = runMermaid;</script>
         <span class="k">return</span> <span class="kc">None</span>
     <span class="n">data</span> <span class="o">=</span> <span class="n">payload</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"data"</span><span class="p">,</span> <span class="n">payload</span><span class="p">)</span>
     <span class="n">schema</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"__schema"</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
-    <span class="k">return</span> <span class="n">schema</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">schema</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">schema</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"types"</span><span class="p">),</span> <span class="nb">list</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span></div>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">schema</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">schema</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">schema</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"types"</span><span class="p">),</span> <span class="nb">list</span><span class="p">)</span>
+        <span class="k">else</span> <span class="kc">None</span>
+    <span class="p">)</span></div>
 
 
 
 <div class="viewcode-block" id="type_to_schema">
 <a class="viewcode-back" href="../../../../_autosummary/ov.analysis.arch.graphql.html#ov.analysis.arch.graphql.type_to_schema">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">type_to_schema</span><span class="p">(</span>
-    <span class="n">type_ref</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">types</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]],</span> <span class="o">*</span><span class="p">,</span> <span class="n">depth</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">MAX_TYPE_DEPTH</span><span class="p">,</span>
+    <span class="n">type_ref</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">types</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]],</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">depth</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">MAX_TYPE_DEPTH</span><span class="p">,</span>
     <span class="n">nullable</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""A GraphQL type reference as JSON Schema (pure); nullable unless wrapped in ``NON_NULL``.</span>
@@ -795,14 +802,19 @@ window.runMermaid = runMermaid;</script>
     <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"NON_NULL"</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">type_to_schema</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ofType"</span><span class="p">),</span> <span class="n">types</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="n">depth</span><span class="p">,</span> <span class="n">nullable</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"LIST"</span><span class="p">:</span>
-        <span class="n">core</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"array"</span><span class="p">,</span> <span class="s2">"items"</span><span class="p">:</span> <span class="n">type_to_schema</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ofType"</span><span class="p">),</span> <span class="n">types</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="n">depth</span><span class="p">)}</span>
+        <span class="n">core</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"array"</span><span class="p">,</span>
+            <span class="s2">"items"</span><span class="p">:</span> <span class="n">type_to_schema</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ofType"</span><span class="p">),</span> <span class="n">types</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="n">depth</span><span class="p">),</span>
+        <span class="p">}</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">core</span> <span class="o">=</span> <span class="n">_named_to_schema</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">types</span><span class="p">,</span> <span class="n">depth</span><span class="p">)</span>
     <span class="k">return</span> <span class="p">{</span><span class="s2">"anyOf"</span><span class="p">:</span> <span class="p">[</span><span class="n">core</span><span class="p">,</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"null"</span><span class="p">}]}</span> <span class="k">if</span> <span class="n">nullable</span> <span class="k">else</span> <span class="n">core</span></div>
 
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_named_to_schema</span><span class="p">(</span><span class="n">ref</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">types</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]],</span> <span class="n">depth</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_named_to_schema</span><span class="p">(</span>
+    <span class="n">ref</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">types</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]],</span> <span class="n">depth</span><span class="p">:</span> <span class="nb">int</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
     <span class="n">name</span> <span class="o">=</span> <span class="n">ref</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)</span>
     <span class="n">declared</span> <span class="o">=</span> <span class="n">types</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
     <span class="n">kind</span> <span class="o">=</span> <span class="n">ref</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"kind"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">declared</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"kind"</span><span class="p">)</span>
@@ -813,15 +825,31 @@ window.runMermaid = runMermaid;</script>
     <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"UNION"</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">depth</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
             <span class="k">return</span> <span class="p">{}</span>
-        <span class="k">return</span> <span class="p">{</span><span class="s2">"anyOf"</span><span class="p">:</span> <span class="p">[</span><span class="n">type_to_schema</span><span class="p">({</span><span class="s2">"kind"</span><span class="p">:</span> <span class="s2">"OBJECT"</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)},</span> <span class="n">types</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="n">depth</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">nullable</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-                          <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">declared</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"possibleTypes"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">()]}</span>
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s2">"anyOf"</span><span class="p">:</span> <span class="p">[</span>
+                <span class="n">type_to_schema</span><span class="p">(</span>
+                    <span class="p">{</span><span class="s2">"kind"</span><span class="p">:</span> <span class="s2">"OBJECT"</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)},</span>
+                    <span class="n">types</span><span class="p">,</span>
+                    <span class="n">depth</span><span class="o">=</span><span class="n">depth</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span>
+                    <span class="n">nullable</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+                <span class="p">)</span>
+                <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">declared</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"possibleTypes"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">()</span>
+            <span class="p">]</span>
+        <span class="p">}</span>
     <span class="k">if</span> <span class="n">kind</span> <span class="ow">in</span> <span class="n">_OBJECT_KINDS</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">depth</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
             <span class="k">return</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"object"</span><span class="p">}</span>
-        <span class="n">members</span> <span class="o">=</span> <span class="n">declared</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"inputFields"</span><span class="p">)</span> <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"INPUT_OBJECT"</span> <span class="k">else</span> <span class="n">declared</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"fields"</span><span class="p">)</span>
+        <span class="n">members</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">declared</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"inputFields"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"INPUT_OBJECT"</span>
+            <span class="k">else</span> <span class="n">declared</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"fields"</span><span class="p">)</span>
+        <span class="p">)</span>
         <span class="k">return</span> <span class="p">{</span>
             <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"object"</span><span class="p">,</span>
-            <span class="s2">"properties"</span><span class="p">:</span> <span class="p">{</span><span class="n">m</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]:</span> <span class="n">type_to_schema</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"type"</span><span class="p">),</span> <span class="n">types</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="n">depth</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">members</span> <span class="ow">or</span> <span class="p">()},</span>
+            <span class="s2">"properties"</span><span class="p">:</span> <span class="p">{</span>
+                <span class="n">m</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]:</span> <span class="n">type_to_schema</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"type"</span><span class="p">),</span> <span class="n">types</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="n">depth</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">members</span> <span class="ow">or</span> <span class="p">()</span>
+            <span class="p">},</span>
         <span class="p">}</span>
     <span class="k">return</span> <span class="p">{}</span>
 
@@ -834,24 +862,41 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    Root type names come from the schema's own ``queryType``/``mutationType``/``subscriptionType``,</span>
 <span class="sd">    falling back to the conventional ``Query``/``Mutation``/``Subscription``.</span>
 <span class="sd">    """</span>
-    <span class="n">types</span> <span class="o">=</span> <span class="p">{</span><span class="n">t</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]:</span> <span class="n">t</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">schema</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"types"</span><span class="p">,</span> <span class="p">())</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">)</span> <span class="ow">and</span> <span class="n">t</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)}</span>
-    <span class="n">declared</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Query"</span><span class="p">:</span> <span class="s2">"queryType"</span><span class="p">,</span> <span class="s2">"Mutation"</span><span class="p">:</span> <span class="s2">"mutationType"</span><span class="p">,</span> <span class="s2">"Subscription"</span><span class="p">:</span> <span class="s2">"subscriptionType"</span><span class="p">}</span>
+    <span class="n">types</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">t</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]:</span> <span class="n">t</span>
+        <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">schema</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"types"</span><span class="p">,</span> <span class="p">())</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">)</span> <span class="ow">and</span> <span class="n">t</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)</span>
+    <span class="p">}</span>
+    <span class="n">declared</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"Query"</span><span class="p">:</span> <span class="s2">"queryType"</span><span class="p">,</span>
+        <span class="s2">"Mutation"</span><span class="p">:</span> <span class="s2">"mutationType"</span><span class="p">,</span>
+        <span class="s2">"Subscription"</span><span class="p">:</span> <span class="s2">"subscriptionType"</span><span class="p">,</span>
+    <span class="p">}</span>
     <span class="n">ops</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">root</span> <span class="ow">in</span> <span class="n">_ROOTS</span><span class="p">:</span>
         <span class="n">root_name</span> <span class="o">=</span> <span class="p">(</span><span class="n">schema</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">declared</span><span class="p">[</span><span class="n">root</span><span class="p">])</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">root</span>
         <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="p">(</span><span class="n">types</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">root_name</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"fields"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">():</span>
             <span class="n">args</span> <span class="o">=</span> <span class="n">field</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"args"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">()</span>
-            <span class="n">ops</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
-                <span class="s2">"root"</span><span class="p">:</span> <span class="n">root</span><span class="p">,</span>
-                <span class="s2">"field"</span><span class="p">:</span> <span class="n">field</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span>
-                <span class="s2">"description"</span><span class="p">:</span> <span class="n">field</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"description"</span><span class="p">),</span>
-                <span class="s2">"args_schema"</span><span class="p">:</span> <span class="p">{</span>
-                    <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"object"</span><span class="p">,</span>
-                    <span class="s2">"properties"</span><span class="p">:</span> <span class="p">{</span><span class="n">a</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]:</span> <span class="n">type_to_schema</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"type"</span><span class="p">),</span> <span class="n">types</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">args</span><span class="p">},</span>
-                    <span class="s2">"required"</span><span class="p">:</span> <span class="p">[</span><span class="n">a</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">args</span> <span class="k">if</span> <span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"type"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"kind"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"NON_NULL"</span><span class="p">],</span>
-                <span class="p">},</span>
-                <span class="s2">"return_schema"</span><span class="p">:</span> <span class="n">type_to_schema</span><span class="p">(</span><span class="n">field</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"type"</span><span class="p">),</span> <span class="n">types</span><span class="p">),</span>
-            <span class="p">})</span>
+            <span class="n">ops</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="p">{</span>
+                    <span class="s2">"root"</span><span class="p">:</span> <span class="n">root</span><span class="p">,</span>
+                    <span class="s2">"field"</span><span class="p">:</span> <span class="n">field</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span>
+                    <span class="s2">"description"</span><span class="p">:</span> <span class="n">field</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"description"</span><span class="p">),</span>
+                    <span class="s2">"args_schema"</span><span class="p">:</span> <span class="p">{</span>
+                        <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"object"</span><span class="p">,</span>
+                        <span class="s2">"properties"</span><span class="p">:</span> <span class="p">{</span>
+                            <span class="n">a</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]:</span> <span class="n">type_to_schema</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"type"</span><span class="p">),</span> <span class="n">types</span><span class="p">)</span>
+                            <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">args</span>
+                        <span class="p">},</span>
+                        <span class="s2">"required"</span><span class="p">:</span> <span class="p">[</span>
+                            <span class="n">a</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]</span>
+                            <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">args</span>
+                            <span class="k">if</span> <span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"type"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"kind"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"NON_NULL"</span>
+                        <span class="p">],</span>
+                    <span class="p">},</span>
+                    <span class="s2">"return_schema"</span><span class="p">:</span> <span class="n">type_to_schema</span><span class="p">(</span><span class="n">field</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"type"</span><span class="p">),</span> <span class="n">types</span><span class="p">),</span>
+                <span class="p">}</span>
+            <span class="p">)</span>
     <span class="k">return</span> <span class="n">ops</span></div>
 
 
@@ -869,7 +914,9 @@ window.runMermaid = runMermaid;</script>
     <span class="k">for</span> <span class="n">records</span> <span class="ow">in</span> <span class="n">ctx</span><span class="o">.</span><span class="n">jsons</span><span class="p">(</span><span class="s2">"network"</span><span class="p">):</span>
         <span class="k">for</span> <span class="n">rec</span> <span class="ow">in</span> <span class="n">records</span> <span class="ow">or</span> <span class="p">[]:</span>
             <span class="n">body</span> <span class="o">=</span> <span class="n">rec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"request_body"</span><span class="p">)</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="s2">"__schema"</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">body</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"query"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))):</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span>
+                <span class="nb">isinstance</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="s2">"__schema"</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">body</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"query"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span>
+            <span class="p">):</span>
                 <span class="k">continue</span>
             <span class="n">artifact</span> <span class="o">=</span> <span class="n">body_arts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">rec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"body_artifact_id"</span><span class="p">))</span>
             <span class="n">schema</span> <span class="o">=</span> <span class="n">schema_of</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">json</span><span class="p">(</span><span class="n">artifact</span><span class="p">))</span> <span class="k">if</span> <span class="n">artifact</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
@@ -881,16 +928,22 @@ window.runMermaid = runMermaid;</script>
                 <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">:</span>
                     <span class="k">continue</span>
                 <span class="n">seen</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
-                <span class="n">out</span><span class="o">.</span><span class="n">endpoints</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Endpoint</span><span class="p">(</span>
-                    <span class="n">method</span><span class="o">=</span><span class="p">(</span><span class="n">rec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"method"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"POST"</span><span class="p">)</span><span class="o">.</span><span class="n">upper</span><span class="p">(),</span>
-                    <span class="n">path_template</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">#</span><span class="si">{</span><span class="n">key</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-                    <span class="n">kind</span><span class="o">=</span><span class="s2">"graphql"</span><span class="p">,</span>
-                    <span class="n">request_schema</span><span class="o">=</span><span class="n">op</span><span class="p">[</span><span class="s2">"args_schema"</span><span class="p">],</span>
-                    <span class="n">response_schema</span><span class="o">=</span><span class="n">op</span><span class="p">[</span><span class="s2">"return_schema"</span><span class="p">],</span>
-                    <span class="n">coverage</span><span class="o">=</span><span class="p">{</span><span class="s2">"source"</span><span class="p">:</span> <span class="s2">"introspection"</span><span class="p">,</span> <span class="s2">"root"</span><span class="p">:</span> <span class="n">op</span><span class="p">[</span><span class="s2">"root"</span><span class="p">],</span> <span class="s2">"description"</span><span class="p">:</span> <span class="n">op</span><span class="p">[</span><span class="s2">"description"</span><span class="p">]},</span>
-                    <span class="n">confidence</span><span class="o">=</span><span class="n">INTROSPECTION_CONFIDENCE</span><span class="p">,</span>
-                    <span class="n">provenance</span><span class="o">=</span><span class="p">[</span><span class="n">artifact</span><span class="o">.</span><span class="n">artifact_id</span><span class="p">],</span>
-                <span class="p">))</span>
+                <span class="n">out</span><span class="o">.</span><span class="n">endpoints</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                    <span class="n">Endpoint</span><span class="p">(</span>
+                        <span class="n">method</span><span class="o">=</span><span class="p">(</span><span class="n">rec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"method"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"POST"</span><span class="p">)</span><span class="o">.</span><span class="n">upper</span><span class="p">(),</span>
+                        <span class="n">path_template</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">#</span><span class="si">{</span><span class="n">key</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+                        <span class="n">kind</span><span class="o">=</span><span class="s2">"graphql"</span><span class="p">,</span>
+                        <span class="n">request_schema</span><span class="o">=</span><span class="n">op</span><span class="p">[</span><span class="s2">"args_schema"</span><span class="p">],</span>
+                        <span class="n">response_schema</span><span class="o">=</span><span class="n">op</span><span class="p">[</span><span class="s2">"return_schema"</span><span class="p">],</span>
+                        <span class="n">coverage</span><span class="o">=</span><span class="p">{</span>
+                            <span class="s2">"source"</span><span class="p">:</span> <span class="s2">"introspection"</span><span class="p">,</span>
+                            <span class="s2">"root"</span><span class="p">:</span> <span class="n">op</span><span class="p">[</span><span class="s2">"root"</span><span class="p">],</span>
+                            <span class="s2">"description"</span><span class="p">:</span> <span class="n">op</span><span class="p">[</span><span class="s2">"description"</span><span class="p">],</span>
+                        <span class="p">},</span>
+                        <span class="n">confidence</span><span class="o">=</span><span class="n">INTROSPECTION_CONFIDENCE</span><span class="p">,</span>
+                        <span class="n">provenance</span><span class="o">=</span><span class="p">[</span><span class="n">artifact</span><span class="o">.</span><span class="n">artifact_id</span><span class="p">],</span>
+                    <span class="p">)</span>
+                <span class="p">)</span>
     <span class="n">out</span><span class="o">.</span><span class="n">summary</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"operations"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">endpoints</span><span class="p">)}</span>
     <span class="k">return</span> <span class="n">out</span></div>
 

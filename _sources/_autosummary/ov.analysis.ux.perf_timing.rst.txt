@@ -1,0 +1,24 @@
+ov.analysis.ux.perf\_timing
+===========================
+
+.. automodule:: ov.analysis.ux.perf_timing
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      LOAD_MS
+      FCP_MS
+      DOM_NODES
+      HEAP_GROWTH_RATIO
+      HEAP_FLOOR_BYTES
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      analyze_perf_timing
+      heap_growth
+      timing_metrics
+   

@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=6e0256f3"></script>
+    <script src="../_static/documentation_options.js?v=ca7ad2ea"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.6" />
+  <meta name="docsearch:version" content="0.1.7" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -463,14 +463,20 @@ in the optional Node sidecar; everything degrades gracefully without it.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="ov.analysis.arch.pipeline.html#module-ov.analysis.arch.pipeline" title="ov.analysis.arch.pipeline"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pipeline</span></code></a></p></td>
 <td><p>The arch pipeline as a composable transform (§6: fingerprint -&gt; bundles -&gt; api).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="ov.analysis.arch.rendering.html#module-ov.analysis.arch.rendering" title="ov.analysis.arch.rendering"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rendering</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="ov.analysis.arch.realtime.html#module-ov.analysis.arch.realtime" title="ov.analysis.arch.realtime"><code class="xref py py-obj docutils literal notranslate"><span class="pre">realtime</span></code></a></p></td>
+<td><p>WebSocket shape synthesis: recorded frames -&gt; <code class="docutils literal notranslate"><span class="pre">arch_fact</span></code> findings (#13).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="ov.analysis.arch.rendering.html#module-ov.analysis.arch.rendering" title="ov.analysis.arch.rendering"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rendering</span></code></a></p></td>
 <td><p>Rendering-model classifier: CSR vs SSR/SSG via raw-HTML-vs-rendered-DOM diff (D2).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="ov.analysis.arch.sidecar.html#module-ov.analysis.arch.sidecar" title="ov.analysis.arch.sidecar"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sidecar</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="ov.analysis.arch.sidecar.html#module-ov.analysis.arch.sidecar" title="ov.analysis.arch.sidecar"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sidecar</span></code></a></p></td>
 <td><p>Python facade over the Node reverse-engineering sidecar (§6.1, D2).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="ov.analysis.arch.sourcemaps.html#module-ov.analysis.arch.sourcemaps" title="ov.analysis.arch.sourcemaps"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sourcemaps</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="ov.analysis.arch.sourcemaps.html#module-ov.analysis.arch.sourcemaps" title="ov.analysis.arch.sourcemaps"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sourcemaps</span></code></a></p></td>
 <td><p>Pure source-map recovery: original file tree + <code class="docutils literal notranslate"><span class="pre">node_modules</span></code> versions (D2).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="ov.analysis.arch.storage.html#module-ov.analysis.arch.storage" title="ov.analysis.arch.storage"><code class="xref py py-obj docutils literal notranslate"><span class="pre">storage</span></code></a></p></td>
+<td><p>Client-state analysis: recorded <code class="docutils literal notranslate"><span class="pre">storage</span></code> snapshots -&gt; architecture and robustness findings (#13).</p></td>
 </tr>
 </tbody>
 </table>

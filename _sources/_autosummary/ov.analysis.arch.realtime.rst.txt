@@ -1,0 +1,24 @@
+ov.analysis.arch.realtime
+=========================
+
+.. automodule:: ov.analysis.arch.realtime
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      MESSAGE_KEYS
+      GRAPHQL_WS_HANDSHAKE
+      MAX_NAMES
+      PROTOCOL_CONFIDENCE
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      analyze_realtime
+      describe_socket
+      message_name
+      protocol_of
+   

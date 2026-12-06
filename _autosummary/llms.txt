@@ -22,9 +22,11 @@
 - [ov.analysis.arch.framework](ov.analysis.arch.framework.html.md): Framework / bundler / state-management / routing enrichment (D2 §5).
 - [ov.analysis.arch.graphql](ov.analysis.arch.graphql.html.md): GraphQL introspection synthesis: a recorded introspection response -&gt; &#96;api_surface&#96; (#13).
 - [ov.analysis.arch.pipeline](ov.analysis.arch.pipeline.html.md): The arch pipeline as a composable transform (§6: fingerprint -&gt; bundles -&gt; api).
+- [ov.analysis.arch.realtime](ov.analysis.arch.realtime.html.md): WebSocket shape synthesis: recorded frames -&gt; &#96;arch_fact&#96; findings (#13).
 - [ov.analysis.arch.rendering](ov.analysis.arch.rendering.html.md): Rendering-model classifier: CSR vs SSR/SSG via raw-HTML-vs-rendered-DOM diff (D2).
 - [ov.analysis.arch.sidecar](ov.analysis.arch.sidecar.html.md): Python facade over the Node reverse-engineering sidecar (§6.1, D2).
 - [ov.analysis.arch.sourcemaps](ov.analysis.arch.sourcemaps.html.md): Pure source-map recovery: original file tree + &#96;node_modules&#96; versions (D2).
+- [ov.analysis.arch.storage](ov.analysis.arch.storage.html.md): Client-state analysis: recorded &#96;storage&#96; snapshots -&gt; architecture and robustness findings (#13).
 - [ov.analysis.context](ov.analysis.context.html.md): The analysis context + analyzer output – the currency of the pure analyzers.
 - [ov.analysis.diff](ov.analysis.diff.html.md): Own-target diffing: a run vs a stored prior baseline run (review mode, §10).
 - [ov.analysis.evidence](ov.analysis.evidence.html.md): The evidence-bundle assembler (§8.1, D4) – deterministic, model-free.
@@ -37,6 +39,7 @@
 - [ov.analysis.ux.forms](ov.analysis.ux.forms.html.md): Form-records analyzer: the state-changing actions a page offers, and what guards them (#21).
 - [ov.analysis.ux.heuristics](ov.analysis.ux.heuristics.html.md): Heuristic analyzer: the automatable subset of Nielsen / cognitive-walkthrough (D3 §6).
 - [ov.analysis.ux.metrics](ov.analysis.ux.metrics.html.md): Journey-metrics analyzer: form friction, backtracking, and journey summary (D3 §5).
+- [ov.analysis.ux.perf_timing](ov.analysis.ux.perf_timing.html.md): Load-timing and runtime-cost analysis of the recorded &#96;perf&#96; snapshots (#13).
 - [ov.analysis.ux.severity](ov.analysis.ux.severity.html.md): Severity scoring: &#96;score = impact_tier x reach&#96; (D3 §1).
 - [ov.base](ov.base.html.md): Single source of truth (SSOT) for the &#96;ov&#96; artifact schema.
 - [ov.capture](ov.capture.html.md): Capture layer: drive a browser and record behavioral + static streams.

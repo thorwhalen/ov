@@ -1,0 +1,22 @@
+ov.analysis.arch.storage
+========================
+
+.. automodule:: ov.analysis.arch.storage
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      SENSITIVE_NAME
+      LARGE_ENTRY_CHARS
+      MAX_NAMES
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      analyze_storage
+      summarize_storage
+      value_length
+   

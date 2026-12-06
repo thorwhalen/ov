@@ -16,6 +16,8 @@ ov.analysis.arch
    framework
    graphql
    pipeline
+   realtime
    rendering
    sidecar
    sourcemaps
+   storage
