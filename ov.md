@@ -1,4 +1,4 @@
-> built 2026-11-23 07:50 UTC from 23e31c8 (main) · ov 0.1.5. Details: build_info.json
+> built 2026-12-06 11:09 UTC from b68a7c8 (main) · ov 0.1.6. Details: build_info.json
 
 # index.html.md
 
@@ -1222,6 +1222,93 @@ Detect bundler + state-management from bundles; reconstruct the route map.
   [`AnalyzerOutput`](_autosummary/ov.analysis.context.html.md#ov.analysis.context.AnalyzerOutput)
 
 
+# _autosummary/ov.analysis.arch.graphql.html.md
+
+# ov.analysis.arch.graphql
+
+GraphQL introspection synthesis: a recorded introspection response -> `api_surface` (#13).
+
+When a capture already holds a response to an introspection query (a request whose
+`query` mentions `__schema`), the schema is there to be read, not guessed:
+every root field of `Query`/`Mutation`/`Subscription` becomes one
+[`Endpoint`](_autosummary/ov.base.html.md#ov.base.Endpoint) (`kind="graphql"`) whose request schema is the field’s
+arguments and whose response schema is its return type, as JSON Schema. Pure over
+stored artifacts: no live endpoint is contacted (Clairvoyance-style *guessing* of a
+schema whose introspection is disabled is out of scope here).
+
+Endpoints are keyed `"{path}#{Root}.{field}"` so they sit beside, never replace,
+the single `POST /graphql` endpoint `api_surface` already records.
+
+### Module Attributes
+
+| [`INTROSPECTION_CONFIDENCE`](_autosummary/ov.analysis.arch.graphql.html.md#ov.analysis.arch.graphql.INTROSPECTION_CONFIDENCE)   | Confidence of an endpoint read straight from a server's own schema.                   |
+|-----------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
+| [`MAX_TYPE_DEPTH`](_autosummary/ov.analysis.arch.graphql.html.md#ov.analysis.arch.graphql.MAX_TYPE_DEPTH)             | How deep an object type is expanded before it is left as a bare `{"type": "object"}`. |
+
+### Functions
+
+| [`analyze_graphql_introspection`](_autosummary/ov.analysis.arch.graphql.html.md#ov.analysis.arch.graphql.analyze_graphql_introspection)(ctx)                | Synthesize one endpoint per root field from a recorded introspection response.                   |
+|----------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------|
+| [`operations`](_autosummary/ov.analysis.arch.graphql.html.md#ov.analysis.arch.graphql.operations)(schema)                                | Every root field of the schema: `{root, field, args_schema, return_schema, description}` (pure). |
+| [`schema_of`](_autosummary/ov.analysis.arch.graphql.html.md#ov.analysis.arch.graphql.schema_of)(payload)                                | The `__schema` object of an introspection response, or `None` (pure).                            |
+| [`type_to_schema`](_autosummary/ov.analysis.arch.graphql.html.md#ov.analysis.arch.graphql.type_to_schema)(type_ref, types, \*[, depth, ...]) | A GraphQL type reference as JSON Schema (pure); nullable unless wrapped in `NON_NULL`.           |
+
+### ov.analysis.arch.graphql.INTROSPECTION_CONFIDENCE *= 90*
+
+Confidence of an endpoint read straight from a server’s own schema.
+
+### ov.analysis.arch.graphql.MAX_TYPE_DEPTH *= 3*
+
+How deep an object type is expanded before it is left as a bare `{"type": "object"}`.
+
+### ov.analysis.arch.graphql.analyze_graphql_introspection(ctx)
+
+Synthesize one endpoint per root field from a recorded introspection response.
+
+* **Return type:**
+  [`AnalyzerOutput`](_autosummary/ov.analysis.context.html.md#ov.analysis.context.AnalyzerOutput)
+
+### ov.analysis.arch.graphql.operations(schema)
+
+Every root field of the schema: `{root, field, args_schema, return_schema, description}` (pure).
+
+Root type names come from the schema’s own `queryType`/`mutationType`/`subscriptionType`,
+falling back to the conventional `Query`/`Mutation`/`Subscription`.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]
+
+### ov.analysis.arch.graphql.schema_of(payload)
+
+The `__schema` object of an introspection response, or `None` (pure).
+
+```pycon
+>>> schema_of({"data": {"__schema": {"types": []}}})
+{'types': []}
+>>> schema_of({"__schema": {"types": []}})
+{'types': []}
+>>> schema_of({"data": None}) is None
+True
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+### ov.analysis.arch.graphql.type_to_schema(type_ref, types, , depth=3, nullable=True)
+
+A GraphQL type reference as JSON Schema (pure); nullable unless wrapped in `NON_NULL`.
+
+```pycon
+>>> type_to_schema({"kind": "NON_NULL", "ofType": {"kind": "SCALAR", "name": "Int"}}, {})
+{'type': 'integer'}
+>>> type_to_schema({"kind": "LIST", "ofType": {"kind": "SCALAR", "name": "String"}}, {})
+{'anyOf': [{'type': 'array', 'items': {'anyOf': [{'type': 'string'}, {'type': 'null'}]}}, {'type': 'null'}]}
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
+
+
 # _autosummary/ov.analysis.arch.html.md
 
 # ov.analysis.arch
@@ -1237,15 +1324,16 @@ in the optional Node sidecar; everything degrades gracefully without it.
 
 ### Modules
 
-| [`api`](_autosummary/ov.analysis.arch.api.html.md#module-ov.analysis.arch.api)                   | API-surface synthesis: merge schemas across journeys, classify, detect auth (D2 §4).   |
-|----------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------|
-| [`bundles`](_autosummary/ov.analysis.arch.bundles.html.md#module-ov.analysis.arch.bundles)           | Source-map detection + recovery -- the decisive bimodal lever (D2).                    |
-| [`dependencies`](_autosummary/ov.analysis.arch.dependencies.html.md#module-ov.analysis.arch.dependencies) | Dependency inventory + known-vulnerability flags (D2).                                 |
-| [`framework`](_autosummary/ov.analysis.arch.framework.html.md#module-ov.analysis.arch.framework)       | Framework / bundler / state-management / routing enrichment (D2 §5).                   |
-| [`pipeline`](_autosummary/ov.analysis.arch.pipeline.html.md#module-ov.analysis.arch.pipeline)         | The arch pipeline as a composable transform (§6: fingerprint -> bundles -> api).       |
-| [`rendering`](_autosummary/ov.analysis.arch.rendering.html.md#module-ov.analysis.arch.rendering)       | Rendering-model classifier: CSR vs SSR/SSG via raw-HTML-vs-rendered-DOM diff (D2).     |
-| [`sidecar`](_autosummary/ov.analysis.arch.sidecar.html.md#module-ov.analysis.arch.sidecar)           | Python facade over the Node reverse-engineering sidecar (§6.1, D2).                    |
-| [`sourcemaps`](_autosummary/ov.analysis.arch.sourcemaps.html.md#module-ov.analysis.arch.sourcemaps)     | Pure source-map recovery: original file tree + `node_modules` versions (D2).           |
+| [`api`](_autosummary/ov.analysis.arch.api.html.md#module-ov.analysis.arch.api)                   | API-surface synthesis: merge schemas across journeys, classify, detect auth (D2 §4).       |
+|----------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
+| [`bundles`](_autosummary/ov.analysis.arch.bundles.html.md#module-ov.analysis.arch.bundles)           | Source-map detection + recovery -- the decisive bimodal lever (D2).                        |
+| [`dependencies`](_autosummary/ov.analysis.arch.dependencies.html.md#module-ov.analysis.arch.dependencies) | Dependency inventory + known-vulnerability flags (D2).                                     |
+| [`framework`](_autosummary/ov.analysis.arch.framework.html.md#module-ov.analysis.arch.framework)       | Framework / bundler / state-management / routing enrichment (D2 §5).                       |
+| [`graphql`](_autosummary/ov.analysis.arch.graphql.html.md#module-ov.analysis.arch.graphql)           | GraphQL introspection synthesis: a recorded introspection response -> `api_surface` (#13). |
+| [`pipeline`](_autosummary/ov.analysis.arch.pipeline.html.md#module-ov.analysis.arch.pipeline)         | The arch pipeline as a composable transform (§6: fingerprint -> bundles -> api).           |
+| [`rendering`](_autosummary/ov.analysis.arch.rendering.html.md#module-ov.analysis.arch.rendering)       | Rendering-model classifier: CSR vs SSR/SSG via raw-HTML-vs-rendered-DOM diff (D2).         |
+| [`sidecar`](_autosummary/ov.analysis.arch.sidecar.html.md#module-ov.analysis.arch.sidecar)           | Python facade over the Node reverse-engineering sidecar (§6.1, D2).                        |
+| [`sourcemaps`](_autosummary/ov.analysis.arch.sourcemaps.html.md#module-ov.analysis.arch.sourcemaps)     | Pure source-map recovery: original file tree + `node_modules` versions (D2).               |
 
 
 # _autosummary/ov.analysis.arch.pipeline.html.md
@@ -1270,7 +1358,7 @@ that want architecture facts without the full UX pass.
 | [`run_arch_pipeline`](_autosummary/ov.analysis.arch.pipeline.html.md#ov.analysis.arch.pipeline.run_arch_pipeline)(ctx)   | Run the arch-lens analyzers in dependency order; return one merged output.   |
 |---------------------------------------------------------------------------|------------------------------------------------------------------------------|
 
-### ov.analysis.arch.pipeline.ARCH_STAGES *= ('rendering', 'framework', 'bundles', 'api_surface', 'dependencies')*
+### ov.analysis.arch.pipeline.ARCH_STAGES *= ('rendering', 'framework', 'bundles', 'api_surface', 'graphql_introspection', 'dependencies')*
 
 Canonical arch stage order (fingerprint detection -> bundle recovery -> API synthesis).
 
@@ -4807,7 +4895,7 @@ True
 
 # About this build
 
-This documentation was built on **2026-11-23 07:50 UTC** from commit <a href="https://github.com/thorwhalen/ov/commit/23e31c82ae12d5b7140dbfb2052c6d8b545858c3"><code>23e31c8</code></a> on branch <code>main</code>, for **ov 0.1.5** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-06 11:09 UTC** from commit <a href="https://github.com/thorwhalen/ov/commit/b68a7c8339e8a1410ba13dc903630ff4e91df173"><code>b68a7c8</code></a> on branch <code>main</code>, for **ov 0.1.6** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -4816,7 +4904,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                      |
 |---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/ov/commit/23e31c82ae12d5b7140dbfb2052c6d8b545858c3"><code>23e31c82ae12d5b7140dbfb2052c6d8b545858c3</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/ov/commit/b68a7c8339e8a1410ba13dc903630ff4e91df173"><code>b68a7c8339e8a1410ba13dc903630ff4e91df173</code></a> |
 | Branch              | <code>main</code>                                                                                                                                    |
 | Tags at this commit | none                                                                                                                                                 |
 | Working tree        | clean                                                                                                                                                |
@@ -4827,15 +4915,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/ov</code>                                                                 |
-| Run          | <a href="https://github.com/thorwhalen/ov/actions/runs/45133859794">45133859794</a>        |
+| Run          | <a href="https://github.com/thorwhalen/ov/actions/runs/47642172086">47642172086</a>        |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>23e31c82ae12d5b7140dbfb2052c6d8b545858c3</code> (in the history of the built commit) |
+| Event commit | <code>b68a7c8339e8a1410ba13dc903630ff4e91df173</code> (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.24  |
+| epythet  | 0.2.26  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -4854,14 +4942,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/ov/0.1.5/">0.1.5</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/ov/0.1.6/">0.1.6</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/ov && cd ov
-git checkout 23e31c82ae12d5b7140dbfb2052c6d8b545858c3
-pip install "epythet==0.2.24"
+git checkout b68a7c8339e8a1410ba13dc903630ff4e91df173
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

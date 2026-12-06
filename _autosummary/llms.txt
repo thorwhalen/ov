@@ -20,6 +20,7 @@
 - [ov.analysis.arch.bundles](ov.analysis.arch.bundles.html.md): Source-map detection + recovery – the decisive bimodal lever (D2).
 - [ov.analysis.arch.dependencies](ov.analysis.arch.dependencies.html.md): Dependency inventory + known-vulnerability flags (D2).
 - [ov.analysis.arch.framework](ov.analysis.arch.framework.html.md): Framework / bundler / state-management / routing enrichment (D2 §5).
+- [ov.analysis.arch.graphql](ov.analysis.arch.graphql.html.md): GraphQL introspection synthesis: a recorded introspection response -&gt; &#96;api_surface&#96; (#13).
 - [ov.analysis.arch.pipeline](ov.analysis.arch.pipeline.html.md): The arch pipeline as a composable transform (§6: fingerprint -&gt; bundles -&gt; api).
 - [ov.analysis.arch.rendering](ov.analysis.arch.rendering.html.md): Rendering-model classifier: CSR vs SSR/SSG via raw-HTML-vs-rendered-DOM diff (D2).
 - [ov.analysis.arch.sidecar](ov.analysis.arch.sidecar.html.md): Python facade over the Node reverse-engineering sidecar (§6.1, D2).

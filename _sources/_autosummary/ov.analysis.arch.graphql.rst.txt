@@ -1,0 +1,22 @@
+ov.analysis.arch.graphql
+========================
+
+.. automodule:: ov.analysis.arch.graphql
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      INTROSPECTION_CONFIDENCE
+      MAX_TYPE_DEPTH
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      analyze_graphql_introspection
+      operations
+      schema_of
+      type_to_schema
+   

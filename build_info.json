@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-11-23T07:50:44Z",
+  "built_at": "2026-12-06T11:09:45Z",
   "package": {
     "name": "ov",
-    "version": "0.1.5",
+    "version": "0.1.6",
     "display_name": "ov",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "23e31c82ae12d5b7140dbfb2052c6d8b545858c3",
-    "short_commit": "23e31c8",
+    "commit": "b68a7c8339e8a1410ba13dc903630ff4e91df173",
+    "short_commit": "b68a7c8",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/ov",
-    "commit_url": "https://github.com/thorwhalen/ov/commit/23e31c82ae12d5b7140dbfb2052c6d8b545858c3",
+    "commit_url": "https://github.com/thorwhalen/ov/commit/b68a7c8339e8a1410ba13dc903630ff4e91df173",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/ov",
-    "sha": "23e31c82ae12d5b7140dbfb2052c6d8b545858c3",
+    "sha": "b68a7c8339e8a1410ba13dc903630ff4e91df173",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "45133859794",
-    "run_url": "https://github.com/thorwhalen/ov/actions/runs/45133859794",
+    "run_id": "47642172086",
+    "run_url": "https://github.com/thorwhalen/ov/actions/runs/47642172086",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.24",
+    "epythet": "0.2.26",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -55,16 +55,16 @@
     "docs_dir": "docsrc"
   },
   "site": {
-    "modules_documented": 63,
-    "objects_documented": 315
+    "modules_documented": 64,
+    "objects_documented": 321
   },
   "pypi": {
     "checked": true,
-    "latest": "0.1.5",
+    "latest": "0.1.6",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/ov && cd ov\ngit checkout 23e31c82ae12d5b7140dbfb2052c6d8b545858c3\npip install \"epythet==0.2.24\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/ov && cd ov\ngit checkout b68a7c8339e8a1410ba13dc903630ff4e91df173\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

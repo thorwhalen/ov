@@ -22,6 +22,7 @@
 - [ov.analysis.arch.bundles](_autosummary/ov.analysis.arch.bundles.html.md): Source-map detection + recovery – the decisive bimodal lever (D2).
 - [ov.analysis.arch.dependencies](_autosummary/ov.analysis.arch.dependencies.html.md): Dependency inventory + known-vulnerability flags (D2).
 - [ov.analysis.arch.framework](_autosummary/ov.analysis.arch.framework.html.md): Framework / bundler / state-management / routing enrichment (D2 §5).
+- [ov.analysis.arch.graphql](_autosummary/ov.analysis.arch.graphql.html.md): GraphQL introspection synthesis: a recorded introspection response -&gt; &#96;api_surface&#96; (#13).
 - [ov.analysis.arch.pipeline](_autosummary/ov.analysis.arch.pipeline.html.md): The arch pipeline as a composable transform (§6: fingerprint -&gt; bundles -&gt; api).
 - [ov.analysis.arch.rendering](_autosummary/ov.analysis.arch.rendering.html.md): Rendering-model classifier: CSR vs SSR/SSG via raw-HTML-vs-rendered-DOM diff (D2).
 - [ov.analysis.arch.sidecar](_autosummary/ov.analysis.arch.sidecar.html.md): Python facade over the Node reverse-engineering sidecar (§6.1, D2).
@@ -71,7 +72,7 @@
 - [ov.reporting.synopsis](_autosummary/ov.reporting.synopsis.html.md): Synopsis: structured map-reduce over findings into one agent-consumable file (§8.4).
 - [ov.util](_autosummary/ov.util.html.md): Internal helpers: content-addressing, hashing, redaction, and requirements.
 - [For AI agents](ai-agents.html.md): &#96;ov&#96; ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-11-23 07:50 UTC&#42;&#42; from commit &lt;a href="https://github.com/tho...
+- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-06 11:09 UTC&#42;&#42; from commit &lt;a href="https://github.com/tho...
 
 ## Optional
 

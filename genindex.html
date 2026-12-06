@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=59fadc99"></script>
+    <script src="_static/documentation_options.js?v=6e0256f3"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.5" />
+  <meta name="docsearch:version" content="0.1.6" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -776,6 +776,8 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="_autosummary/ov.analysis.arch.framework.html#ov.analysis.arch.framework.analyze_framework">analyze_framework() (in module ov.analysis.arch.framework)</a>
 </li>
+      <li><a href="_autosummary/ov.analysis.arch.graphql.html#ov.analysis.arch.graphql.analyze_graphql_introspection">analyze_graphql_introspection() (in module ov.analysis.arch.graphql)</a>
+</li>
       <li><a href="_autosummary/ov.analysis.ux.heuristics.html#ov.analysis.ux.heuristics.analyze_heuristics">analyze_heuristics() (in module ov.analysis.ux.heuristics)</a>
 </li>
       <li><a href="_autosummary/ov.analysis.ux.metrics.html#ov.analysis.ux.metrics.analyze_metrics">analyze_metrics() (in module ov.analysis.ux.metrics)</a>
@@ -1114,9 +1116,11 @@ window.runMermaid = runMermaid;</script>
         <li><a href="_autosummary/ov.html#ov.RunDiff.improvements">(ov.RunDiff property)</a>
 </li>
       </ul></li>
+      <li><a href="_autosummary/ov.analysis.arch.api.html#ov.analysis.arch.api.infer_auth">infer_auth() (in module ov.analysis.arch.api)</a>
+</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="_autosummary/ov.analysis.arch.api.html#ov.analysis.arch.api.infer_auth">infer_auth() (in module ov.analysis.arch.api)</a>
+      <li><a href="_autosummary/ov.analysis.arch.graphql.html#ov.analysis.arch.graphql.INTROSPECTION_CONFIDENCE">INTROSPECTION_CONFIDENCE (in module ov.analysis.arch.graphql)</a>
 </li>
       <li><a href="_autosummary/ov.analysis.arch.sourcemaps.html#ov.analysis.arch.sourcemaps.is_recovered_dependency">is_recovered_dependency() (in module ov.analysis.arch.sourcemaps)</a>
 </li>
@@ -1190,6 +1194,8 @@ window.runMermaid = runMermaid;</script>
         <li><a href="_autosummary/ov.agents.realize.html#ov.agents.realize.materialize">(in module ov.agents.realize)</a>
 </li>
       </ul></li>
+      <li><a href="_autosummary/ov.analysis.arch.graphql.html#ov.analysis.arch.graphql.MAX_TYPE_DEPTH">MAX_TYPE_DEPTH (in module ov.analysis.arch.graphql)</a>
+</li>
       <li><a href="_autosummary/ov.agents.html#ov.agents.mcp_server">mcp_server() (in module ov.agents)</a>
 
       <ul>
@@ -1275,6 +1281,8 @@ window.runMermaid = runMermaid;</script>
         <li><a href="_autosummary/ov.analysis.arch.dependencies.html#module-ov.analysis.arch.dependencies">ov.analysis.arch.dependencies</a>
 </li>
         <li><a href="_autosummary/ov.analysis.arch.framework.html#module-ov.analysis.arch.framework">ov.analysis.arch.framework</a>
+</li>
+        <li><a href="_autosummary/ov.analysis.arch.graphql.html#module-ov.analysis.arch.graphql">ov.analysis.arch.graphql</a>
 </li>
         <li><a href="_autosummary/ov.analysis.arch.pipeline.html#module-ov.analysis.arch.pipeline">ov.analysis.arch.pipeline</a>
 </li>
@@ -1419,6 +1427,8 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="_autosummary/ov.capture.session.html#ov.capture.session.CaptureSession.open">open() (ov.capture.session.CaptureSession method)</a>
 </li>
+      <li><a href="_autosummary/ov.analysis.arch.graphql.html#ov.analysis.arch.graphql.operations">operations() (in module ov.analysis.arch.graphql)</a>
+</li>
       <li><a href="_autosummary/ov.agents.html#ov.agents.OperatorAgent">OperatorAgent (class in ov.agents)</a>
 
       <ul>
@@ -1541,6 +1551,13 @@ window.runMermaid = runMermaid;</script>
 </li>
       </ul></li>
       <li>
+    ov.analysis.arch.graphql
+
+      <ul>
+        <li><a href="_autosummary/ov.analysis.arch.graphql.html#module-ov.analysis.arch.graphql">module</a>
+</li>
+      </ul></li>
+      <li>
     ov.analysis.arch.pipeline
 
       <ul>
@@ -1638,6 +1655,8 @@ window.runMermaid = runMermaid;</script>
         <li><a href="_autosummary/ov.analysis.ux.forms.html#module-ov.analysis.ux.forms">module</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     ov.analysis.ux.heuristics
 
@@ -1645,8 +1664,6 @@ window.runMermaid = runMermaid;</script>
         <li><a href="_autosummary/ov.analysis.ux.heuristics.html#module-ov.analysis.ux.heuristics">module</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     ov.analysis.ux.metrics
 
@@ -2046,6 +2063,8 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="_autosummary/ov.capture.stores.html#ov.capture.stores.CaptureStore.save_run">save_run() (ov.capture.stores.CaptureStore method)</a>
 </li>
+      <li><a href="_autosummary/ov.analysis.arch.graphql.html#ov.analysis.arch.graphql.schema_of">schema_of() (in module ov.analysis.arch.graphql)</a>
+</li>
       <li><a href="_autosummary/ov.base.html#ov.base.Scored">Scored (class in ov.base)</a>
 </li>
       <li><a href="_autosummary/ov.capture.probes.screenshot.html#ov.capture.probes.screenshot.ScreenshotProbe">ScreenshotProbe (class in ov.capture.probes.screenshot)</a>
@@ -2110,11 +2129,13 @@ window.runMermaid = runMermaid;</script>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="_autosummary/ov.base.html#ov.base.TechFinding">TechFinding (class in ov.base)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="_autosummary/ov.analysis.context.html#ov.analysis.context.AnalysisContext.text">text() (ov.analysis.context.AnalysisContext method)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="_autosummary/ov.analysis.ux.severity.html#ov.analysis.ux.severity.tier_weight">tier_weight() (in module ov.analysis.ux.severity)</a>
+</li>
+      <li><a href="_autosummary/ov.analysis.arch.graphql.html#ov.analysis.arch.graphql.type_to_schema">type_to_schema() (in module ov.analysis.arch.graphql)</a>
 </li>
   </ul></td>
 </tr></table>
