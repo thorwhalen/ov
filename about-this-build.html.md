@@ -2,18 +2,18 @@
 
 # About this build
 
-This documentation was built on **2026-12-06 15:15 UTC** from commit <a href="https://github.com/thorwhalen/ov/commit/d3a9aea2182b9404a9bf7251e022e53a0245e819"><code>d3a9aea</code></a> on branch <code>main</code>, for **ov 0.1.7** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-07 08:22 UTC** from commit <a href="https://github.com/thorwhalen/ov/commit/4fca4d85a14a193bb7de09965996893075c0d6d2"><code>4fca4d8</code></a> on branch <code>main</code>, for **ov 0.1.8** (from <code>pyproject.toml</code>).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.1.7) is behind the latest release on PyPI (0.1.8): `pip install ov` gives newer code than these docs describe.
+- The documented version (0.1.8) is behind the latest release on PyPI (0.1.9): `pip install ov` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                      |
 |---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/ov/commit/d3a9aea2182b9404a9bf7251e022e53a0245e819"><code>d3a9aea2182b9404a9bf7251e022e53a0245e819</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/ov/commit/4fca4d85a14a193bb7de09965996893075c0d6d2"><code>4fca4d85a14a193bb7de09965996893075c0d6d2</code></a> |
 | Branch              | <code>main</code>                                                                                                                                    |
 | Tags at this commit | none                                                                                                                                                 |
 | Working tree        | clean                                                                                                                                                |
@@ -24,9 +24,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/ov</code>                                                                 |
-| Run          | <a href="https://github.com/thorwhalen/ov/actions/runs/47665663778">47665663778</a>        |
+| Run          | <a href="https://github.com/thorwhalen/ov/actions/runs/47779514839">47779514839</a>        |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>d3a9aea2182b9404a9bf7251e022e53a0245e819</code> (in the history of the built commit) |
+| Event commit | <code>4fca4d85a14a193bb7de09965996893075c0d6d2</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -51,13 +51,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/ov/0.1.8/">0.1.8</a>, newer than the documented version (0.1.7).
+Latest release: <a href="https://pypi.org/project/ov/0.1.9/">0.1.9</a>, newer than the documented version (0.1.8).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/ov && cd ov
-git checkout d3a9aea2182b9404a9bf7251e022e53a0245e819
+git checkout 4fca4d85a14a193bb7de09965996893075c0d6d2
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

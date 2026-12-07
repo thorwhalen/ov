@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=ca7ad2ea"></script>
+    <script src="../_static/documentation_options.js?v=22607128"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.7" />
+  <meta name="docsearch:version" content="0.1.8" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -448,6 +448,10 @@ stored artifacts: no live endpoint is contacted (Clairvoyance-style <em>guessing
 schema whose introspection is disabled is out of scope here).</p>
 <p>Endpoints are keyed <code class="docutils literal notranslate"><span class="pre">&quot;{path}#{Root}.{field}&quot;</span></code> so they sit beside, never replace,
 the single <code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/graphql</span></code> endpoint <code class="docutils literal notranslate"><span class="pre">api_surface</span></code> already records.</p>
+<p>When introspection is disabled the schema cannot be read, but the app’s own queries can:
+<a class="reference internal" href="#ov.analysis.arch.graphql.parse_operation" title="ov.analysis.arch.graphql.parse_operation"><code class="xref py py-func docutils literal notranslate"><span class="pre">parse_operation()</span></code></a> reads an observed operation (type, name, variables, root fields) and the
+<code class="docutils literal notranslate"><span class="pre">graphql_operations</span></code> analyzer records one lower-confidence endpoint per root field the capture
+actually used, skipping the ones an introspection response already gave.</p>
 <p class="rubric">Module Attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
@@ -456,6 +460,9 @@ the single <code class="docutils literal notranslate"><span class="pre">POST</sp
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#ov.analysis.arch.graphql.MAX_TYPE_DEPTH" title="ov.analysis.arch.graphql.MAX_TYPE_DEPTH"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MAX_TYPE_DEPTH</span></code></a></p></td>
 <td><p>How deep an object type is expanded before it is left as a bare <code class="docutils literal notranslate"><span class="pre">{&quot;type&quot;:</span> <span class="pre">&quot;object&quot;}</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ov.analysis.arch.graphql.OBSERVED_CONFIDENCE" title="ov.analysis.arch.graphql.OBSERVED_CONFIDENCE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OBSERVED_CONFIDENCE</span></code></a></p></td>
+<td><p>it exists, its types are partly known.</p></td>
 </tr>
 </tbody>
 </table>
@@ -466,8 +473,14 @@ the single <code class="docutils literal notranslate"><span class="pre">POST</sp
 <tr class="row-odd"><td><p><a class="reference internal" href="#ov.analysis.arch.graphql.analyze_graphql_introspection" title="ov.analysis.arch.graphql.analyze_graphql_introspection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">analyze_graphql_introspection</span></code></a>(ctx)</p></td>
 <td><p>Synthesize one endpoint per root field from a recorded introspection response.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ov.analysis.arch.graphql.operations" title="ov.analysis.arch.graphql.operations"><code class="xref py py-obj docutils literal notranslate"><span class="pre">operations</span></code></a>(schema)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ov.analysis.arch.graphql.analyze_graphql_operations" title="ov.analysis.arch.graphql.analyze_graphql_operations"><code class="xref py py-obj docutils literal notranslate"><span class="pre">analyze_graphql_operations</span></code></a>(ctx)</p></td>
+<td><p>One endpoint per root field the app's own recorded queries use, beside the introspected ones.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ov.analysis.arch.graphql.operations" title="ov.analysis.arch.graphql.operations"><code class="xref py py-obj docutils literal notranslate"><span class="pre">operations</span></code></a>(schema)</p></td>
 <td><p>Every root field of the schema: <code class="docutils literal notranslate"><span class="pre">{root,</span> <span class="pre">field,</span> <span class="pre">args_schema,</span> <span class="pre">return_schema,</span> <span class="pre">description}</span></code> (pure).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#ov.analysis.arch.graphql.parse_operation" title="ov.analysis.arch.graphql.parse_operation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_operation</span></code></a>(query)</p></td>
+<td><p>Read one GraphQL operation document without a parser: <code class="docutils literal notranslate"><span class="pre">{root,</span> <span class="pre">name,</span> <span class="pre">variables,</span> <span class="pre">fields}</span></code> (pure).</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#ov.analysis.arch.graphql.schema_of" title="ov.analysis.arch.graphql.schema_of"><code class="xref py py-obj docutils literal notranslate"><span class="pre">schema_of</span></code></a>(payload)</p></td>
 <td><p>The <code class="docutils literal notranslate"><span class="pre">__schema</span></code> object of an introspection response, or <code class="docutils literal notranslate"><span class="pre">None</span></code> (pure).</p></td>
@@ -490,10 +503,35 @@ the single <code class="docutils literal notranslate"><span class="pre">POST</sp
 <dd><p>How deep an object type is expanded before it is left as a bare <code class="docutils literal notranslate"><span class="pre">{&quot;type&quot;:</span> <span class="pre">&quot;object&quot;}</span></code>.</p>
 </dd></dl>
 
+<dl class="py data">
+<dt class="sig sig-object py" id="ov.analysis.arch.graphql.OBSERVED_CONFIDENCE">
+<span class="sig-prename descclassname"><span class="pre">ov.analysis.arch.graphql.</span></span><span class="sig-name descname"><span class="pre">OBSERVED_CONFIDENCE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">60</span></span><a class="headerlink" href="#ov.analysis.arch.graphql.OBSERVED_CONFIDENCE" title="Link to this definition">#</a></dt>
+<dd><p>it exists, its types are partly known.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Confidence of a root field seen only in the app’s own queries</p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="ov.analysis.arch.graphql.analyze_graphql_introspection">
 <span class="sig-prename descclassname"><span class="pre">ov.analysis.arch.graphql.</span></span><span class="sig-name descname"><span class="pre">analyze_graphql_introspection</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ov/analysis/arch/graphql.html#analyze_graphql_introspection"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ov.analysis.arch.graphql.analyze_graphql_introspection" title="Link to this definition">#</a></dt>
 <dd><p>Synthesize one endpoint per root field from a recorded introspection response.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="ov.analysis.context.html#ov.analysis.context.AnalyzerOutput" title="ov.analysis.context.AnalyzerOutput"><code class="xref py py-class docutils literal notranslate"><span class="pre">AnalyzerOutput</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ov.analysis.arch.graphql.analyze_graphql_operations">
+<span class="sig-prename descclassname"><span class="pre">ov.analysis.arch.graphql.</span></span><span class="sig-name descname"><span class="pre">analyze_graphql_operations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ov/analysis/arch/graphql.html#analyze_graphql_operations"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ov.analysis.arch.graphql.analyze_graphql_operations" title="Link to this definition">#</a></dt>
+<dd><p>One endpoint per root field the app’s own recorded queries use, beside the introspected ones.</p>
+<p>For apps whose introspection is disabled: the request schema is the declared variables of the
+operations that use the field (the union, <code class="docutils literal notranslate"><span class="pre">required</span></code> from <code class="docutils literal notranslate"><span class="pre">!</span></code>), the response schema is unknown.
+A field an introspection response already described is skipped, since that endpoint is richer.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="ov.analysis.context.html#ov.analysis.context.AnalyzerOutput" title="ov.analysis.context.AnalyzerOutput"><code class="xref py py-class docutils literal notranslate"><span class="pre">AnalyzerOutput</span></code></a></span></p>
@@ -510,6 +548,33 @@ falling back to the conventional <code class="docutils literal notranslate"><spa
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a>]]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ov.analysis.arch.graphql.parse_operation">
+<span class="sig-prename descclassname"><span class="pre">ov.analysis.arch.graphql.</span></span><span class="sig-name descname"><span class="pre">parse_operation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">query</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ov/analysis/arch/graphql.html#parse_operation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ov.analysis.arch.graphql.parse_operation" title="Link to this definition">#</a></dt>
+<dd><p>Read one GraphQL operation document without a parser: <code class="docutils literal notranslate"><span class="pre">{root,</span> <span class="pre">name,</span> <span class="pre">variables,</span> <span class="pre">fields}</span></code> (pure).</p>
+<p><code class="docutils literal notranslate"><span class="pre">variables</span></code> maps each declared <code class="docutils literal notranslate"><span class="pre">$name</span></code> to its type text (<code class="docutils literal notranslate"><span class="pre">ID!</span></code>, <code class="docutils literal notranslate"><span class="pre">[Int!]</span></code>); <code class="docutils literal notranslate"><span class="pre">fields</span></code> are the
+operation’s top-level selections (aliases resolved to the field name, fragment spreads skipped).
+Only the first operation of a document is read; anything that does not look like one is <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">op</span> <span class="o">=</span> <span class="n">parse_operation</span><span class="p">(</span><span class="s1">'query Q($id: ID!, $n: Int = 3) { user(id: $id) { name } me { id } }'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">op</span><span class="p">[</span><span class="s2">"root"</span><span class="p">],</span> <span class="n">op</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span> <span class="n">op</span><span class="p">[</span><span class="s2">"variables"</span><span class="p">],</span> <span class="n">op</span><span class="p">[</span><span class="s2">"fields"</span><span class="p">]</span>
+<span class="go">('Query', 'Q', {'id': 'ID!', 'n': 'Int'}, ['user', 'me'])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">parse_operation</span><span class="p">(</span><span class="s2">"{ a: viewer { id } ...F }"</span><span class="p">)[</span><span class="s2">"fields"</span><span class="p">]</span>
+<span class="go">['viewer']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">parse_operation</span><span class="p">(</span><span class="s1">'mutation { like(id: "}") { ok } }'</span><span class="p">)[</span><span class="s2">"root"</span><span class="p">]</span>
+<span class="go">'Mutation'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">parse_operation</span><span class="p">(</span><span class="s2">"{ me @include(if: true) { id } ... on Query { x } }"</span><span class="p">)[</span><span class="s2">"fields"</span><span class="p">]</span>
+<span class="go">['me']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">parse_operation</span><span class="p">(</span><span class="s2">"fragment F on User { id }"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a>] | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -601,8 +666,11 @@ falling back to the conventional <code class="docutils literal notranslate"><spa
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.analysis.arch.graphql.INTROSPECTION_CONFIDENCE"><code class="docutils literal notranslate"><span class="pre">INTROSPECTION_CONFIDENCE</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.analysis.arch.graphql.MAX_TYPE_DEPTH"><code class="docutils literal notranslate"><span class="pre">MAX_TYPE_DEPTH</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.analysis.arch.graphql.OBSERVED_CONFIDENCE"><code class="docutils literal notranslate"><span class="pre">OBSERVED_CONFIDENCE</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.analysis.arch.graphql.analyze_graphql_introspection"><code class="docutils literal notranslate"><span class="pre">analyze_graphql_introspection()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.analysis.arch.graphql.analyze_graphql_operations"><code class="docutils literal notranslate"><span class="pre">analyze_graphql_operations()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.analysis.arch.graphql.operations"><code class="docutils literal notranslate"><span class="pre">operations()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.analysis.arch.graphql.parse_operation"><code class="docutils literal notranslate"><span class="pre">parse_operation()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.analysis.arch.graphql.schema_of"><code class="docutils literal notranslate"><span class="pre">schema_of()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.analysis.arch.graphql.type_to_schema"><code class="docutils literal notranslate"><span class="pre">type_to_schema()</span></code></a></li>
 </ul>

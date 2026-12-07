@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=ca7ad2ea"></script>
+    <script src="../../../../_static/documentation_options.js?v=22607128"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.7" />
+  <meta name="docsearch:version" content="0.1.8" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -730,10 +730,16 @@ window.runMermaid = runMermaid;</script>
 
 <span class="sd">Endpoints are keyed ``"{path}#{Root}.{field}"`` so they sit beside, never replace,</span>
 <span class="sd">the single ``POST /graphql`` endpoint ``api_surface`` already records.</span>
+
+<span class="sd">When introspection is disabled the schema cannot be read, but the app's own queries can:</span>
+<span class="sd">:func:`parse_operation` reads an observed operation (type, name, variables, root fields) and the</span>
+<span class="sd">``graphql_operations`` analyzer records one lower-confidence endpoint per root field the capture</span>
+<span class="sd">actually used, skipping the ones an introspection response already gave.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Mapping</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">urlparse</span>
 
@@ -901,16 +907,9 @@ window.runMermaid = runMermaid;</script>
 
 
 
-<div class="viewcode-block" id="analyze_graphql_introspection">
-<a class="viewcode-back" href="../../../../_autosummary/ov.analysis.arch.graphql.html#ov.analysis.arch.graphql.analyze_graphql_introspection">[docs]</a>
-<span class="nd">@register_analyzer</span><span class="p">(</span>
-    <span class="s2">"graphql_introspection"</span><span class="p">,</span> <span class="n">lens</span><span class="o">=</span><span class="s2">"arch"</span><span class="p">,</span> <span class="n">requires</span><span class="o">=</span><span class="p">(</span><span class="s2">"network"</span><span class="p">,),</span> <span class="n">produces</span><span class="o">=</span><span class="p">(</span><span class="s2">"endpoints"</span><span class="p">,)</span>
-<span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">analyze_graphql_introspection</span><span class="p">(</span><span class="n">ctx</span><span class="p">:</span> <span class="n">AnalysisContext</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AnalyzerOutput</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Synthesize one endpoint per root field from a recorded introspection response."""</span>
-    <span class="n">out</span> <span class="o">=</span> <span class="n">AnalyzerOutput</span><span class="p">()</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_introspections</span><span class="p">(</span><span class="n">ctx</span><span class="p">:</span> <span class="n">AnalysisContext</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""``(record, artifact, schema)`` for every recorded response to an introspection query."""</span>
     <span class="n">body_arts</span> <span class="o">=</span> <span class="p">{</span><span class="n">a</span><span class="o">.</span><span class="n">artifact_id</span><span class="p">:</span> <span class="n">a</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">ctx</span><span class="o">.</span><span class="n">artifacts</span><span class="p">(</span><span class="s2">"request"</span><span class="p">)}</span>
-    <span class="n">seen</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
     <span class="k">for</span> <span class="n">records</span> <span class="ow">in</span> <span class="n">ctx</span><span class="o">.</span><span class="n">jsons</span><span class="p">(</span><span class="s2">"network"</span><span class="p">):</span>
         <span class="k">for</span> <span class="n">rec</span> <span class="ow">in</span> <span class="n">records</span> <span class="ow">or</span> <span class="p">[]:</span>
             <span class="n">body</span> <span class="o">=</span> <span class="n">rec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"request_body"</span><span class="p">)</span>
@@ -920,30 +919,201 @@ window.runMermaid = runMermaid;</script>
                 <span class="k">continue</span>
             <span class="n">artifact</span> <span class="o">=</span> <span class="n">body_arts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">rec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"body_artifact_id"</span><span class="p">))</span>
             <span class="n">schema</span> <span class="o">=</span> <span class="n">schema_of</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">json</span><span class="p">(</span><span class="n">artifact</span><span class="p">))</span> <span class="k">if</span> <span class="n">artifact</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
-            <span class="k">if</span> <span class="n">schema</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">schema</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">yield</span> <span class="n">rec</span><span class="p">,</span> <span class="n">artifact</span><span class="p">,</span> <span class="n">schema</span>
+
+
+<div class="viewcode-block" id="analyze_graphql_introspection">
+<a class="viewcode-back" href="../../../../_autosummary/ov.analysis.arch.graphql.html#ov.analysis.arch.graphql.analyze_graphql_introspection">[docs]</a>
+<span class="nd">@register_analyzer</span><span class="p">(</span>
+    <span class="s2">"graphql_introspection"</span><span class="p">,</span> <span class="n">lens</span><span class="o">=</span><span class="s2">"arch"</span><span class="p">,</span> <span class="n">requires</span><span class="o">=</span><span class="p">(</span><span class="s2">"network"</span><span class="p">,),</span> <span class="n">produces</span><span class="o">=</span><span class="p">(</span><span class="s2">"endpoints"</span><span class="p">,)</span>
+<span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">analyze_graphql_introspection</span><span class="p">(</span><span class="n">ctx</span><span class="p">:</span> <span class="n">AnalysisContext</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AnalyzerOutput</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Synthesize one endpoint per root field from a recorded introspection response."""</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">AnalyzerOutput</span><span class="p">()</span>
+    <span class="n">seen</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">rec</span><span class="p">,</span> <span class="n">artifact</span><span class="p">,</span> <span class="n">schema</span> <span class="ow">in</span> <span class="n">_introspections</span><span class="p">(</span><span class="n">ctx</span><span class="p">):</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">urlparse</span><span class="p">(</span><span class="n">rec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"url"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span><span class="o">.</span><span class="n">path</span> <span class="ow">or</span> <span class="s2">"/"</span>
+        <span class="k">for</span> <span class="n">op</span> <span class="ow">in</span> <span class="n">operations</span><span class="p">(</span><span class="n">schema</span><span class="p">):</span>
+            <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">op</span><span class="p">[</span><span class="s1">'root'</span><span class="p">]</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">op</span><span class="p">[</span><span class="s1">'field'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">:</span>
                 <span class="k">continue</span>
-            <span class="n">path</span> <span class="o">=</span> <span class="n">urlparse</span><span class="p">(</span><span class="n">rec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"url"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span><span class="o">.</span><span class="n">path</span> <span class="ow">or</span> <span class="s2">"/"</span>
-            <span class="k">for</span> <span class="n">op</span> <span class="ow">in</span> <span class="n">operations</span><span class="p">(</span><span class="n">schema</span><span class="p">):</span>
-                <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">op</span><span class="p">[</span><span class="s1">'root'</span><span class="p">]</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">op</span><span class="p">[</span><span class="s1">'field'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-                <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">:</span>
-                    <span class="k">continue</span>
-                <span class="n">seen</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
-                <span class="n">out</span><span class="o">.</span><span class="n">endpoints</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                    <span class="n">Endpoint</span><span class="p">(</span>
-                        <span class="n">method</span><span class="o">=</span><span class="p">(</span><span class="n">rec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"method"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"POST"</span><span class="p">)</span><span class="o">.</span><span class="n">upper</span><span class="p">(),</span>
-                        <span class="n">path_template</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">#</span><span class="si">{</span><span class="n">key</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-                        <span class="n">kind</span><span class="o">=</span><span class="s2">"graphql"</span><span class="p">,</span>
-                        <span class="n">request_schema</span><span class="o">=</span><span class="n">op</span><span class="p">[</span><span class="s2">"args_schema"</span><span class="p">],</span>
-                        <span class="n">response_schema</span><span class="o">=</span><span class="n">op</span><span class="p">[</span><span class="s2">"return_schema"</span><span class="p">],</span>
-                        <span class="n">coverage</span><span class="o">=</span><span class="p">{</span>
-                            <span class="s2">"source"</span><span class="p">:</span> <span class="s2">"introspection"</span><span class="p">,</span>
-                            <span class="s2">"root"</span><span class="p">:</span> <span class="n">op</span><span class="p">[</span><span class="s2">"root"</span><span class="p">],</span>
-                            <span class="s2">"description"</span><span class="p">:</span> <span class="n">op</span><span class="p">[</span><span class="s2">"description"</span><span class="p">],</span>
-                        <span class="p">},</span>
-                        <span class="n">confidence</span><span class="o">=</span><span class="n">INTROSPECTION_CONFIDENCE</span><span class="p">,</span>
-                        <span class="n">provenance</span><span class="o">=</span><span class="p">[</span><span class="n">artifact</span><span class="o">.</span><span class="n">artifact_id</span><span class="p">],</span>
-                    <span class="p">)</span>
+            <span class="n">seen</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">endpoints</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="n">Endpoint</span><span class="p">(</span>
+                    <span class="n">method</span><span class="o">=</span><span class="p">(</span><span class="n">rec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"method"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"POST"</span><span class="p">)</span><span class="o">.</span><span class="n">upper</span><span class="p">(),</span>
+                    <span class="n">path_template</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">#</span><span class="si">{</span><span class="n">key</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+                    <span class="n">kind</span><span class="o">=</span><span class="s2">"graphql"</span><span class="p">,</span>
+                    <span class="n">request_schema</span><span class="o">=</span><span class="n">op</span><span class="p">[</span><span class="s2">"args_schema"</span><span class="p">],</span>
+                    <span class="n">response_schema</span><span class="o">=</span><span class="n">op</span><span class="p">[</span><span class="s2">"return_schema"</span><span class="p">],</span>
+                    <span class="n">coverage</span><span class="o">=</span><span class="p">{</span>
+                        <span class="s2">"source"</span><span class="p">:</span> <span class="s2">"introspection"</span><span class="p">,</span>
+                        <span class="s2">"root"</span><span class="p">:</span> <span class="n">op</span><span class="p">[</span><span class="s2">"root"</span><span class="p">],</span>
+                        <span class="s2">"description"</span><span class="p">:</span> <span class="n">op</span><span class="p">[</span><span class="s2">"description"</span><span class="p">],</span>
+                    <span class="p">},</span>
+                    <span class="n">confidence</span><span class="o">=</span><span class="n">INTROSPECTION_CONFIDENCE</span><span class="p">,</span>
+                    <span class="n">provenance</span><span class="o">=</span><span class="p">[</span><span class="n">artifact</span><span class="o">.</span><span class="n">artifact_id</span><span class="p">],</span>
                 <span class="p">)</span>
+            <span class="p">)</span>
+    <span class="n">out</span><span class="o">.</span><span class="n">summary</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"operations"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">endpoints</span><span class="p">)}</span>
+    <span class="k">return</span> <span class="n">out</span></div>
+
+
+
+<span class="c1"># --- observed operations (no introspection needed) -------------------------------------------------</span>
+
+<span class="c1">#: Confidence of a root field seen only in the app's own queries: it exists, its types are partly known.</span>
+<span class="n">OBSERVED_CONFIDENCE</span> <span class="o">=</span> <span class="mi">60</span>
+
+<span class="n">_STRING</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s1">'"""[\s\S]*?"""|"(?:</span><span class="se">\\</span><span class="s1">.|[^"</span><span class="se">\\</span><span class="s1">])*"'</span><span class="p">)</span>
+<span class="n">_COMMENT</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"#[^\n]*"</span><span class="p">)</span>
+<span class="n">_HEAD</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^\s*(query|mutation|subscription)?\s*([_A-Za-z]\w*)?\s*(\([^)]*\))?\s*(?:@[^{]*)?\{"</span><span class="p">)</span>
+<span class="n">_VARIABLE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\$(\w+)\s*:\s*([\[\]\w!\s]+?)\s*(=|,|$|\$)"</span><span class="p">)</span>
+<span class="n">_ROOT_BY_KEYWORD</span> <span class="o">=</span> <span class="p">{</span><span class="kc">None</span><span class="p">:</span> <span class="s2">"Query"</span><span class="p">,</span> <span class="s2">"query"</span><span class="p">:</span> <span class="s2">"Query"</span><span class="p">,</span> <span class="s2">"mutation"</span><span class="p">:</span> <span class="s2">"Mutation"</span><span class="p">,</span> <span class="s2">"subscription"</span><span class="p">:</span> <span class="s2">"Subscription"</span><span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_blank</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``text`` with strings and comments blanked (their length kept irrelevant): safe to count braces in."""</span>
+    <span class="k">return</span> <span class="n">_COMMENT</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="n">_STRING</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="s1">'""'</span><span class="p">,</span> <span class="n">text</span><span class="p">))</span>
+
+
+<div class="viewcode-block" id="parse_operation">
+<a class="viewcode-back" href="../../../../_autosummary/ov.analysis.arch.graphql.html#ov.analysis.arch.graphql.parse_operation">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">parse_operation</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Read one GraphQL operation document without a parser: ``{root, name, variables, fields}`` (pure).</span>
+
+<span class="sd">    ``variables`` maps each declared ``$name`` to its type text (``ID!``, ``[Int!]``); ``fields`` are the</span>
+<span class="sd">    operation's top-level selections (aliases resolved to the field name, fragment spreads skipped).</span>
+<span class="sd">    Only the first operation of a document is read; anything that does not look like one is ``None``.</span>
+
+<span class="sd">    &gt;&gt;&gt; op = parse_operation('query Q($id: ID!, $n: Int = 3) { user(id: $id) { name } me { id } }')</span>
+<span class="sd">    &gt;&gt;&gt; op["root"], op["name"], op["variables"], op["fields"]</span>
+<span class="sd">    ('Query', 'Q', {'id': 'ID!', 'n': 'Int'}, ['user', 'me'])</span>
+<span class="sd">    &gt;&gt;&gt; parse_operation("{ a: viewer { id } ...F }")["fields"]</span>
+<span class="sd">    ['viewer']</span>
+<span class="sd">    &gt;&gt;&gt; parse_operation('mutation { like(id: "}") { ok } }')["root"]</span>
+<span class="sd">    'Mutation'</span>
+<span class="sd">    &gt;&gt;&gt; parse_operation("{ me @include(if: true) { id } ... on Query { x } }")["fields"]</span>
+<span class="sd">    ['me']</span>
+<span class="sd">    &gt;&gt;&gt; parse_operation("fragment F on User { id }") is None</span>
+<span class="sd">    True</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="n">_blank</span><span class="p">(</span><span class="n">query</span><span class="p">)</span>
+    <span class="n">head</span> <span class="o">=</span> <span class="n">_HEAD</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">head</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">keyword</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">variables</span> <span class="o">=</span> <span class="n">head</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">head</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">head</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+    <span class="n">declared</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">):</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\s+"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">_VARIABLE</span><span class="o">.</span><span class="n">finditer</span><span class="p">((</span><span class="n">variables</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="s2">","</span><span class="p">)</span>
+    <span class="p">}</span>
+    <span class="n">fields</span><span class="p">,</span> <span class="n">depth</span><span class="p">,</span> <span class="n">paren</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">skip</span> <span class="o">=</span> <span class="p">[],</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">head</span><span class="o">.</span><span class="n">end</span><span class="p">(),</span> <span class="kc">False</span>
+    <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="ow">and</span> <span class="n">depth</span><span class="p">:</span>
+        <span class="n">ch</span> <span class="o">=</span> <span class="n">text</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">ch</span> <span class="o">==</span> <span class="s2">"{"</span><span class="p">:</span>
+            <span class="n">depth</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">elif</span> <span class="n">ch</span> <span class="o">==</span> <span class="s2">"}"</span><span class="p">:</span>
+            <span class="n">depth</span> <span class="o">-=</span> <span class="mi">1</span>
+        <span class="k">elif</span> <span class="n">ch</span> <span class="o">==</span> <span class="s2">"("</span><span class="p">:</span>
+            <span class="n">paren</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">elif</span> <span class="n">ch</span> <span class="o">==</span> <span class="s2">")"</span><span class="p">:</span>
+            <span class="n">paren</span> <span class="o">-=</span> <span class="mi">1</span>
+        <span class="k">elif</span> <span class="n">depth</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">paren</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="p">(</span><span class="n">ch</span><span class="o">.</span><span class="n">isalpha</span><span class="p">()</span> <span class="ow">or</span> <span class="n">ch</span> <span class="o">==</span> <span class="s2">"_"</span><span class="p">):</span>
+            <span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\w+(?:\s*:\s*(\w+))?"</span><span class="p">)</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span>
+            <span class="n">word</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="ow">or</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">":"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+            <span class="n">before</span> <span class="o">=</span> <span class="n">text</span><span class="p">[:</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">rstrip</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">skip</span><span class="p">:</span>  <span class="c1"># the type of an inline fragment (`... on User`)</span>
+                <span class="n">skip</span> <span class="o">=</span> <span class="kc">False</span>
+            <span class="k">elif</span> <span class="n">before</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"..."</span><span class="p">):</span>  <span class="c1"># a fragment spread, or `on`, whose type follows</span>
+                <span class="n">skip</span> <span class="o">=</span> <span class="n">word</span> <span class="o">==</span> <span class="s2">"on"</span>
+            <span class="k">elif</span> <span class="ow">not</span> <span class="n">before</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"@"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">word</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">fields</span><span class="p">:</span>  <span class="c1"># not a directive name</span>
+                <span class="n">fields</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+            <span class="n">i</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">end</span><span class="p">()</span>
+            <span class="k">continue</span>
+        <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"root"</span><span class="p">:</span> <span class="n">_ROOT_BY_KEYWORD</span><span class="p">[</span><span class="n">keyword</span><span class="p">],</span> <span class="s2">"name"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s2">"variables"</span><span class="p">:</span> <span class="n">declared</span><span class="p">,</span> <span class="s2">"fields"</span><span class="p">:</span> <span class="n">fields</span><span class="p">}</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_variable_schema</span><span class="p">(</span><span class="n">type_text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""A variable's declared type as JSON Schema: scalars known, anything else "any value" (pure).</span>
+
+<span class="sd">    &gt;&gt;&gt; _variable_schema("[Int!]!")</span>
+<span class="sd">    {'type': 'array', 'items': {'type': 'integer'}}</span>
+<span class="sd">    &gt;&gt;&gt; _variable_schema("Filter")</span>
+<span class="sd">    {}</span>
+<span class="sd">    """</span>
+    <span class="n">core</span> <span class="o">=</span> <span class="n">type_text</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">"!"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">core</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"["</span><span class="p">)</span> <span class="ow">and</span> <span class="n">core</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"]"</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"array"</span><span class="p">,</span> <span class="s2">"items"</span><span class="p">:</span> <span class="n">_variable_schema</span><span class="p">(</span><span class="n">core</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">])}</span>
+    <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">_SCALARS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">core</span><span class="p">,</span> <span class="p">{}))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_documents</span><span class="p">(</span><span class="n">body</span><span class="p">:</span> <span class="n">Any</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The ``query`` documents of a request body: one object, or a batched array of them."""</span>
+    <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">body</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="nb">list</span><span class="p">)</span> <span class="k">else</span> <span class="p">[</span><span class="n">body</span><span class="p">]:</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">)</span> <span class="ow">and</span> <span class="s2">"__schema"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"query"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)):</span>
+            <span class="k">yield</span> <span class="n">item</span>
+
+
+<div class="viewcode-block" id="analyze_graphql_operations">
+<a class="viewcode-back" href="../../../../_autosummary/ov.analysis.arch.graphql.html#ov.analysis.arch.graphql.analyze_graphql_operations">[docs]</a>
+<span class="nd">@register_analyzer</span><span class="p">(</span>
+    <span class="s2">"graphql_operations"</span><span class="p">,</span> <span class="n">lens</span><span class="o">=</span><span class="s2">"arch"</span><span class="p">,</span> <span class="n">requires</span><span class="o">=</span><span class="p">(</span><span class="s2">"network"</span><span class="p">,),</span> <span class="n">produces</span><span class="o">=</span><span class="p">(</span><span class="s2">"endpoints"</span><span class="p">,)</span>
+<span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">analyze_graphql_operations</span><span class="p">(</span><span class="n">ctx</span><span class="p">:</span> <span class="n">AnalysisContext</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AnalyzerOutput</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""One endpoint per root field the app's own recorded queries use, beside the introspected ones.</span>
+
+<span class="sd">    For apps whose introspection is disabled: the request schema is the declared variables of the</span>
+<span class="sd">    operations that use the field (the union, ``required`` from ``!``), the response schema is unknown.</span>
+<span class="sd">    A field an introspection response already described is skipped, since that endpoint is richer.</span>
+<span class="sd">    """</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">AnalyzerOutput</span><span class="p">()</span>
+    <span class="n">known</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="p">(</span><span class="n">urlparse</span><span class="p">(</span><span class="n">rec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"url"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span><span class="o">.</span><span class="n">path</span> <span class="ow">or</span> <span class="s2">"/"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">op</span><span class="p">[</span><span class="s1">'root'</span><span class="p">]</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">op</span><span class="p">[</span><span class="s1">'field'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">rec</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">schema</span> <span class="ow">in</span> <span class="n">_introspections</span><span class="p">(</span><span class="n">ctx</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">op</span> <span class="ow">in</span> <span class="n">operations</span><span class="p">(</span><span class="n">schema</span><span class="p">)</span>
+    <span class="p">}</span>
+    <span class="n">found</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">records</span> <span class="ow">in</span> <span class="n">ctx</span><span class="o">.</span><span class="n">jsons</span><span class="p">(</span><span class="s2">"network"</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">rec</span> <span class="ow">in</span> <span class="n">records</span> <span class="ow">or</span> <span class="p">[]:</span>
+            <span class="n">path</span> <span class="o">=</span> <span class="n">urlparse</span><span class="p">(</span><span class="n">rec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"url"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span><span class="o">.</span><span class="n">path</span> <span class="ow">or</span> <span class="s2">"/"</span>
+            <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">_documents</span><span class="p">(</span><span class="n">rec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"request_body"</span><span class="p">)):</span>
+                <span class="n">op</span> <span class="o">=</span> <span class="n">parse_operation</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"query"</span><span class="p">))</span>
+                <span class="k">if</span> <span class="n">op</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="k">continue</span>
+                <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">op</span><span class="p">[</span><span class="s2">"fields"</span><span class="p">]:</span>
+                    <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">op</span><span class="p">[</span><span class="s1">'root'</span><span class="p">]</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">known</span><span class="p">:</span>
+                        <span class="k">continue</span>
+                    <span class="n">entry</span> <span class="o">=</span> <span class="n">found</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span>
+                        <span class="n">key</span><span class="p">,</span> <span class="p">{</span><span class="s2">"method"</span><span class="p">:</span> <span class="p">(</span><span class="n">rec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"method"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"POST"</span><span class="p">)</span><span class="o">.</span><span class="n">upper</span><span class="p">(),</span> <span class="s2">"names"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"vars"</span><span class="p">:</span> <span class="p">{}}</span>
+                    <span class="p">)</span>
+                    <span class="k">if</span> <span class="n">op</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]</span> <span class="ow">and</span> <span class="n">op</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">entry</span><span class="p">[</span><span class="s2">"names"</span><span class="p">]:</span>
+                        <span class="n">entry</span><span class="p">[</span><span class="s2">"names"</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">op</span><span class="p">[</span><span class="s2">"name"</span><span class="p">])</span>
+                    <span class="n">entry</span><span class="p">[</span><span class="s2">"vars"</span><span class="p">]</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">op</span><span class="p">[</span><span class="s2">"variables"</span><span class="p">])</span>
+    <span class="k">for</span> <span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">root_field</span><span class="p">),</span> <span class="n">entry</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">found</span><span class="o">.</span><span class="n">items</span><span class="p">()):</span>
+        <span class="n">variables</span> <span class="o">=</span> <span class="n">entry</span><span class="p">[</span><span class="s2">"vars"</span><span class="p">]</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">endpoints</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="n">Endpoint</span><span class="p">(</span>
+                <span class="n">method</span><span class="o">=</span><span class="n">entry</span><span class="p">[</span><span class="s2">"method"</span><span class="p">],</span>
+                <span class="n">path_template</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">#</span><span class="si">{</span><span class="n">root_field</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+                <span class="n">kind</span><span class="o">=</span><span class="s2">"graphql"</span><span class="p">,</span>
+                <span class="n">request_schema</span><span class="o">=</span><span class="p">{</span>
+                    <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"object"</span><span class="p">,</span>
+                    <span class="s2">"properties"</span><span class="p">:</span> <span class="p">{</span><span class="n">n</span><span class="p">:</span> <span class="n">_variable_schema</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">variables</span><span class="o">.</span><span class="n">items</span><span class="p">()},</span>
+                    <span class="s2">"required"</span><span class="p">:</span> <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">variables</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">t</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"!"</span><span class="p">)],</span>
+                <span class="p">},</span>
+                <span class="n">coverage</span><span class="o">=</span><span class="p">{</span>
+                    <span class="s2">"source"</span><span class="p">:</span> <span class="s2">"observed"</span><span class="p">,</span>
+                    <span class="s2">"root"</span><span class="p">:</span> <span class="n">root_field</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"."</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span>
+                    <span class="s2">"operation_names"</span><span class="p">:</span> <span class="n">entry</span><span class="p">[</span><span class="s2">"names"</span><span class="p">],</span>
+                <span class="p">},</span>
+                <span class="n">confidence</span><span class="o">=</span><span class="n">OBSERVED_CONFIDENCE</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
     <span class="n">out</span><span class="o">.</span><span class="n">summary</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"operations"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">endpoints</span><span class="p">)}</span>
     <span class="k">return</span> <span class="n">out</span></div>
 

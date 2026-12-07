@@ -1,4 +1,4 @@
-> built 2026-12-06 15:15 UTC from d3a9aea (main) · ov 0.1.7. Details: build_info.json
+> built 2026-12-07 08:22 UTC from 4fca4d8 (main) · ov 0.1.8. Details: build_info.json
 
 # index.html.md
 
@@ -1239,17 +1239,25 @@ schema whose introspection is disabled is out of scope here).
 Endpoints are keyed `"{path}#{Root}.{field}"` so they sit beside, never replace,
 the single `POST /graphql` endpoint `api_surface` already records.
 
+When introspection is disabled the schema cannot be read, but the app’s own queries can:
+[`parse_operation()`](_autosummary/ov.analysis.arch.graphql.html.md#ov.analysis.arch.graphql.parse_operation) reads an observed operation (type, name, variables, root fields) and the
+`graphql_operations` analyzer records one lower-confidence endpoint per root field the capture
+actually used, skipping the ones an introspection response already gave.
+
 ### Module Attributes
 
 | [`INTROSPECTION_CONFIDENCE`](_autosummary/ov.analysis.arch.graphql.html.md#ov.analysis.arch.graphql.INTROSPECTION_CONFIDENCE)   | Confidence of an endpoint read straight from a server's own schema.                   |
 |-----------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
 | [`MAX_TYPE_DEPTH`](_autosummary/ov.analysis.arch.graphql.html.md#ov.analysis.arch.graphql.MAX_TYPE_DEPTH)             | How deep an object type is expanded before it is left as a bare `{"type": "object"}`. |
+| [`OBSERVED_CONFIDENCE`](_autosummary/ov.analysis.arch.graphql.html.md#ov.analysis.arch.graphql.OBSERVED_CONFIDENCE)        | it exists, its types are partly known.                                                |
 
 ### Functions
 
 | [`analyze_graphql_introspection`](_autosummary/ov.analysis.arch.graphql.html.md#ov.analysis.arch.graphql.analyze_graphql_introspection)(ctx)                | Synthesize one endpoint per root field from a recorded introspection response.                   |
 |----------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------|
+| [`analyze_graphql_operations`](_autosummary/ov.analysis.arch.graphql.html.md#ov.analysis.arch.graphql.analyze_graphql_operations)(ctx)                   | One endpoint per root field the app's own recorded queries use, beside the introspected ones.    |
 | [`operations`](_autosummary/ov.analysis.arch.graphql.html.md#ov.analysis.arch.graphql.operations)(schema)                                | Every root field of the schema: `{root, field, args_schema, return_schema, description}` (pure). |
+| [`parse_operation`](_autosummary/ov.analysis.arch.graphql.html.md#ov.analysis.arch.graphql.parse_operation)(query)                            | Read one GraphQL operation document without a parser: `{root, name, variables, fields}` (pure).  |
 | [`schema_of`](_autosummary/ov.analysis.arch.graphql.html.md#ov.analysis.arch.graphql.schema_of)(payload)                                | The `__schema` object of an introspection response, or `None` (pure).                            |
 | [`type_to_schema`](_autosummary/ov.analysis.arch.graphql.html.md#ov.analysis.arch.graphql.type_to_schema)(type_ref, types, \*[, depth, ...]) | A GraphQL type reference as JSON Schema (pure); nullable unless wrapped in `NON_NULL`.           |
 
@@ -1261,9 +1269,27 @@ Confidence of an endpoint read straight from a server’s own schema.
 
 How deep an object type is expanded before it is left as a bare `{"type": "object"}`.
 
+### ov.analysis.arch.graphql.OBSERVED_CONFIDENCE *= 60*
+
+it exists, its types are partly known.
+
+* **Type:**
+  Confidence of a root field seen only in the app’s own queries
+
 ### ov.analysis.arch.graphql.analyze_graphql_introspection(ctx)
 
 Synthesize one endpoint per root field from a recorded introspection response.
+
+* **Return type:**
+  [`AnalyzerOutput`](_autosummary/ov.analysis.context.html.md#ov.analysis.context.AnalyzerOutput)
+
+### ov.analysis.arch.graphql.analyze_graphql_operations(ctx)
+
+One endpoint per root field the app’s own recorded queries use, beside the introspected ones.
+
+For apps whose introspection is disabled: the request schema is the declared variables of the
+operations that use the field (the union, `required` from `!`), the response schema is unknown.
+A field an introspection response already described is skipped, since that endpoint is richer.
 
 * **Return type:**
   [`AnalyzerOutput`](_autosummary/ov.analysis.context.html.md#ov.analysis.context.AnalyzerOutput)
@@ -1277,6 +1303,31 @@ falling back to the conventional `Query`/`Mutation`/`Subscription`.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]
+
+### ov.analysis.arch.graphql.parse_operation(query)
+
+Read one GraphQL operation document without a parser: `{root, name, variables, fields}` (pure).
+
+`variables` maps each declared `$name` to its type text (`ID!`, `[Int!]`); `fields` are the
+operation’s top-level selections (aliases resolved to the field name, fragment spreads skipped).
+Only the first operation of a document is read; anything that does not look like one is `None`.
+
+```pycon
+>>> op = parse_operation('query Q($id: ID!, $n: Int = 3) { user(id: $id) { name } me { id } }')
+>>> op["root"], op["name"], op["variables"], op["fields"]
+('Query', 'Q', {'id': 'ID!', 'n': 'Int'}, ['user', 'me'])
+>>> parse_operation("{ a: viewer { id } ...F }")["fields"]
+['viewer']
+>>> parse_operation('mutation { like(id: "}") { ok } }')["root"]
+'Mutation'
+>>> parse_operation("{ me @include(if: true) { id } ... on Query { x } }")["fields"]
+['me']
+>>> parse_operation("fragment F on User { id }") is None
+True
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
 ### ov.analysis.arch.graphql.schema_of(payload)
 
@@ -1360,7 +1411,7 @@ that want architecture facts without the full UX pass.
 | [`run_arch_pipeline`](_autosummary/ov.analysis.arch.pipeline.html.md#ov.analysis.arch.pipeline.run_arch_pipeline)(ctx)   | Run the arch-lens analyzers in dependency order; return one merged output.   |
 |---------------------------------------------------------------------------|------------------------------------------------------------------------------|
 
-### ov.analysis.arch.pipeline.ARCH_STAGES *= ('rendering', 'framework', 'bundles', 'api_surface', 'graphql_introspection', 'realtime', 'storage', 'dependencies')*
+### ov.analysis.arch.pipeline.ARCH_STAGES *= ('rendering', 'framework', 'bundles', 'api_surface', 'graphql_introspection', 'graphql_operations', 'realtime', 'storage', 'dependencies')*
 
 Canonical arch stage order (fingerprint detection -> bundle recovery -> API synthesis).
 
@@ -5172,18 +5223,18 @@ True
 
 # About this build
 
-This documentation was built on **2026-12-06 15:15 UTC** from commit <a href="https://github.com/thorwhalen/ov/commit/d3a9aea2182b9404a9bf7251e022e53a0245e819"><code>d3a9aea</code></a> on branch <code>main</code>, for **ov 0.1.7** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-07 08:22 UTC** from commit <a href="https://github.com/thorwhalen/ov/commit/4fca4d85a14a193bb7de09965996893075c0d6d2"><code>4fca4d8</code></a> on branch <code>main</code>, for **ov 0.1.8** (from <code>pyproject.toml</code>).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.1.7) is behind the latest release on PyPI (0.1.8): `pip install ov` gives newer code than these docs describe.
+- The documented version (0.1.8) is behind the latest release on PyPI (0.1.9): `pip install ov` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                      |
 |---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/ov/commit/d3a9aea2182b9404a9bf7251e022e53a0245e819"><code>d3a9aea2182b9404a9bf7251e022e53a0245e819</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/ov/commit/4fca4d85a14a193bb7de09965996893075c0d6d2"><code>4fca4d85a14a193bb7de09965996893075c0d6d2</code></a> |
 | Branch              | <code>main</code>                                                                                                                                    |
 | Tags at this commit | none                                                                                                                                                 |
 | Working tree        | clean                                                                                                                                                |
@@ -5194,9 +5245,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/ov</code>                                                                 |
-| Run          | <a href="https://github.com/thorwhalen/ov/actions/runs/47665663778">47665663778</a>        |
+| Run          | <a href="https://github.com/thorwhalen/ov/actions/runs/47779514839">47779514839</a>        |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>d3a9aea2182b9404a9bf7251e022e53a0245e819</code> (in the history of the built commit) |
+| Event commit | <code>4fca4d85a14a193bb7de09965996893075c0d6d2</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -5221,13 +5272,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/ov/0.1.8/">0.1.8</a>, newer than the documented version (0.1.7).
+Latest release: <a href="https://pypi.org/project/ov/0.1.9/">0.1.9</a>, newer than the documented version (0.1.8).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/ov && cd ov
-git checkout d3a9aea2182b9404a9bf7251e022e53a0245e819
+git checkout 4fca4d85a14a193bb7de09965996893075c0d6d2
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

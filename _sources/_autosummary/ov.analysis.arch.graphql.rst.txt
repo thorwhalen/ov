@@ -10,13 +10,16 @@ ov.analysis.arch.graphql
    
       INTROSPECTION_CONFIDENCE
       MAX_TYPE_DEPTH
+      OBSERVED_CONFIDENCE
    
    .. rubric:: Functions
 
    .. autosummary::
    
       analyze_graphql_introspection
+      analyze_graphql_operations
       operations
+      parse_operation
       schema_of
       type_to_schema
    

@@ -18,7 +18,7 @@ that want architecture facts without the full UX pass.
 | [`run_arch_pipeline`](#ov.analysis.arch.pipeline.run_arch_pipeline)(ctx)   | Run the arch-lens analyzers in dependency order; return one merged output.   |
 |---------------------------------------------------------------------------|------------------------------------------------------------------------------|
 
-### ov.analysis.arch.pipeline.ARCH_STAGES *= ('rendering', 'framework', 'bundles', 'api_surface', 'graphql_introspection', 'realtime', 'storage', 'dependencies')*
+### ov.analysis.arch.pipeline.ARCH_STAGES *= ('rendering', 'framework', 'bundles', 'api_surface', 'graphql_introspection', 'graphql_operations', 'realtime', 'storage', 'dependencies')*
 
 Canonical arch stage order (fingerprint detection -> bundle recovery -> API synthesis).
 
