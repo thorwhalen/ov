@@ -2,6 +2,8 @@
 
 import json
 
+import pytest
+
 from ov.analysis.arch.graphql import (
     analyze_graphql_introspection, operations, schema_of, type_to_schema,
 )
@@ -144,3 +146,73 @@ def test_the_arch_pipeline_runs_it_beside_api_surface(tmp_store):
     paths = {e.path_template for e in out.endpoints}
     assert "/graphql" in paths and "/graphql#Query.user" in paths
     assert "graphql_introspection" in out.summary
+
+
+# --- observed operations: no introspection needed (#13) ----------------------------------------------------
+
+from ov.analysis.arch.graphql import analyze_graphql_operations, parse_operation  # noqa: E402
+
+
+def _run_with_queries(store, *bodies, path="/graphql"):
+    records = [{"url": f"http://t.example{path}", "method": "POST", "status": 200, "resource_type": "fetch",
+                "request_body": b} for b in bodies]
+    net = store.put_artifact(json.dumps(records).encode(), kind="network", content_type="application/json")
+    return CaptureRun(target_url="http://t.example", artifacts=[net])
+
+
+def test_parse_operation_reads_type_name_variables_and_root_fields():
+    op = parse_operation("""
+        # a comment with { braces
+        mutation Like($id: ID!, $tags: [String!]!, $n: Int = 3) @cached {
+          like(id: $id, note: "}{") { ok ...F  author { name } }
+          other: unlike(id: $id) { ok }
+          ... on Mutation { ghost }
+        }
+        fragment F on Like { at }""")
+    assert op == {"root": "Mutation", "name": "Like",
+                  "variables": {"id": "ID!", "tags": "[String!]!", "n": "Int"}, "fields": ["like", "unlike"]}
+    assert parse_operation("{ me { id } }") == {"root": "Query", "name": None, "variables": {}, "fields": ["me"]}
+
+
+@pytest.mark.parametrize("junk", [None, 3, "", "fragment F on U { id }", "query Broken(", ["query"], {"q": 1}])
+def test_what_is_not_an_operation_is_not_parsed(junk):
+    assert parse_operation(junk) is None
+
+
+def test_observed_queries_become_lower_confidence_endpoints(tmp_store):
+    run = _run_with_queries(
+        tmp_store,
+        {"query": "query U($id: ID!) { user(id: $id) { name } }", "variables": {"id": "1"}},
+        {"query": "query U2($id: ID!, $first: Int) { user(id: $id) { name } users { id } }"},
+        [{"query": "mutation M($in: NewUser!) { createUser(input: $in) { id } }"}],  # a batch
+    )
+    out = analyze_graphql_operations(AnalysisContext(run=run, store=tmp_store))
+    assert {e.path_template for e in out.endpoints} == {
+        "/graphql#Query.user", "/graphql#Query.users", "/graphql#Mutation.createUser"}
+    user = next(e for e in out.endpoints if e.path_template.endswith("Query.user"))
+    assert user.confidence == 60 and user.coverage["source"] == "observed"
+    assert user.coverage["operation_names"] == ["U", "U2"]
+    assert user.request_schema["properties"] == {"id": {"type": "string"}, "first": {"type": "integer"}}
+    assert user.request_schema["required"] == ["id"]
+    create = next(e for e in out.endpoints if e.path_template.endswith("createUser"))
+    assert create.request_schema["properties"]["in"] == {}  # an input type: any value
+
+
+def test_a_field_introspection_already_described_is_not_repeated(tmp_store):
+    run = _run_with_introspection(tmp_store)
+    extra = _run_with_queries(tmp_store, {"query": "{ user(id: 1) { id } viewer { id } }"})
+    run.artifacts.extend(extra.artifacts)
+    out = analyze_graphql_operations(AnalysisContext(run=run, store=tmp_store))
+    assert [e.path_template for e in out.endpoints] == ["/graphql#Query.viewer"]
+
+
+def test_an_introspection_query_or_a_non_graphql_body_is_not_an_operation(tmp_store):
+    run = _run_with_queries(tmp_store, {"query": "{ __schema { types { name } } }"}, {"hello": "world"}, "text")
+    assert analyze_graphql_operations(AnalysisContext(run=run, store=tmp_store)).endpoints == []
+
+
+def test_the_arch_pipeline_runs_observed_operations_too(tmp_store):
+    run = _run_with_queries(tmp_store, {"query": "{ viewer { id } }"})
+    out = run_arch_pipeline(AnalysisContext(run=run, store=tmp_store))
+    assert "/graphql#Query.viewer" in {e.path_template for e in out.endpoints}
+    assert "graphql_operations" in out.summary
