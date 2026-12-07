@@ -235,9 +235,16 @@ OBSERVED_CONFIDENCE = 60
 
 _STRING = re.compile(r'"""[\s\S]*?"""|"(?:\\.|[^"\\])*"')
 _COMMENT = re.compile(r"#[^\n]*")
-_HEAD = re.compile(r"^\s*(query|mutation|subscription)?\s*([_A-Za-z]\w*)?\s*(\([^)]*\))?\s*(?:@[^{]*)?\{")
+_HEAD = re.compile(
+    r"^\s*(query|mutation|subscription)?\s*([_A-Za-z]\w*)?\s*(\([^)]*\))?\s*(?:@[^{]*)?\{"
+)
 _VARIABLE = re.compile(r"\$(\w+)\s*:\s*([\[\]\w!\s]+?)\s*(=|,|$|\$)")
-_ROOT_BY_KEYWORD = {None: "Query", "query": "Query", "mutation": "Mutation", "subscription": "Subscription"}
+_ROOT_BY_KEYWORD = {
+    None: "Query",
+    "query": "Query",
+    "mutation": "Mutation",
+    "subscription": "Subscription",
+}
 
 
 def _blank(text: str) -> str:
@@ -292,14 +299,23 @@ def parse_operation(query: Any) -> dict[str, Any] | None:
             before = text[:i].rstrip()
             if skip:  # the type of an inline fragment (`... on User`)
                 skip = False
-            elif before.endswith("..."):  # a fragment spread, or `on`, whose type follows
+            elif before.endswith(
+                "..."
+            ):  # a fragment spread, or `on`, whose type follows
                 skip = word == "on"
-            elif not before.endswith("@") and word not in fields:  # not a directive name
+            elif (
+                not before.endswith("@") and word not in fields
+            ):  # not a directive name
                 fields.append(word)
             i = m.end()
             continue
         i += 1
-    return {"root": _ROOT_BY_KEYWORD[keyword], "name": name, "variables": declared, "fields": fields}
+    return {
+        "root": _ROOT_BY_KEYWORD[keyword],
+        "name": name,
+        "variables": declared,
+        "fields": fields,
+    }
 
 
 def _variable_schema(type_text: str) -> dict[str, Any]:
@@ -352,7 +368,12 @@ def analyze_graphql_operations(ctx: AnalysisContext) -> AnalyzerOutput:
                     if key in known:
                         continue
                     entry = found.setdefault(
-                        key, {"method": (rec.get("method") or "POST").upper(), "names": [], "vars": {}}
+                        key,
+                        {
+                            "method": (rec.get("method") or "POST").upper(),
+                            "names": [],
+                            "vars": {},
+                        },
                     )
                     if op["name"] and op["name"] not in entry["names"]:
                         entry["names"].append(op["name"])
@@ -366,7 +387,9 @@ def analyze_graphql_operations(ctx: AnalysisContext) -> AnalyzerOutput:
                 kind="graphql",
                 request_schema={
                     "type": "object",
-                    "properties": {n: _variable_schema(t) for n, t in variables.items()},
+                    "properties": {
+                        n: _variable_schema(t) for n, t in variables.items()
+                    },
                     "required": [n for n, t in variables.items() if t.endswith("!")],
                 },
                 coverage={
