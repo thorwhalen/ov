@@ -71,7 +71,7 @@ host-agent skills + evidence bundle + reliability passes. Phase 4 = in-package
 agents (shipped) + **review-mode own-target diffing** (shipped:
 `ov/analysis/diff.py` → `ov.diff`; `RunDiff`/`FindingDelta` in `base.py`; drift in
 the `40_review_audit` section + a regression synopsis). Phase-4 depth (issue #13):
-source-map recovery, GraphQL introspection and the recorded-data WS/perf/storage
+source-map recovery, GraphQL introspection (and observed operations when it is off) and the recorded-data WS/perf/storage
 analyzers (`arch/realtime.py`, `arch/storage.py`, `ux/perf_timing.py`) are shipped;
 Lighthouse (needs a browser) and deeper live capture remain.
 

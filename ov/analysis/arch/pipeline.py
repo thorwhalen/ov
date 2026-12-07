@@ -20,6 +20,7 @@ ARCH_STAGES = (
     "bundles",
     "api_surface",
     "graphql_introspection",
+    "graphql_operations",
     "realtime",
     "storage",
     "dependencies",
