@@ -153,26 +153,47 @@ def test_run_lighthouse_keeps_a_runtime_error_report_and_refuses_a_bare_failure(
         run_lighthouse("http://t", command=["sh", "-c", "echo oops", "sh"])
 
 
-def test_run_lighthouse_timeout_ends_the_whole_process_group(tmp_path):
+_PARENT = """
+import signal, subprocess, sys, time
+# like Lighthouse: a child in a process group of its own (Chrome), closed on SIGTERM
+child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"], start_new_session=True)
+open(sys.argv[1], "w").write(str(child.pid))
+def stop(*_):
+    child.kill()
+    sys.exit(0)
+signal.signal(signal.SIGTERM, stop)
+time.sleep(60)
+"""
+
+
+def test_run_lighthouse_timeout_lets_lighthouse_close_its_detached_chrome(tmp_path):
     import os
     import subprocess
+    import sys
     import time
 
     from ov.capture.probes.lighthouse import run_lighthouse
 
     pidfile = tmp_path / "child.pid"
-    command = ["sh", "-c", f"sleep 30 & echo $! > {pidfile}; wait", "sh"]  # a child, like Lighthouse's Chrome
     with pytest.raises(subprocess.TimeoutExpired):
-        run_lighthouse("http://t", command=command, timeout=1)
+        run_lighthouse("http://t", command=[sys.executable, "-c", _PARENT, str(pidfile)], timeout=2)
     child = int(pidfile.read_text())
-    for _ in range(20):
+    for _ in range(50):
         try:
             os.kill(child, 0)
         except ProcessLookupError:
             break
         time.sleep(0.1)
     else:
-        pytest.fail("the child of the timed-out run is still alive")
+        os.kill(child, 9)
+        pytest.fail("the detached child of the timed-out run is still alive")
+
+
+def test_run_lighthouse_refuses_a_report_that_is_not_an_object():
+    from ov.capture.probes.lighthouse import run_lighthouse
+
+    with pytest.raises(RuntimeError):
+        run_lighthouse("http://t", command=["sh", "-c", "echo '[]'", "sh"])
 
 
 def test_summary_caps_failing_audits_per_category():
@@ -211,3 +232,47 @@ def test_storage_probe_never_creates_a_listed_database_that_is_gone(local_site, 
     payload = json.loads(tmp_store.artifact_bytes(art))
     assert payload["indexedDBStores"] == {"notes-app": {"notes": 3, "tags": 0}, "ghost": None}
     assert dbs == ["notes-app"]  # the probe did not create 'ghost'
+
+
+@requires_browser
+def test_storage_probe_has_one_deadline_and_never_blocks_the_page_upgrade(local_site, tmp_store):
+    import time
+
+    from playwright.sync_api import sync_playwright
+
+    from ov.capture.probes.storage import _READ_JS
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        try:
+            page = browser.new_page()
+            page.goto(f"{local_site}/idb.html")
+            page.wait_for_function("window.__idb_ready === true")
+            page.evaluate("""() => new Promise(res => {  // 'stuck': its open waits behind a blocked upgrade
+                const h = indexedDB.open('stuck', 1);
+                h.onupgradeneeded = () => h.result.createObjectStore('t');
+                h.onsuccess = () => {
+                    window.__hold = h.result;  // no onversionchange, so the upgrade below is blocked
+                    const up = indexedDB.open('stuck', 2);
+                    up.onsuccess = () => { window.__upDone = true; up.result.close(); };
+                    res();
+                };
+            })""")
+            started = time.monotonic()
+            raw = page.evaluate(_READ_JS, [1500, 20])
+            elapsed = time.monotonic() - started
+            page.evaluate("() => window.__hold.close()")
+            page.wait_for_function("window.__upDone === true", timeout=5000)
+            page.evaluate(_READ_JS, [1500, 20])  # the probe connects to every database again
+            upgrade = page.evaluate("""() => new Promise(res => {  // the page's own upgrade after the probe
+                const r = indexedDB.open('notes-app', 5);
+                r.onblocked = () => res('blocked'); r.onerror = () => res('error');
+                r.onsuccess = () => { r.result.close(); res('ok'); };
+            })""")
+            capped = page.evaluate(_READ_JS, [1500, 1])["indexedDBStores"]
+        finally:
+            browser.close()
+    assert raw["indexedDBStores"] == {"notes-app": {"notes": 3, "tags": 0}, "stuck": None}
+    assert elapsed < 5  # one deadline for all databases, not one each
+    assert upgrade == "ok"
+    assert len(capped) == 1  # IDB_MAX_DATABASES-style cap: the rest are listed only

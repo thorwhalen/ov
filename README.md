@@ -32,7 +32,7 @@ Capture is organized into **probes** — independent, registerable units that ea
 
 - **Behavioral**: `navigation`, `network` (request/response + size-capped bodies), `dom` (serialized DOM + ARIA snapshot + full AX tree), `screenshot`, `console`, `perf`, `storage` (keys, cookie flags, IndexedDB stores and record counts; values redacted), `websocket`, `sse`.
 - **Static**: `fingerprint` (framework/library detection), `assets` (inventory).
-- **External, opt-in**: `lighthouse` — one Lighthouse audit of the entry page (category scores and failing audits), when the `lighthouse` CLI is installed (`npm install -g lighthouse`; `ov check` lists it). It audits an anonymous first visit in its own Chrome.
+- **External, opt-in**: `lighthouse` — one Lighthouse audit of the entry page (category scores and failing audits), when the `lighthouse` CLI is installed (`npm install -g lighthouse`; `ov check` lists it). It audits an anonymous first visit in its own Chrome. It runs only when named (`probes=[..., "lighthouse"]`; `"all"` leaves opt-in probes out), and is skipped under `read_only`.
 
 The five **operate** primitives — `observe` / `act` / `journal` / `progress` / `snapshot_state` — are the deterministic, LLM-free "hands" the host (or a scripted driver) uses to drive a journey; the journey trace *is* the UX evidence.
 

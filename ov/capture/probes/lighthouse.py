@@ -26,6 +26,8 @@ from . import Probe, ProbeContext, register_probe
 
 #: Seconds one Lighthouse run may take.
 TIMEOUT_S = 180
+#: Seconds Lighthouse gets to close its Chrome after SIGTERM, before SIGKILL.
+KILL_GRACE_S = 5
 #: An audit scoring below this is listed as failing (Lighthouse shows < 0.9 as not passed).
 PASS_SCORE = 0.9
 #: Most failing audits kept per category in the summary.
@@ -42,7 +44,8 @@ def run_lighthouse(url: str, *, command: list[str], timeout: float = TIMEOUT_S) 
     """Run Lighthouse on ``url`` and return its JSON report.
 
     Only an ``http(s)`` URL is audited (anything else could be read as a flag). Lighthouse
-    runs in its own process group, so a timeout ends the Chrome it launched as well. A
+    runs in its own process group; on timeout the group gets SIGTERM first, so Lighthouse
+    closes the Chrome it launched (which sits in a group of its own), then SIGKILL. A
     run that exits non-zero but still printed a report (a ``runtimeError``, such as a page
     that did not load) returns that report; any other failure raises.
     """
@@ -58,16 +61,27 @@ def run_lighthouse(url: str, *, command: list[str], timeout: float = TIMEOUT_S) 
     try:
         out, _ = proc.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:
+        for sig in (signal.SIGTERM, signal.SIGKILL):
+            try:
+                os.killpg(proc.pid, sig)
+            except (ProcessLookupError, PermissionError):
+                break
+            try:
+                proc.wait(timeout=KILL_GRACE_S)
+                break
+            except subprocess.TimeoutExpired:
+                continue
         try:
-            os.killpg(proc.pid, signal.SIGKILL)
-        except (ProcessLookupError, PermissionError):
+            proc.communicate(timeout=KILL_GRACE_S)
+        except subprocess.TimeoutExpired:  # a descendant outside the group holds stdout
             pass
-        proc.communicate()
         raise
     try:
         report = json.loads(out)
     except ValueError:
         raise RuntimeError(f"lighthouse exited {proc.returncode} without a report") from None
+    if not isinstance(report, dict):
+        raise RuntimeError(f"lighthouse printed a {type(report).__name__}, not a report")
     if proc.returncode != 0 and not report.get("runtimeError"):
         raise RuntimeError(f"lighthouse exited {proc.returncode}")
     return report

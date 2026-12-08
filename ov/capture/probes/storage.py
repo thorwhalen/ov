@@ -30,11 +30,10 @@ IDB_MAX_DATABASES = 20
 _READ_JS = r"""
 async ([timeoutMs, maxDatabases]) => {
   const dump = (s) => { const o = {}; for (let i = 0; i < s.length; i++) { const k = s.key(i); o[k] = s.getItem(k); } return o; };
-  // object store -> record count, in one read-only transaction; null when unreadable
   // object store -> record count, in one read-only transaction; null when unreadable.
   // Every database is probed at once under one deadline, and a connection that opens
   // late, or that the page wants to upgrade, is closed at once.
-  const deadline = new Promise((resolve) => setTimeout(resolve, timeoutMs));
+  let deadline;  // set once the databases are listed, so a slow listing does not eat the counting time
   const storesOf = (name) => new Promise((resolve) => {
     let settled = false;
     const done = (v) => { if (!settled) { settled = true; resolve(v); } };
@@ -68,6 +67,7 @@ async ([timeoutMs, maxDatabases]) => {
     if (indexedDB.databases) {
       idb = (await indexedDB.databases()).map(d => d.name);
       const probed = idb.filter(Boolean).slice(0, maxDatabases);
+      deadline = new Promise((resolve) => setTimeout(resolve, timeoutMs));
       const counts = await Promise.all(probed.map(storesOf));
       probed.forEach((name, i) => { idbStores[name] = counts[i]; });
     }
