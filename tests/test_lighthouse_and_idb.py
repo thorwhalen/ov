@@ -337,3 +337,32 @@ def test_storage_probe_never_blocks_the_page_upgrade_while_it_is_connected(local
         finally:
             browser.close()
     assert outcome == "ok"  # the probe let go at once: the page's upgrade was never blocked
+
+
+def test_run_lighthouse_refuses_cmd_metacharacters_through_a_windows_cmd_shim(monkeypatch):
+    import ov.capture.probes.lighthouse as lh
+
+    monkeypatch.setattr(lh.os, "name", "nt")
+    with pytest.raises(ValueError, match="cmd.exe"):
+        lh.run_lighthouse("http://t/?a=1&calc", command=["C:/npm/lighthouse.CMD"])
+
+
+def test_run_lighthouse_refuses_whitespace_and_control_characters():
+    from ov.capture.probes.lighthouse import run_lighthouse
+
+    for url in ("http://t/\n--config-path=x.js", "http://t/ a", "http://t/\ta"):
+        with pytest.raises(ValueError, match="whitespace"):
+            run_lighthouse(url, command=["false"])
+
+
+def test_a_cmd_shim_with_its_script_beside_it_runs_through_node(tmp_path):
+    from ov.capture.probes.lighthouse import _node_command_for_shim
+
+    shim = tmp_path / "lighthouse.cmd"
+    shim.write_text("@node ...")
+    assert _node_command_for_shim(str(shim), node="node") is None  # no script: keep the shim
+    script = tmp_path / "node_modules" / "lighthouse" / "cli" / "index.js"
+    script.parent.mkdir(parents=True)
+    script.write_text("")
+    assert _node_command_for_shim(str(shim), node="node") == ["node", str(script)]
+    assert _node_command_for_shim(str(shim), node=None) is None

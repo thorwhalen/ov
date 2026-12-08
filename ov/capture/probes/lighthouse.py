@@ -26,6 +26,9 @@ from . import Probe, ProbeContext, register_probe
 
 #: Seconds one Lighthouse run may take.
 TIMEOUT_S = 180
+#: Characters cmd.exe gives a meaning to, refused in a URL when Lighthouse is an npm ``.cmd`` shim.
+_CMD_META = frozenset('&|<>^%"!()')
+_SHIM_SUFFIXES = (".cmd", ".bat")
 #: Seconds Lighthouse gets to close its Chrome after SIGINT, before SIGKILL.
 KILL_GRACE_S = 5
 #: An audit scoring below this is listed as failing (Lighthouse shows < 0.9 as not passed).
@@ -35,9 +38,51 @@ MAX_AUDITS = 10
 
 
 def lighthouse_command() -> list[str] | None:
-    """The command that runs Lighthouse, or ``None`` when the CLI is not installed."""
+    """The command that runs Lighthouse, or ``None`` when the CLI is not installed.
+
+    On Windows npm installs a ``lighthouse.cmd`` shim, which runs through cmd.exe and would
+    reparse the URL; when the CLI script sits beside it, ``node`` runs that script directly.
+    """
     path = shutil.which("lighthouse")
-    return [path] if path else None
+    if not path:
+        return None
+    return _node_command_for_shim(path, node=shutil.which("node")) or [path]
+
+
+def _node_command_for_shim(path: str, *, node: str | None) -> list[str] | None:
+    """``[node, <the CLI script>]`` for an npm ``.cmd``/``.bat`` shim whose script is there, else None.
+
+    >>> _node_command_for_shim("/usr/bin/lighthouse", node="node") is None
+    True
+    """
+    if not node or not path.lower().endswith(_SHIM_SUFFIXES):
+        return None
+    script = os.path.join(
+        os.path.dirname(path), "node_modules", "lighthouse", "cli", "index.js"
+    )
+    return [node, script] if os.path.isfile(script) else None
+
+
+def _unsafe_for_shim(url: str, command: list[str], *, windows: bool) -> bool:
+    """Whether ``url`` would be reparsed by cmd.exe: a Windows ``.cmd``/``.bat`` command and a URL
+    with characters cmd.exe gives a meaning to.
+
+    >>> _unsafe_for_shim("http://t/?a=1&b=2", ["lighthouse.CMD"], windows=True)
+    True
+    >>> _unsafe_for_shim("http://t/a%20b", ["lighthouse.cmd"], windows=True)
+    True
+    >>> _unsafe_for_shim("http://t/?a=1", ["lighthouse.cmd"], windows=True)
+    False
+    >>> _unsafe_for_shim("http://t/?a=1&b=2", ["node", "index.js"], windows=True)
+    False
+    >>> _unsafe_for_shim("http://t/?a=1&b=2", ["lighthouse.cmd"], windows=False)
+    False
+    """
+    return (
+        windows
+        and command[0].lower().endswith(_SHIM_SUFFIXES)
+        and bool(set(url) & _CMD_META)
+    )
 
 
 def run_lighthouse(
@@ -53,6 +98,17 @@ def run_lighthouse(
     """
     if urlsplit(url).scheme not in ("http", "https"):
         raise ValueError("lighthouse audits only http(s) URLs")
+    if any(
+        ord(c) <= 0x20 for c in url
+    ):  # urlsplit drops tabs and newlines; the argv would not
+        raise ValueError(
+            "lighthouse audits only URLs without whitespace or control characters"
+        )
+    if _unsafe_for_shim(url, command, windows=os.name == "nt"):
+        # only when the CLI script was not found beside npm's .cmd shim (see lighthouse_command)
+        raise ValueError(
+            "on Windows, a URL with cmd.exe metacharacters cannot go through lighthouse.cmd"
+        )
     proc = subprocess.Popen(
         [
             *command,
@@ -65,6 +121,7 @@ def run_lighthouse(
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
         text=True,
+        encoding="utf-8",
         start_new_session=os.name != "nt",  # POSIX: its own process group, ended as one
     )
     try:
@@ -97,11 +154,17 @@ def _end_process_tree(proc: subprocess.Popen) -> None:
     after ``KILL_GRACE_S``, SIGKILL whatever is left in the group. On Windows ``taskkill /T /F``
     ends the whole tree."""
     if os.name == "nt":
-        subprocess.run(
-            ["taskkill", "/T", "/F", "/PID", str(proc.pid)],
-            capture_output=True,
-            check=False,
-        )
+        try:
+            done = subprocess.run(
+                ["taskkill", "/T", "/F", "/PID", str(proc.pid)],
+                capture_output=True,
+                check=False,
+                timeout=KILL_GRACE_S,
+            )
+            if done.returncode != 0:
+                proc.kill()
+        except (subprocess.TimeoutExpired, OSError):
+            proc.kill()
         return
     try:
         os.killpg(proc.pid, signal.SIGINT)
@@ -194,8 +257,15 @@ class LighthouseProbe(Probe):
             return []
         try:
             summary = summarize_lighthouse(self.runner(url, command=command))
-        except Exception as error:  # noqa: BLE001 (a failed audit must not fail the run)
-            ctx.run.notes.append(f"lighthouse probe failed: {type(error).__name__}")
+        except (
+            Exception
+        ) as error:  # noqa: BLE001 (a failed audit must not fail the run)
+            reason = (
+                f": {error}" if isinstance(error, ValueError) else ""
+            )  # our own refusals say why
+            ctx.run.notes.append(
+                f"lighthouse probe failed: {type(error).__name__}{reason}"
+            )
             return []
         if summary["runtimeError"]:
             ctx.run.notes.append(
