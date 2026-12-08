@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=8d02545a"></script>
+    <script src="../../_static/documentation_options.js?v=468bc497"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.13" />
+  <meta name="docsearch:version" content="0.1.14" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1008,7 +1008,10 @@ window.runMermaid = runMermaid;</script>
     <span class="k">if</span> <span class="s2">"clis"</span> <span class="ow">in</span> <span class="n">want</span><span class="p">:</span>
         <span class="k">for</span> <span class="n">cli</span><span class="p">,</span> <span class="n">hint</span> <span class="ow">in</span> <span class="p">(</span>
             <span class="p">(</span><span class="s2">"retire"</span><span class="p">,</span> <span class="s2">"npm install -g retire"</span><span class="p">),</span>
-            <span class="p">(</span><span class="s2">"lighthouse"</span><span class="p">,</span> <span class="s2">"npm install -g lighthouse  # the opt-in `lighthouse` probe"</span><span class="p">),</span>
+            <span class="p">(</span>
+                <span class="s2">"lighthouse"</span><span class="p">,</span>
+                <span class="s2">"npm install -g lighthouse  # the opt-in `lighthouse` probe"</span><span class="p">,</span>
+            <span class="p">),</span>
             <span class="p">(</span><span class="s2">"wappalyzer"</span><span class="p">,</span> <span class="s2">"pipx install wappalyzer  # GPL-3.0, optional"</span><span class="p">),</span>
         <span class="p">):</span>
             <span class="n">ver</span> <span class="o">=</span> <span class="n">_which_version</span><span class="p">(</span><span class="n">cli</span><span class="p">)</span>

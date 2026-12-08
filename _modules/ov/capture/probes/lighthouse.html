@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../../_static/documentation_options.js?v=8d02545a"></script>
+    <script src="../../../../_static/documentation_options.js?v=468bc497"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.13" />
+  <meta name="docsearch:version" content="0.1.14" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -746,6 +746,9 @@ window.runMermaid = runMermaid;</script>
 
 <span class="c1">#: Seconds one Lighthouse run may take.</span>
 <span class="n">TIMEOUT_S</span> <span class="o">=</span> <span class="mi">180</span>
+<span class="c1">#: Characters cmd.exe gives a meaning to, refused in a URL when Lighthouse is an npm ``.cmd`` shim.</span>
+<span class="n">_CMD_META</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span><span class="s1">'&amp;|&lt;&gt;^%"!()'</span><span class="p">)</span>
+<span class="n">_SHIM_SUFFIXES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">".cmd"</span><span class="p">,</span> <span class="s2">".bat"</span><span class="p">)</span>
 <span class="c1">#: Seconds Lighthouse gets to close its Chrome after SIGINT, before SIGKILL.</span>
 <span class="n">KILL_GRACE_S</span> <span class="o">=</span> <span class="mi">5</span>
 <span class="c1">#: An audit scoring below this is listed as failing (Lighthouse shows &lt; 0.9 as not passed).</span>
@@ -757,15 +760,59 @@ window.runMermaid = runMermaid;</script>
 <div class="viewcode-block" id="lighthouse_command">
 <a class="viewcode-back" href="../../../../_autosummary/ov.capture.probes.lighthouse.html#ov.capture.probes.lighthouse.lighthouse_command">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">lighthouse_command</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""The command that runs Lighthouse, or ``None`` when the CLI is not installed."""</span>
-    <span class="n">path</span> <span class="o">=</span> <span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">(</span><span class="s2">"lighthouse"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="p">[</span><span class="n">path</span><span class="p">]</span> <span class="k">if</span> <span class="n">path</span> <span class="k">else</span> <span class="kc">None</span></div>
+<span class="w">    </span><span class="sd">"""The command that runs Lighthouse, or ``None`` when the CLI is not installed.</span>
 
+<span class="sd">    On Windows npm installs a ``lighthouse.cmd`` shim, which runs through cmd.exe and would</span>
+<span class="sd">    reparse the URL; when the CLI script sits beside it, ``node`` runs that script directly.</span>
+<span class="sd">    """</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">(</span><span class="s2">"lighthouse"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">path</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="n">_node_command_for_shim</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">node</span><span class="o">=</span><span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">(</span><span class="s2">"node"</span><span class="p">))</span> <span class="ow">or</span> <span class="p">[</span><span class="n">path</span><span class="p">]</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_node_command_for_shim</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">node</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``[node, &lt;the CLI script&gt;]`` for an npm ``.cmd``/``.bat`` shim whose script is there, else None.</span>
+
+<span class="sd">    &gt;&gt;&gt; _node_command_for_shim("/usr/bin/lighthouse", node="node") is None</span>
+<span class="sd">    True</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">node</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">path</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="n">_SHIM_SUFFIXES</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">script</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="s2">"node_modules"</span><span class="p">,</span> <span class="s2">"lighthouse"</span><span class="p">,</span> <span class="s2">"cli"</span><span class="p">,</span> <span class="s2">"index.js"</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">node</span><span class="p">,</span> <span class="n">script</span><span class="p">]</span> <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">script</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_unsafe_for_shim</span><span class="p">(</span><span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">command</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">windows</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether ``url`` would be reparsed by cmd.exe: a Windows ``.cmd``/``.bat`` command and a URL</span>
+<span class="sd">    with characters cmd.exe gives a meaning to.</span>
+
+<span class="sd">    &gt;&gt;&gt; _unsafe_for_shim("http://t/?a=1&amp;b=2", ["lighthouse.CMD"], windows=True)</span>
+<span class="sd">    True</span>
+<span class="sd">    &gt;&gt;&gt; _unsafe_for_shim("http://t/a%20b", ["lighthouse.cmd"], windows=True)</span>
+<span class="sd">    True</span>
+<span class="sd">    &gt;&gt;&gt; _unsafe_for_shim("http://t/?a=1", ["lighthouse.cmd"], windows=True)</span>
+<span class="sd">    False</span>
+<span class="sd">    &gt;&gt;&gt; _unsafe_for_shim("http://t/?a=1&amp;b=2", ["node", "index.js"], windows=True)</span>
+<span class="sd">    False</span>
+<span class="sd">    &gt;&gt;&gt; _unsafe_for_shim("http://t/?a=1&amp;b=2", ["lighthouse.cmd"], windows=False)</span>
+<span class="sd">    False</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">windows</span>
+        <span class="ow">and</span> <span class="n">command</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="n">_SHIM_SUFFIXES</span><span class="p">)</span>
+        <span class="ow">and</span> <span class="nb">bool</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">url</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">_CMD_META</span><span class="p">)</span>
+    <span class="p">)</span>
 
 
 <div class="viewcode-block" id="run_lighthouse">
 <a class="viewcode-back" href="../../../../_autosummary/ov.capture.probes.lighthouse.html#ov.capture.probes.lighthouse.run_lighthouse">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">run_lighthouse</span><span class="p">(</span><span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">command</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">timeout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">TIMEOUT_S</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">run_lighthouse</span><span class="p">(</span>
+    <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">command</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">timeout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">TIMEOUT_S</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Run Lighthouse on ``url`` and return its JSON report.</span>
 
 <span class="sd">    Only an ``http(s)`` URL is audited (anything else could be read as a flag). Lighthouse</span>
@@ -776,11 +823,30 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">urlsplit</span><span class="p">(</span><span class="n">url</span><span class="p">)</span><span class="o">.</span><span class="n">scheme</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"http"</span><span class="p">,</span> <span class="s2">"https"</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"lighthouse audits only http(s) URLs"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span>
+        <span class="nb">ord</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mh">0x20</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">url</span>
+    <span class="p">):</span>  <span class="c1"># urlsplit drops tabs and newlines; the argv would not</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"lighthouse audits only URLs without whitespace or control characters"</span>
+        <span class="p">)</span>
+    <span class="k">if</span> <span class="n">_unsafe_for_shim</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">command</span><span class="p">,</span> <span class="n">windows</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"nt"</span><span class="p">):</span>
+        <span class="c1"># only when the CLI script was not found beside npm's .cmd shim (see lighthouse_command)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"on Windows, a URL with cmd.exe metacharacters cannot go through lighthouse.cmd"</span>
+        <span class="p">)</span>
     <span class="n">proc</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">Popen</span><span class="p">(</span>
-        <span class="p">[</span><span class="o">*</span><span class="n">command</span><span class="p">,</span> <span class="n">url</span><span class="p">,</span> <span class="s2">"--output=json"</span><span class="p">,</span> <span class="s2">"--output-path=stdout"</span><span class="p">,</span> <span class="s2">"--quiet"</span><span class="p">,</span> <span class="s2">"--chrome-flags=--headless=new"</span><span class="p">],</span>
+        <span class="p">[</span>
+            <span class="o">*</span><span class="n">command</span><span class="p">,</span>
+            <span class="n">url</span><span class="p">,</span>
+            <span class="s2">"--output=json"</span><span class="p">,</span>
+            <span class="s2">"--output-path=stdout"</span><span class="p">,</span>
+            <span class="s2">"--quiet"</span><span class="p">,</span>
+            <span class="s2">"--chrome-flags=--headless=new"</span><span class="p">,</span>
+        <span class="p">],</span>
         <span class="n">stdout</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">PIPE</span><span class="p">,</span>
         <span class="n">stderr</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">DEVNULL</span><span class="p">,</span>
         <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">,</span>
         <span class="n">start_new_session</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="s2">"nt"</span><span class="p">,</span>  <span class="c1"># POSIX: its own process group, ended as one</span>
     <span class="p">)</span>
     <span class="k">try</span><span class="p">:</span>
@@ -795,9 +861,13 @@ window.runMermaid = runMermaid;</script>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">report</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
     <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"lighthouse exited </span><span class="si">{</span><span class="n">proc</span><span class="o">.</span><span class="n">returncode</span><span class="si">}</span><span class="s2"> without a report"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"lighthouse exited </span><span class="si">{</span><span class="n">proc</span><span class="o">.</span><span class="n">returncode</span><span class="si">}</span><span class="s2"> without a report"</span>
+        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">report</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
-        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"lighthouse printed a </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">report</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">, not a report"</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"lighthouse printed a </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">report</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">, not a report"</span>
+        <span class="p">)</span>
     <span class="k">if</span> <span class="n">proc</span><span class="o">.</span><span class="n">returncode</span> <span class="o">!=</span> <span class="mi">0</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">report</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"runtimeError"</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"lighthouse exited </span><span class="si">{</span><span class="n">proc</span><span class="o">.</span><span class="n">returncode</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">report</span></div>
@@ -810,7 +880,17 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    after ``KILL_GRACE_S``, SIGKILL whatever is left in the group. On Windows ``taskkill /T /F``</span>
 <span class="sd">    ends the whole tree."""</span>
     <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"nt"</span><span class="p">:</span>
-        <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="s2">"taskkill"</span><span class="p">,</span> <span class="s2">"/T"</span><span class="p">,</span> <span class="s2">"/F"</span><span class="p">,</span> <span class="s2">"/PID"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">proc</span><span class="o">.</span><span class="n">pid</span><span class="p">)],</span> <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">check</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">done</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+                <span class="p">[</span><span class="s2">"taskkill"</span><span class="p">,</span> <span class="s2">"/T"</span><span class="p">,</span> <span class="s2">"/F"</span><span class="p">,</span> <span class="s2">"/PID"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">proc</span><span class="o">.</span><span class="n">pid</span><span class="p">)],</span>
+                <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                <span class="n">check</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+                <span class="n">timeout</span><span class="o">=</span><span class="n">KILL_GRACE_S</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="n">done</span><span class="o">.</span><span class="n">returncode</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">proc</span><span class="o">.</span><span class="n">kill</span><span class="p">()</span>
+        <span class="k">except</span> <span class="p">(</span><span class="n">subprocess</span><span class="o">.</span><span class="n">TimeoutExpired</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">):</span>
+            <span class="n">proc</span><span class="o">.</span><span class="n">kill</span><span class="p">()</span>
         <span class="k">return</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">os</span><span class="o">.</span><span class="n">killpg</span><span class="p">(</span><span class="n">proc</span><span class="o">.</span><span class="n">pid</span><span class="p">,</span> <span class="n">signal</span><span class="o">.</span><span class="n">SIGINT</span><span class="p">)</span>
@@ -825,7 +905,9 @@ window.runMermaid = runMermaid;</script>
 
 <div class="viewcode-block" id="summarize_lighthouse">
 <a class="viewcode-back" href="../../../../_autosummary/ov.capture.probes.lighthouse.html#ov.capture.probes.lighthouse.summarize_lighthouse">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">summarize_lighthouse</span><span class="p">(</span><span class="n">report</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">max_audits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">MAX_AUDITS</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">summarize_lighthouse</span><span class="p">(</span>
+    <span class="n">report</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">max_audits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">MAX_AUDITS</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Category scores and the failing audits of a Lighthouse report, the worst</span>
 <span class="sd">    ``max_audits`` per category (pure).</span>
 
@@ -842,7 +924,10 @@ window.runMermaid = runMermaid;</script>
     <span class="n">categories</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="n">audit_categories</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="k">for</span> <span class="n">cat_id</span><span class="p">,</span> <span class="n">cat</span> <span class="ow">in</span> <span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"categories"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-        <span class="n">categories</span><span class="p">[</span><span class="n">cat_id</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"title"</span><span class="p">:</span> <span class="n">cat</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">,</span> <span class="n">cat_id</span><span class="p">),</span> <span class="s2">"score"</span><span class="p">:</span> <span class="n">cat</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"score"</span><span class="p">)}</span>
+        <span class="n">categories</span><span class="p">[</span><span class="n">cat_id</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"title"</span><span class="p">:</span> <span class="n">cat</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">,</span> <span class="n">cat_id</span><span class="p">),</span>
+            <span class="s2">"score"</span><span class="p">:</span> <span class="n">cat</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"score"</span><span class="p">),</span>
+        <span class="p">}</span>
         <span class="k">for</span> <span class="n">ref</span> <span class="ow">in</span> <span class="n">cat</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"auditRefs"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]:</span>
             <span class="n">audit_categories</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"id"</span><span class="p">),</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">cat_id</span><span class="p">)</span>
     <span class="n">failing</span> <span class="o">=</span> <span class="p">[</span>
@@ -905,11 +990,20 @@ window.runMermaid = runMermaid;</script>
             <span class="k">return</span> <span class="p">[]</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="n">summary</span> <span class="o">=</span> <span class="n">summarize_lighthouse</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">runner</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">command</span><span class="o">=</span><span class="n">command</span><span class="p">))</span>
-        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 (a failed audit must not fail the run)</span>
-            <span class="n">ctx</span><span class="o">.</span><span class="n">run</span><span class="o">.</span><span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"lighthouse probe failed: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">except</span> <span class="p">(</span>
+            <span class="ne">Exception</span>
+        <span class="p">)</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 (a failed audit must not fail the run)</span>
+            <span class="n">reason</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="sa">f</span><span class="s2">": </span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">)</span> <span class="k">else</span> <span class="s2">""</span>
+            <span class="p">)</span>  <span class="c1"># our own refusals say why</span>
+            <span class="n">ctx</span><span class="o">.</span><span class="n">run</span><span class="o">.</span><span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"lighthouse probe failed: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}{</span><span class="n">reason</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
             <span class="k">return</span> <span class="p">[]</span>
         <span class="k">if</span> <span class="n">summary</span><span class="p">[</span><span class="s2">"runtimeError"</span><span class="p">]:</span>
-            <span class="n">ctx</span><span class="o">.</span><span class="n">run</span><span class="o">.</span><span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"lighthouse reported a runtime error: </span><span class="si">{</span><span class="n">summary</span><span class="p">[</span><span class="s1">'runtimeError'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">ctx</span><span class="o">.</span><span class="n">run</span><span class="o">.</span><span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"lighthouse reported a runtime error: </span><span class="si">{</span><span class="n">summary</span><span class="p">[</span><span class="s1">'runtimeError'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
         <span class="n">art</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">store</span><span class="o">.</span><span class="n">put_artifact</span><span class="p">(</span>
             <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">summary</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">),</span>
             <span class="n">kind</span><span class="o">=</span><span class="s2">"lighthouse"</span><span class="p">,</span>

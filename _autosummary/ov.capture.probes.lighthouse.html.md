@@ -85,6 +85,9 @@ Seconds one Lighthouse run may take.
 
 The command that runs Lighthouse, or `None` when the CLI is not installed.
 
+On Windows npm installs a `lighthouse.cmd` shim, which runs through cmd.exe and would
+reparse the URL; when the CLI script sits beside it, `node` runs that script directly.
+
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
