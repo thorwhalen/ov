@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=22607128"></script>
+    <script src="../_static/documentation_options.js?v=8618f531"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.8" />
+  <meta name="docsearch:version" content="0.1.9" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -449,16 +449,13 @@ and the traffic shape. One <code class="docutils literal notranslate"><span clas
 <p class="rubric">Module Attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ov.analysis.arch.realtime.MESSAGE_KEYS" title="ov.analysis.arch.realtime.MESSAGE_KEYS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MESSAGE_KEYS</span></code></a></p></td>
-<td><p>Keys whose string value names a message, in the order they are tried.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ov.analysis.arch.realtime.GRAPHQL_WS_HANDSHAKE" title="ov.analysis.arch.realtime.GRAPHQL_WS_HANDSHAKE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GRAPHQL_WS_HANDSHAKE</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ov.analysis.arch.realtime.GRAPHQL_WS_HANDSHAKE" title="ov.analysis.arch.realtime.GRAPHQL_WS_HANDSHAKE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GRAPHQL_WS_HANDSHAKE</span></code></a></p></td>
 <td><p>Message names that identify a protocol, when a frame carries one.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ov.analysis.arch.realtime.MAX_NAMES" title="ov.analysis.arch.realtime.MAX_NAMES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MAX_NAMES</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ov.analysis.arch.realtime.MAX_NAMES" title="ov.analysis.arch.realtime.MAX_NAMES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MAX_NAMES</span></code></a></p></td>
 <td><p>Most distinct message names listed per direction.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ov.analysis.arch.realtime.PROTOCOL_CONFIDENCE" title="ov.analysis.arch.realtime.PROTOCOL_CONFIDENCE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PROTOCOL_CONFIDENCE</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ov.analysis.arch.realtime.PROTOCOL_CONFIDENCE" title="ov.analysis.arch.realtime.PROTOCOL_CONFIDENCE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PROTOCOL_CONFIDENCE</span></code></a></p></td>
 <td><p>Confidence of a protocol read from the frames themselves.</p></td>
 </tr>
 </tbody>
@@ -492,12 +489,6 @@ and the traffic shape. One <code class="docutils literal notranslate"><span clas
 <dt class="sig sig-object py" id="ov.analysis.arch.realtime.MAX_NAMES">
 <span class="sig-prename descclassname"><span class="pre">ov.analysis.arch.realtime.</span></span><span class="sig-name descname"><span class="pre">MAX_NAMES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">20</span></span><a class="headerlink" href="#ov.analysis.arch.realtime.MAX_NAMES" title="Link to this definition">#</a></dt>
 <dd><p>Most distinct message names listed per direction.</p>
-</dd></dl>
-
-<dl class="py data">
-<dt class="sig sig-object py" id="ov.analysis.arch.realtime.MESSAGE_KEYS">
-<span class="sig-prename descclassname"><span class="pre">ov.analysis.arch.realtime.</span></span><span class="sig-name descname"><span class="pre">MESSAGE_KEYS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('type',</span> <span class="pre">'event',</span> <span class="pre">'action',</span> <span class="pre">'op',</span> <span class="pre">'method',</span> <span class="pre">'cmd')</span></span><a class="headerlink" href="#ov.analysis.arch.realtime.MESSAGE_KEYS" title="Link to this definition">#</a></dt>
-<dd><p>Keys whose string value names a message, in the order they are tried.</p>
 </dd></dl>
 
 <dl class="py data">
@@ -621,7 +612,6 @@ and the traffic shape. One <code class="docutils literal notranslate"><span clas
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.analysis.arch.realtime.GRAPHQL_WS_HANDSHAKE"><code class="docutils literal notranslate"><span class="pre">GRAPHQL_WS_HANDSHAKE</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.analysis.arch.realtime.MAX_NAMES"><code class="docutils literal notranslate"><span class="pre">MAX_NAMES</span></code></a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.analysis.arch.realtime.MESSAGE_KEYS"><code class="docutils literal notranslate"><span class="pre">MESSAGE_KEYS</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.analysis.arch.realtime.PROTOCOL_CONFIDENCE"><code class="docutils literal notranslate"><span class="pre">PROTOCOL_CONFIDENCE</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.analysis.arch.realtime.analyze_realtime"><code class="docutils literal notranslate"><span class="pre">analyze_realtime()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.analysis.arch.realtime.describe_socket"><code class="docutils literal notranslate"><span class="pre">describe_socket()</span></code></a></li>

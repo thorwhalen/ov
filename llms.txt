@@ -56,6 +56,7 @@
 - [ov.capture.probes.navigation](_autosummary/ov.capture.probes.navigation.html.md): Navigation probe: URL changes, redirects, frame tree, and SPA history.
 - [ov.capture.probes.network](_autosummary/ov.capture.probes.network.html.md): Network probe: request/response metadata + bodies, accumulated from events.
 - [ov.capture.probes.perf](_autosummary/ov.capture.probes.perf.html.md): Performance probe: Navigation Timing, paint, web-vitals entries, CDP counters.
+- [ov.capture.probes.redaction](_autosummary/ov.capture.probes.redaction.html.md): What of a captured payload is persisted when &#96;redact_values&#96; is on: its shape, not its values.
 - [ov.capture.probes.screenshot](_autosummary/ov.capture.probes.screenshot.html.md): Screenshot probe: full-page PNG per captured state.
 - [ov.capture.probes.sse](_autosummary/ov.capture.probes.sse.html.md): SSE probe: Server-Sent-Event frames via CDP (Chromium-only).
 - [ov.capture.probes.storage](_autosummary/ov.capture.probes.storage.html.md): Storage probe: cookies, localStorage, sessionStorage, IndexedDB names.
@@ -75,7 +76,7 @@
 - [ov.reporting.synopsis](_autosummary/ov.reporting.synopsis.html.md): Synopsis: structured map-reduce over findings into one agent-consumable file (§8.4).
 - [ov.util](_autosummary/ov.util.html.md): Internal helpers: content-addressing, hashing, redaction, and requirements.
 - [For AI agents](ai-agents.html.md): &#96;ov&#96; ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-07 08:22 UTC&#42;&#42; from commit &lt;a href="https://github.com/tho...
+- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-08 09:39 UTC&#42;&#42; from commit &lt;a href="https://github.com/tho...
 
 ## Optional
 

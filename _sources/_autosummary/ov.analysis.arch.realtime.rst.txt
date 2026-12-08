@@ -8,7 +8,6 @@ ov.analysis.arch.realtime
 
    .. autosummary::
    
-      MESSAGE_KEYS
       GRAPHQL_WS_HANDSHAKE
       MAX_NAMES
       PROTOCOL_CONFIDENCE

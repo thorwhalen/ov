@@ -1,4 +1,4 @@
-> built 2026-12-07 08:22 UTC from 4fca4d8 (main) · ov 0.1.8. Details: build_info.json
+> built 2026-12-08 09:39 UTC from e17b494 (main) · ov 0.1.9. Details: build_info.json
 
 # index.html.md
 
@@ -82,7 +82,7 @@ Each agent reuses Phase 1–3 machinery unchanged and routes by the §10 cost ga
 
 ## Authorization & privacy
 
-`ov` analyzes *publicly served* frontend material and observable network behavior of targets you are **authorized** to inspect. Foreign-target runs require an explicit `authorized=True` acknowledgement; secret/PII capture is off by default and storage values are redacted. It does not defeat access controls.
+`ov` analyzes *publicly served* frontend material and observable network behavior of targets you are **authorized** to inspect. Foreign-target runs require an explicit `authorized=True` acknowledgement; secret/PII capture is off by default: storage, cookie, credential-header, request-body, WebSocket-frame and event-stream values are redacted (names and shapes are kept), and the HAR is stored without bodies, query values or credentials. JSON response bodies and the URLs in network records are stored as received. It does not defeat access controls.
 
 ## Status
 
@@ -1439,11 +1439,10 @@ and the traffic shape. One `arch_fact` per socket; no new shapes (it is a
 
 ### Module Attributes
 
-| [`MESSAGE_KEYS`](_autosummary/ov.analysis.arch.realtime.html.md#ov.analysis.arch.realtime.MESSAGE_KEYS)         | Keys whose string value names a message, in the order they are tried.   |
-|-----------------------------------------------------------------------|-------------------------------------------------------------------------|
-| [`GRAPHQL_WS_HANDSHAKE`](_autosummary/ov.analysis.arch.realtime.html.md#ov.analysis.arch.realtime.GRAPHQL_WS_HANDSHAKE) | Message names that identify a protocol, when a frame carries one.       |
-| [`MAX_NAMES`](_autosummary/ov.analysis.arch.realtime.html.md#ov.analysis.arch.realtime.MAX_NAMES)            | Most distinct message names listed per direction.                       |
-| [`PROTOCOL_CONFIDENCE`](_autosummary/ov.analysis.arch.realtime.html.md#ov.analysis.arch.realtime.PROTOCOL_CONFIDENCE)  | Confidence of a protocol read from the frames themselves.               |
+| [`GRAPHQL_WS_HANDSHAKE`](_autosummary/ov.analysis.arch.realtime.html.md#ov.analysis.arch.realtime.GRAPHQL_WS_HANDSHAKE)   | Message names that identify a protocol, when a frame carries one.   |
+|-------------------------------------------------------------------------|---------------------------------------------------------------------|
+| [`MAX_NAMES`](_autosummary/ov.analysis.arch.realtime.html.md#ov.analysis.arch.realtime.MAX_NAMES)              | Most distinct message names listed per direction.                   |
+| [`PROTOCOL_CONFIDENCE`](_autosummary/ov.analysis.arch.realtime.html.md#ov.analysis.arch.realtime.PROTOCOL_CONFIDENCE)    | Confidence of a protocol read from the frames themselves.           |
 
 ### Functions
 
@@ -1460,10 +1459,6 @@ Message names that identify a protocol, when a frame carries one.
 ### ov.analysis.arch.realtime.MAX_NAMES *= 20*
 
 Most distinct message names listed per direction.
-
-### ov.analysis.arch.realtime.MESSAGE_KEYS *= ('type', 'event', 'action', 'op', 'method', 'cmd')*
-
-Keys whose string value names a message, in the order they are tried.
 
 ### ov.analysis.arch.realtime.PROTOCOL_CONFIDENCE *= 0.7*
 
@@ -3719,19 +3714,20 @@ order. The probe modules pull in no heavy/browser dependencies at import.
 
 ### Modules
 
-| [`a11y`](_autosummary/ov.capture.probes.a11y.html.md#module-ov.capture.probes.a11y)               | Accessibility-signals probe: computed text styles (for contrast) + optional axe.   |
-|---------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------|
-| [`assets`](_autosummary/ov.capture.probes.assets.html.md#module-ov.capture.probes.assets)           | Assets probe: a content-addressed inventory of loaded resources.                   |
-| [`console`](_autosummary/ov.capture.probes.console.html.md#module-ov.capture.probes.console)         | Console probe: console messages, page errors, and unhandled rejections.            |
-| [`dom`](_autosummary/ov.capture.probes.dom.html.md#module-ov.capture.probes.dom)                 | DOM probe: serialized DOM + ARIA snapshot (agent view) + full AX tree (evidence).  |
-| [`fingerprint`](_autosummary/ov.capture.probes.fingerprint.html.md#module-ov.capture.probes.fingerprint) | Fingerprint probe: a built-in, license-clean technology detector.                  |
-| [`navigation`](_autosummary/ov.capture.probes.navigation.html.md#module-ov.capture.probes.navigation)   | Navigation probe: URL changes, redirects, frame tree, and SPA history.             |
-| [`network`](_autosummary/ov.capture.probes.network.html.md#module-ov.capture.probes.network)         | Network probe: request/response metadata + bodies, accumulated from events.        |
-| [`perf`](_autosummary/ov.capture.probes.perf.html.md#module-ov.capture.probes.perf)               | Performance probe: Navigation Timing, paint, web-vitals entries, CDP counters.     |
-| [`screenshot`](_autosummary/ov.capture.probes.screenshot.html.md#module-ov.capture.probes.screenshot)   | Screenshot probe: full-page PNG per captured state.                                |
-| [`sse`](_autosummary/ov.capture.probes.sse.html.md#module-ov.capture.probes.sse)                 | SSE probe: Server-Sent-Event frames via CDP (Chromium-only).                       |
-| [`storage`](_autosummary/ov.capture.probes.storage.html.md#module-ov.capture.probes.storage)         | Storage probe: cookies, localStorage, sessionStorage, IndexedDB names.             |
-| [`websocket`](_autosummary/ov.capture.probes.websocket.html.md#module-ov.capture.probes.websocket)     | WebSocket probe: frames sent/received and open/close, first-class (D1).            |
+| [`a11y`](_autosummary/ov.capture.probes.a11y.html.md#module-ov.capture.probes.a11y)               | Accessibility-signals probe: computed text styles (for contrast) + optional axe.               |
+|---------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
+| [`assets`](_autosummary/ov.capture.probes.assets.html.md#module-ov.capture.probes.assets)           | Assets probe: a content-addressed inventory of loaded resources.                               |
+| [`console`](_autosummary/ov.capture.probes.console.html.md#module-ov.capture.probes.console)         | Console probe: console messages, page errors, and unhandled rejections.                        |
+| [`dom`](_autosummary/ov.capture.probes.dom.html.md#module-ov.capture.probes.dom)                 | DOM probe: serialized DOM + ARIA snapshot (agent view) + full AX tree (evidence).              |
+| [`fingerprint`](_autosummary/ov.capture.probes.fingerprint.html.md#module-ov.capture.probes.fingerprint) | Fingerprint probe: a built-in, license-clean technology detector.                              |
+| [`navigation`](_autosummary/ov.capture.probes.navigation.html.md#module-ov.capture.probes.navigation)   | Navigation probe: URL changes, redirects, frame tree, and SPA history.                         |
+| [`network`](_autosummary/ov.capture.probes.network.html.md#module-ov.capture.probes.network)         | Network probe: request/response metadata + bodies, accumulated from events.                    |
+| [`perf`](_autosummary/ov.capture.probes.perf.html.md#module-ov.capture.probes.perf)               | Performance probe: Navigation Timing, paint, web-vitals entries, CDP counters.                 |
+| [`redaction`](_autosummary/ov.capture.probes.redaction.html.md#module-ov.capture.probes.redaction)     | What of a captured payload is persisted when `redact_values` is on: its shape, not its values. |
+| [`screenshot`](_autosummary/ov.capture.probes.screenshot.html.md#module-ov.capture.probes.screenshot)   | Screenshot probe: full-page PNG per captured state.                                            |
+| [`sse`](_autosummary/ov.capture.probes.sse.html.md#module-ov.capture.probes.sse)                 | SSE probe: Server-Sent-Event frames via CDP (Chromium-only).                                   |
+| [`storage`](_autosummary/ov.capture.probes.storage.html.md#module-ov.capture.probes.storage)         | Storage probe: cookies, localStorage, sessionStorage, IndexedDB names.                         |
+| [`websocket`](_autosummary/ov.capture.probes.websocket.html.md#module-ov.capture.probes.websocket)     | WebSocket probe: frames sent/received and open/close, first-class (D1).                        |
 
 
 # _autosummary/ov.capture.probes.navigation.html.md
@@ -3852,6 +3848,110 @@ Snapshot current state into artifacts. Default: nothing.
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Artifact`](_autosummary/ov.base.html.md#ov.base.Artifact)]
 
 
+# _autosummary/ov.capture.probes.redaction.html.md
+
+# ov.capture.probes.redaction
+
+What of a captured payload is persisted when `redact_values` is on: its shape, not its values.
+
+- [`shape_only()`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.shape_only) redacts a parsed JSON value (request bodies).
+- [`redact_frame()`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.redact_frame) does the same for a realtime payload (a WebSocket frame, a Server-Sent-Event’s
+  data), keeping the protocol it carries: the message name (`type`, `event`…), the socket.io
+  packet type and event name, and the STOMP command, which are the app’s vocabulary and what the
+  `realtime` analyzer reads. A name or key that looks like an identifier or a secret is dropped.
+- [`redact_event_stream()`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.redact_event_stream) applies it to each `data:` line of a `text/event-stream` body.
+- [`redact_url()`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.redact_url) keeps a URL’s query keys and drops their values.
+- [`redact_har()`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.redact_har) strips a recorded HAR archive of bodies, credentials and frame values.
+
+JSON *response* bodies are not redacted here: the API analyzers read them.
+
+### Module Attributes
+
+| [`SENSITIVE_HEADERS`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.SENSITIVE_HEADERS)   | Headers whose values are credentials.                                 |
+|----------------------------------------------------------------------|-----------------------------------------------------------------------|
+| [`MESSAGE_KEYS`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.MESSAGE_KEYS)        | Keys whose string value names a message, in the order they are tried. |
+
+### Functions
+
+| [`redact_event_stream`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.redact_event_stream)(body)   | A `text/event-stream` body with each event's data shaped and its id dropped.                   |
+|------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
+| [`redact_frame`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.redact_frame)(payload)       | `payload` with its values dropped and its protocol and shape kept; non-text is returned as is. |
+| [`redact_har`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.redact_har)(archive)         | A zipped HAR with no bodies, no credentials, no query values and only the shape of frames.     |
+| [`redact_url`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.redact_url)(url)             | `url` with its query keys kept and their values, and any user:password, dropped.               |
+| [`shape_only`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.shape_only)(obj)             | Type-preserving redaction of a JSON value (keeps shape for schema synthesis).                  |
+
+### ov.capture.probes.redaction.MESSAGE_KEYS *= ('type', 'event', 'action', 'op', 'method', 'cmd')*
+
+Keys whose string value names a message, in the order they are tried.
+
+### ov.capture.probes.redaction.SENSITIVE_HEADERS *= frozenset({'authorization', 'cookie', 'proxy-authorization', 'set-cookie', 'x-api-key', 'x-auth-token'})*
+
+Headers whose values are credentials.
+
+### ov.capture.probes.redaction.redact_event_stream(body)
+
+A `text/event-stream` body with each event’s data shaped and its id dropped.
+
+```pycon
+>>> redact_event_stream(b'event: token\nid: abc\ndata: {"text": "hi"}\n\n').decode().split("\n")[:3]
+['event: token', 'id: <redacted:3>', 'data: {"text":""}']
+```
+
+* **Return type:**
+  [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
+
+### ov.capture.probes.redaction.redact_frame(payload)
+
+`payload` with its values dropped and its protocol and shape kept; non-text is returned as is.
+
+A socket.io namespace and ack id are dropped from the packet prefix.
+
+```pycon
+>>> redact_frame('{"type": "auth", "token": "s3cr3t", "n": 7}')
+'{"type":"auth","token":"","n":0}'
+>>> redact_frame('42/admin,7["chat",{"text":"hello"}]')
+'42["chat",{"text":""}]'
+>>> redact_frame("2"), redact_frame("Bearer abc.def")
+('2', '<redacted:14>')
+```
+
+* **Return type:**
+  [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
+
+### ov.capture.probes.redaction.redact_har(archive)
+
+A zipped HAR with no bodies, no credentials, no query values and only the shape of frames.
+
+Only the `.har` document is kept: every other member of the archive is a body. Raises
+`ValueError` when the archive cannot be read, so a caller never stores it unredacted.
+
+* **Return type:**
+  [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
+
+### ov.capture.probes.redaction.redact_url(url)
+
+`url` with its query keys kept and their values, and any user:password, dropped.
+
+```pycon
+>>> redact_url("wss://me:pw@x.test/s?token=abc&v=")
+'wss://x.test/s?token=%3Credacted%3A3%3E&v='
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### ov.capture.probes.redaction.shape_only(obj)
+
+Type-preserving redaction of a JSON value (keeps shape for schema synthesis).
+
+Replaces leaf values with type-zero placeholders so GenSON still infers the
+correct schema while no actual value (which may be a secret/PII) is
+persisted. Arrays are sampled to keep the store bounded.
+
+* **Return type:**
+  [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
+
+
 # _autosummary/ov.capture.probes.screenshot.html.md
 
 # ov.capture.probes.screenshot
@@ -3890,7 +3990,8 @@ SSE probe: Server-Sent-Event frames via CDP (Chromium-only).
 SSE frames are *not* reliably reachable through `page.route` or
 `response.body()`, so this probe uses `Network.eventSourceMessageReceived`
 through the CDP escape hatch (which requires `Network.enable`). When CDP is
-unavailable (non-Chromium), the probe is inert.
+unavailable (non-Chromium), the probe is inert. With `redact_values` (the
+default) only each event’s name and data shape are persisted.
 
 ### Classes
 
@@ -3955,8 +4056,9 @@ Snapshot current state into artifacts. Default: nothing.
 WebSocket probe: frames sent/received and open/close, first-class (D1).
 
 Uses `page.on("websocket")` -> `framesent`/`framereceived`/`close` (a
-high-level Playwright API, *not* CDP). Frame payloads are truncated to a sane cap
-to keep the store bounded; realtime *shape* synthesis happens later in arch
+high-level Playwright API, *not* CDP). With `redact_values` (the default) only a
+frame’s protocol and shape are kept ([`redact_frame()`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.redact_frame)). Payloads are
+truncated to a sane cap to keep the store bounded; realtime *shape* synthesis happens later in arch
 analysis, not here.
 
 ### Classes
@@ -5223,18 +5325,18 @@ True
 
 # About this build
 
-This documentation was built on **2026-12-07 08:22 UTC** from commit <a href="https://github.com/thorwhalen/ov/commit/4fca4d85a14a193bb7de09965996893075c0d6d2"><code>4fca4d8</code></a> on branch <code>main</code>, for **ov 0.1.8** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-08 09:39 UTC** from commit <a href="https://github.com/thorwhalen/ov/commit/e17b4946aa269646b59c30d953c027529c5e7ebb"><code>e17b494</code></a> on branch <code>main</code>, for **ov 0.1.9** (from <code>pyproject.toml</code>).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.1.8) is behind the latest release on PyPI (0.1.9): `pip install ov` gives newer code than these docs describe.
+- The documented version (0.1.9) is behind the latest release on PyPI (0.1.10): `pip install ov` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                      |
 |---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/ov/commit/4fca4d85a14a193bb7de09965996893075c0d6d2"><code>4fca4d85a14a193bb7de09965996893075c0d6d2</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/ov/commit/e17b4946aa269646b59c30d953c027529c5e7ebb"><code>e17b4946aa269646b59c30d953c027529c5e7ebb</code></a> |
 | Branch              | <code>main</code>                                                                                                                                    |
 | Tags at this commit | none                                                                                                                                                 |
 | Working tree        | clean                                                                                                                                                |
@@ -5245,9 +5347,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/ov</code>                                                                 |
-| Run          | <a href="https://github.com/thorwhalen/ov/actions/runs/47779514839">47779514839</a>        |
+| Run          | <a href="https://github.com/thorwhalen/ov/actions/runs/48031351287">48031351287</a>        |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>4fca4d85a14a193bb7de09965996893075c0d6d2</code> (in the history of the built commit) |
+| Event commit | <code>e17b4946aa269646b59c30d953c027529c5e7ebb</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -5272,13 +5374,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/ov/0.1.9/">0.1.9</a>, newer than the documented version (0.1.8).
+Latest release: <a href="https://pypi.org/project/ov/0.1.10/">0.1.10</a>, newer than the documented version (0.1.9).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/ov && cd ov
-git checkout 4fca4d85a14a193bb7de09965996893075c0d6d2
+git checkout e17b4946aa269646b59c30d953c027529c5e7ebb
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

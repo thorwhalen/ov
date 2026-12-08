@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=22607128"></script>
+    <script src="../_static/documentation_options.js?v=8618f531"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.8" />
+  <meta name="docsearch:version" content="0.1.9" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -440,8 +440,9 @@
 <span id="ov-capture-probes-websocket"></span><h1>ov.capture.probes.websocket<a class="headerlink" href="#module-ov.capture.probes.websocket" title="Link to this heading">#</a></h1>
 <p>WebSocket probe: frames sent/received and open/close, first-class (D1).</p>
 <p>Uses <code class="docutils literal notranslate"><span class="pre">page.on(&quot;websocket&quot;)</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">framesent</span></code>/<code class="docutils literal notranslate"><span class="pre">framereceived</span></code>/<code class="docutils literal notranslate"><span class="pre">close</span></code> (a
-high-level Playwright API, <em>not</em> CDP). Frame payloads are truncated to a sane cap
-to keep the store bounded; realtime <em>shape</em> synthesis happens later in arch
+high-level Playwright API, <em>not</em> CDP). With <code class="docutils literal notranslate"><span class="pre">redact_values</span></code> (the default) only a
+frame’s protocol and shape are kept (<a class="reference internal" href="ov.capture.probes.redaction.html#ov.capture.probes.redaction.redact_frame" title="ov.capture.probes.redaction.redact_frame"><code class="xref py py-func docutils literal notranslate"><span class="pre">redact_frame()</span></code></a>). Payloads are
+truncated to a sane cap to keep the store bounded; realtime <em>shape</em> synthesis happens later in arch
 analysis, not here.</p>
 <p class="rubric">Classes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">

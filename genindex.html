@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=22607128"></script>
+    <script src="_static/documentation_options.js?v=8618f531"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.8" />
+  <meta name="docsearch:version" content="0.1.9" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -1236,7 +1236,7 @@ window.runMermaid = runMermaid;</script>
       </ul></li>
       <li><a href="_autosummary/ov.analysis.run.html#ov.analysis.run.merge_output">merge_output() (in module ov.analysis.run)</a>
 </li>
-      <li><a href="_autosummary/ov.analysis.arch.realtime.html#ov.analysis.arch.realtime.MESSAGE_KEYS">MESSAGE_KEYS (in module ov.analysis.arch.realtime)</a>
+      <li><a href="_autosummary/ov.capture.probes.redaction.html#ov.capture.probes.redaction.MESSAGE_KEYS">MESSAGE_KEYS (in module ov.capture.probes.redaction)</a>
 </li>
       <li><a href="_autosummary/ov.analysis.arch.realtime.html#ov.analysis.arch.realtime.message_name">message_name() (in module ov.analysis.arch.realtime)</a>
 </li>
@@ -1385,6 +1385,8 @@ window.runMermaid = runMermaid;</script>
         <li><a href="_autosummary/ov.capture.probes.network.html#module-ov.capture.probes.network">ov.capture.probes.network</a>
 </li>
         <li><a href="_autosummary/ov.capture.probes.perf.html#module-ov.capture.probes.perf">ov.capture.probes.perf</a>
+</li>
+        <li><a href="_autosummary/ov.capture.probes.redaction.html#module-ov.capture.probes.redaction">ov.capture.probes.redaction</a>
 </li>
         <li><a href="_autosummary/ov.capture.probes.screenshot.html#module-ov.capture.probes.screenshot">ov.capture.probes.screenshot</a>
 </li>
@@ -1835,6 +1837,13 @@ window.runMermaid = runMermaid;</script>
 </li>
       </ul></li>
       <li>
+    ov.capture.probes.redaction
+
+      <ul>
+        <li><a href="_autosummary/ov.capture.probes.redaction.html#module-ov.capture.probes.redaction">module</a>
+</li>
+      </ul></li>
+      <li>
     ov.capture.probes.screenshot
 
       <ul>
@@ -2046,7 +2055,15 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="_autosummary/ov.analysis.arch.sourcemaps.html#ov.analysis.arch.sourcemaps.RecoveredFile">RecoveredFile (class in ov.analysis.arch.sourcemaps)</a>
 </li>
+      <li><a href="_autosummary/ov.capture.probes.redaction.html#ov.capture.probes.redaction.redact_event_stream">redact_event_stream() (in module ov.capture.probes.redaction)</a>
+</li>
+      <li><a href="_autosummary/ov.capture.probes.redaction.html#ov.capture.probes.redaction.redact_frame">redact_frame() (in module ov.capture.probes.redaction)</a>
+</li>
+      <li><a href="_autosummary/ov.capture.probes.redaction.html#ov.capture.probes.redaction.redact_har">redact_har() (in module ov.capture.probes.redaction)</a>
+</li>
       <li><a href="_autosummary/ov.util.html#ov.util.redact_mapping">redact_mapping() (in module ov.util)</a>
+</li>
+      <li><a href="_autosummary/ov.capture.probes.redaction.html#ov.capture.probes.redaction.redact_url">redact_url() (in module ov.capture.probes.redaction)</a>
 </li>
       <li><a href="_autosummary/ov.util.html#ov.util.redact_value">redact_value() (in module ov.util)</a>
 </li>
@@ -2070,12 +2087,12 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="_autosummary/ov.analysis.reliability.html#ov.analysis.reliability.ReliabilityReport">ReliabilityReport (class in ov.analysis.reliability)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="_autosummary/ov.util.html#ov.util.RequirementReport.render">render() (ov.util.RequirementReport method)</a>
 </li>
       <li><a href="_autosummary/ov.reporting.render.html#ov.reporting.render.render_reports">render_reports() (in module ov.reporting.render)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="_autosummary/ov.reporting.synopsis.html#ov.reporting.synopsis.render_synopsis_md">render_synopsis_md() (in module ov.reporting.synopsis)</a>
 </li>
       <li><a href="_autosummary/ov.analysis.arch.rendering.html#ov.analysis.arch.rendering.rendering_scored">rendering_scored() (in module ov.analysis.arch.rendering)</a>
@@ -2142,9 +2159,13 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="_autosummary/ov.capture.cdp.html#ov.capture.cdp.CdpSession.send">send() (ov.capture.cdp.CdpSession method)</a>
 </li>
+      <li><a href="_autosummary/ov.capture.probes.redaction.html#ov.capture.probes.redaction.SENSITIVE_HEADERS">SENSITIVE_HEADERS (in module ov.capture.probes.redaction)</a>
+</li>
       <li><a href="_autosummary/ov.analysis.arch.storage.html#ov.analysis.arch.storage.SENSITIVE_NAME">SENSITIVE_NAME (in module ov.analysis.arch.storage)</a>
 </li>
       <li><a href="_autosummary/ov.base.html#ov.base.Severity">Severity (class in ov.base)</a>
+</li>
+      <li><a href="_autosummary/ov.capture.probes.redaction.html#ov.capture.probes.redaction.shape_only">shape_only() (in module ov.capture.probes.redaction)</a>
 </li>
       <li><a href="_autosummary/ov.analysis.arch.sidecar.html#ov.analysis.arch.sidecar.Sidecar">Sidecar (class in ov.analysis.arch.sidecar)</a>
 </li>
@@ -2154,14 +2175,14 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="_autosummary/ov.agents.html#ov.agents.skill_path">skill_path() (in module ov.agents)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="_autosummary/ov.config.html#ov.config.OvConfig.snapshot">snapshot() (ov.config.OvConfig method)</a>
 
       <ul>
         <li><a href="_autosummary/ov.html#ov.OvConfig.snapshot">(ov.OvConfig method)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="_autosummary/ov.capture.session.html#ov.capture.session.CaptureSession.snapshot_state">snapshot_state() (ov.capture.session.CaptureSession method)</a>
 </li>
       <li><a href="_autosummary/ov.capture.probes.sse.html#ov.capture.probes.sse.SseProbe">SseProbe (class in ov.capture.probes.sse)</a>

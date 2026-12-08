@@ -54,6 +54,7 @@
 - [ov.capture.probes.navigation](ov.capture.probes.navigation.html.md): Navigation probe: URL changes, redirects, frame tree, and SPA history.
 - [ov.capture.probes.network](ov.capture.probes.network.html.md): Network probe: request/response metadata + bodies, accumulated from events.
 - [ov.capture.probes.perf](ov.capture.probes.perf.html.md): Performance probe: Navigation Timing, paint, web-vitals entries, CDP counters.
+- [ov.capture.probes.redaction](ov.capture.probes.redaction.html.md): What of a captured payload is persisted when &#96;redact_values&#96; is on: its shape, not its values.
 - [ov.capture.probes.screenshot](ov.capture.probes.screenshot.html.md): Screenshot probe: full-page PNG per captured state.
 - [ov.capture.probes.sse](ov.capture.probes.sse.html.md): SSE probe: Server-Sent-Event frames via CDP (Chromium-only).
 - [ov.capture.probes.storage](ov.capture.probes.storage.html.md): Storage probe: cookies, localStorage, sessionStorage, IndexedDB names.

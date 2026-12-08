@@ -12,11 +12,10 @@ and the traffic shape. One `arch_fact` per socket; no new shapes (it is a
 
 ### Module Attributes
 
-| [`MESSAGE_KEYS`](#ov.analysis.arch.realtime.MESSAGE_KEYS)         | Keys whose string value names a message, in the order they are tried.   |
-|-----------------------------------------------------------------------|-------------------------------------------------------------------------|
-| [`GRAPHQL_WS_HANDSHAKE`](#ov.analysis.arch.realtime.GRAPHQL_WS_HANDSHAKE) | Message names that identify a protocol, when a frame carries one.       |
-| [`MAX_NAMES`](#ov.analysis.arch.realtime.MAX_NAMES)            | Most distinct message names listed per direction.                       |
-| [`PROTOCOL_CONFIDENCE`](#ov.analysis.arch.realtime.PROTOCOL_CONFIDENCE)  | Confidence of a protocol read from the frames themselves.               |
+| [`GRAPHQL_WS_HANDSHAKE`](#ov.analysis.arch.realtime.GRAPHQL_WS_HANDSHAKE)   | Message names that identify a protocol, when a frame carries one.   |
+|-------------------------------------------------------------------------|---------------------------------------------------------------------|
+| [`MAX_NAMES`](#ov.analysis.arch.realtime.MAX_NAMES)              | Most distinct message names listed per direction.                   |
+| [`PROTOCOL_CONFIDENCE`](#ov.analysis.arch.realtime.PROTOCOL_CONFIDENCE)    | Confidence of a protocol read from the frames themselves.           |
 
 ### Functions
 
@@ -33,10 +32,6 @@ Message names that identify a protocol, when a frame carries one.
 ### ov.analysis.arch.realtime.MAX_NAMES *= 20*
 
 Most distinct message names listed per direction.
-
-### ov.analysis.arch.realtime.MESSAGE_KEYS *= ('type', 'event', 'action', 'op', 'method', 'cmd')*
-
-Keys whose string value names a message, in the order they are tried.
 
 ### ov.analysis.arch.realtime.PROTOCOL_CONFIDENCE *= 0.7*
 

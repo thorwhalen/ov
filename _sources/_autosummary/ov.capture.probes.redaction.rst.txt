@@ -1,0 +1,23 @@
+ov.capture.probes.redaction
+===========================
+
+.. automodule:: ov.capture.probes.redaction
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      SENSITIVE_HEADERS
+      MESSAGE_KEYS
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      redact_event_stream
+      redact_frame
+      redact_har
+      redact_url
+      shape_only
+   

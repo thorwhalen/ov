@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=22607128"></script>
+    <script src="../../../../_static/documentation_options.js?v=8618f531"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.8" />
+  <meta name="docsearch:version" content="0.1.9" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -721,8 +721,9 @@ window.runMermaid = runMermaid;</script>
 <span></span><span class="sd">"""WebSocket probe: frames sent/received and open/close, first-class (D1).</span>
 
 <span class="sd">Uses ``page.on("websocket")`` -&gt; ``framesent``/``framereceived``/``close`` (a</span>
-<span class="sd">high-level Playwright API, *not* CDP). Frame payloads are truncated to a sane cap</span>
-<span class="sd">to keep the store bounded; realtime *shape* synthesis happens later in arch</span>
+<span class="sd">high-level Playwright API, *not* CDP). With ``redact_values`` (the default) only a</span>
+<span class="sd">frame's protocol and shape are kept (:func:`~.redaction.redact_frame`). Payloads are</span>
+<span class="sd">truncated to a sane cap to keep the store bounded; realtime *shape* synthesis happens later in arch</span>
 <span class="sd">analysis, not here.</span>
 <span class="sd">"""</span>
 
@@ -733,6 +734,7 @@ window.runMermaid = runMermaid;</script>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">...base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Artifact</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">Probe</span><span class="p">,</span> <span class="n">ProbeContext</span><span class="p">,</span> <span class="n">register_probe</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.redaction</span><span class="w"> </span><span class="kn">import</span> <span class="n">redact_frame</span><span class="p">,</span> <span class="n">redact_url</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_truncate</span><span class="p">(</span><span class="n">payload</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">cap</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
@@ -767,14 +769,19 @@ window.runMermaid = runMermaid;</script>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_on_websocket</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ws</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">cap</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ctx</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">ws_frame_cap</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ctx</span> <span class="k">else</span> <span class="mi">4_096</span>
-        <span class="n">record</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"url"</span><span class="p">:</span> <span class="n">ws</span><span class="o">.</span><span class="n">url</span><span class="p">,</span> <span class="s2">"frames"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"closed"</span><span class="p">:</span> <span class="kc">False</span><span class="p">}</span>
+        <span class="n">redact</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ctx</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">redact_values</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ctx</span> <span class="k">else</span> <span class="kc">True</span>
+        <span class="n">url</span> <span class="o">=</span> <span class="n">redact_url</span><span class="p">(</span><span class="n">ws</span><span class="o">.</span><span class="n">url</span><span class="p">)</span> <span class="k">if</span> <span class="n">redact</span> <span class="k">else</span> <span class="n">ws</span><span class="o">.</span><span class="n">url</span>
+        <span class="n">record</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"url"</span><span class="p">:</span> <span class="n">url</span><span class="p">,</span> <span class="s2">"frames"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"closed"</span><span class="p">:</span> <span class="kc">False</span><span class="p">}</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">sockets</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">record</span><span class="p">)</span>
 
+        <span class="k">def</span><span class="w"> </span><span class="nf">_kept</span><span class="p">(</span><span class="n">payload</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">_truncate</span><span class="p">(</span><span class="n">redact_frame</span><span class="p">(</span><span class="n">payload</span><span class="p">)</span> <span class="k">if</span> <span class="n">redact</span> <span class="k">else</span> <span class="n">payload</span><span class="p">,</span> <span class="n">cap</span><span class="p">)</span>
+
         <span class="k">def</span><span class="w"> </span><span class="nf">_sent</span><span class="p">(</span><span class="n">payload</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">record</span><span class="p">[</span><span class="s2">"frames"</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"dir"</span><span class="p">:</span> <span class="s2">"sent"</span><span class="p">,</span> <span class="s2">"payload"</span><span class="p">:</span> <span class="n">_truncate</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="n">cap</span><span class="p">)})</span>
+            <span class="n">record</span><span class="p">[</span><span class="s2">"frames"</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"dir"</span><span class="p">:</span> <span class="s2">"sent"</span><span class="p">,</span> <span class="s2">"payload"</span><span class="p">:</span> <span class="n">_kept</span><span class="p">(</span><span class="n">payload</span><span class="p">)})</span>
 
         <span class="k">def</span><span class="w"> </span><span class="nf">_recv</span><span class="p">(</span><span class="n">payload</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">record</span><span class="p">[</span><span class="s2">"frames"</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"dir"</span><span class="p">:</span> <span class="s2">"recv"</span><span class="p">,</span> <span class="s2">"payload"</span><span class="p">:</span> <span class="n">_truncate</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="n">cap</span><span class="p">)})</span>
+            <span class="n">record</span><span class="p">[</span><span class="s2">"frames"</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"dir"</span><span class="p">:</span> <span class="s2">"recv"</span><span class="p">,</span> <span class="s2">"payload"</span><span class="p">:</span> <span class="n">_kept</span><span class="p">(</span><span class="n">payload</span><span class="p">)})</span>
 
         <span class="k">def</span><span class="w"> </span><span class="nf">_closed</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">record</span><span class="p">[</span><span class="s2">"closed"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>

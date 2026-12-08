@@ -3,8 +3,9 @@
 WebSocket probe: frames sent/received and open/close, first-class (D1).
 
 Uses `page.on("websocket")` -> `framesent`/`framereceived`/`close` (a
-high-level Playwright API, *not* CDP). Frame payloads are truncated to a sane cap
-to keep the store bounded; realtime *shape* synthesis happens later in arch
+high-level Playwright API, *not* CDP). With `redact_values` (the default) only a
+frame’s protocol and shape are kept ([`redact_frame()`](ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.redact_frame)). Payloads are
+truncated to a sane cap to keep the store bounded; realtime *shape* synthesis happens later in arch
 analysis, not here.
 
 ### Classes

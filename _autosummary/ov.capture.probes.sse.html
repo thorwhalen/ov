@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=22607128"></script>
+    <script src="../_static/documentation_options.js?v=8618f531"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.8" />
+  <meta name="docsearch:version" content="0.1.9" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -442,7 +442,8 @@
 <p>SSE frames are <em>not</em> reliably reachable through <code class="docutils literal notranslate"><span class="pre">page.route</span></code> or
 <code class="docutils literal notranslate"><span class="pre">response.body()</span></code>, so this probe uses <code class="docutils literal notranslate"><span class="pre">Network.eventSourceMessageReceived</span></code>
 through the CDP escape hatch (which requires <code class="docutils literal notranslate"><span class="pre">Network.enable</span></code>). When CDP is
-unavailable (non-Chromium), the probe is inert.</p>
+unavailable (non-Chromium), the probe is inert. With <code class="docutils literal notranslate"><span class="pre">redact_values</span></code> (the
+default) only each event’s name and data shape are persisted.</p>
 <p class="rubric">Classes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>

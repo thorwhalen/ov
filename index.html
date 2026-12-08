@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=22607128"></script>
+    <script src="_static/documentation_options.js?v=8618f531"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.8" />
+  <meta name="docsearch:version" content="0.1.9" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -423,7 +423,7 @@ playwright<span class="w"> </span>install<span class="w"> </span>chromium<span c
 </section>
 <section id="authorization-privacy">
 <span id="authorization--privacy"></span><h2>Authorization &amp; privacy<a class="headerlink" href="#authorization-privacy" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">ov</span></code> analyzes <em>publicly served</em> frontend material and observable network behavior of targets you are <strong>authorized</strong> to inspect. Foreign-target runs require an explicit <code class="docutils literal notranslate"><span class="pre">authorized=True</span></code> acknowledgement; secret/PII capture is off by default and storage values are redacted. It does not defeat access controls.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ov</span></code> analyzes <em>publicly served</em> frontend material and observable network behavior of targets you are <strong>authorized</strong> to inspect. Foreign-target runs require an explicit <code class="docutils literal notranslate"><span class="pre">authorized=True</span></code> acknowledgement; secret/PII capture is off by default: storage, cookie, credential-header, request-body, WebSocket-frame and event-stream values are redacted (names and shapes are kept), and the HAR is stored without bodies, query values or credentials. JSON response bodies and the URLs in network records are stored as received. It does not defeat access controls.</p>
 </section>
 <section id="status">
 <h2>Status<a class="headerlink" href="#status" title="Link to this heading">#</a></h2>
@@ -436,7 +436,7 @@ playwright<span class="w"> </span>install<span class="w"> </span>chromium<span c
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-07 08:22 UTC from <a href="https://github.com/thorwhalen/ov/commit/4fca4d85a14a193bb7de09965996893075c0d6d2">4fca4d8</a> (main) · ov 0.1.8 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-08 09:39 UTC from <a href="https://github.com/thorwhalen/ov/commit/e17b4946aa269646b59c30d953c027529c5e7ebb">e17b494</a> (main) · ov 0.1.9 · <a href="about-this-build.html">about this build</a></p>
 
                 </article>
               

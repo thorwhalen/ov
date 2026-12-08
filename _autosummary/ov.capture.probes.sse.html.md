@@ -5,7 +5,8 @@ SSE probe: Server-Sent-Event frames via CDP (Chromium-only).
 SSE frames are *not* reliably reachable through `page.route` or
 `response.body()`, so this probe uses `Network.eventSourceMessageReceived`
 through the CDP escape hatch (which requires `Network.enable`). When CDP is
-unavailable (non-Chromium), the probe is inert.
+unavailable (non-Chromium), the probe is inert. With `redact_values` (the
+default) only each event’s name and data shape are persisted.
 
 ### Classes
 
