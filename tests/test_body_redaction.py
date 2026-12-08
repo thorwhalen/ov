@@ -130,3 +130,17 @@ def test_hostile_inputs_are_linear():
 def test_a_refresh_url_without_url_equals_is_redacted():
     assert SECRET not in redact_header("Refresh", f"0; https://x.test/cb?code={SECRET}&state=s")
     assert SECRET not in redact_header("Refresh", f"5;URL='https://x.test/cb?code={SECRET}'")
+
+
+def test_a_refresh_with_whitespace_or_no_delay_is_redacted():
+    for value in (f"0 url=https://x.test/cb?code={SECRET}", f"0.5 URL=https://x.test/?code={SECRET}",
+                  f"url=https://x.test/?code={SECRET}"):
+        assert SECRET not in redact_header("Refresh", value), value
+    assert redact_header("Refresh", "5") == "5"
+
+
+def test_a_fetched_source_map_is_kept_whole():
+    from ov.capture.probes.network import _redacted_body
+
+    sourcemap = json.dumps({"version": 3, "sources": ["a.ts"], "sourcesContent": ["const a = 1"]}).encode()
+    assert _redacted_body(sourcemap, "application/json", "fetch", "https://x.test/app.js.map?v=2") == sourcemap

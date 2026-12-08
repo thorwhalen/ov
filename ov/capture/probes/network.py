@@ -52,10 +52,12 @@ def _redacted_body(
         return redact_event_stream(body)
     if resource_type not in ("xhr", "fetch"):
         return body
-    shaped = redact_json_body(body)  # JSON is data whatever its label says
+    if url.partition("?")[0].endswith(".map"):
+        return body  # a source map is the served app, though it is JSON
+    shaped = redact_json_body(body)  # other JSON is data whatever its label says
     if shaped is not None:
         return shaped
-    if "javascript" in kind or url.partition("?")[0].endswith(".map"):
+    if "javascript" in kind:
         return body
     return None
 
