@@ -15,7 +15,7 @@ from typing import Any
 from ...base import Artifact
 from ...util import redact_value
 from . import Probe, ProbeContext, register_probe
-from .redaction import redact_frame
+from .redaction import _is_name, redact_frame
 
 
 @register_probe("sse", produces=("sse",))
@@ -44,6 +44,11 @@ class SseProbe(Probe):
                 {
                     **f,
                     "data": redact_frame(f.get("data")),
+                    **(
+                        {"eventName": redact_value(f["eventName"])}
+                        if f.get("eventName") and not _is_name(f["eventName"])
+                        else {}
+                    ),
                     **(
                         {"eventId": redact_value(f["eventId"])}
                         if f.get("eventId")

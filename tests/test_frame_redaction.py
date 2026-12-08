@@ -124,3 +124,24 @@ def test_the_har_keeps_no_body_credential_or_frame_value():
         assert SECRET not in z.read("har.har").decode()
     with pytest.raises(ValueError):
         redact_har(b"not a zip")
+
+
+def _har_text(entry):
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w") as z:
+        z.writestr("har.har", json.dumps({"log": {"entries": [entry]}}))
+    with zipfile.ZipFile(io.BytesIO(redact_har(archive.getvalue()))) as z:
+        return z.read("har.har").decode()
+
+
+def test_http2_pseudo_headers_and_bare_query_pieces_keep_no_value():
+    text = _har_text({"request": {
+        "url": f"https://x.test/api?{SECRET}",
+        "headers": [{"name": ":path", "value": f"/api/me?token={SECRET}"},
+                    {"name": ":method", "value": "GET"},
+                    {"name": "x-csrf-token", "value": SECRET},
+                    {"name": "Sec-WebSocket-Protocol", "value": f"bearer, {SECRET}"}],
+        "queryString": [{"name": SECRET, "value": ""}, {"name": "a@b.example", "value": "1"}],
+    }})
+    assert SECRET not in text and "a@b.example" not in text
+    assert '"GET"' in text and "/api/me?token=" in text

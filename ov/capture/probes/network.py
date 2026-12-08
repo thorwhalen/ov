@@ -52,9 +52,12 @@ def _redacted_body(
         return redact_event_stream(body)
     if resource_type not in ("xhr", "fetch"):
         return body
+    shaped = redact_json_body(body)  # JSON is data whatever its label says
+    if shaped is not None:
+        return shaped
     if "javascript" in kind or url.partition("?")[0].endswith(".map"):
         return body
-    return redact_json_body(body)
+    return None
 
 
 @register_probe("network", produces=("request", "network"))

@@ -38,6 +38,14 @@ SENSITIVE_HEADERS = frozenset(
     }
 )
 
+#: Header names that carry a credential besides :data:`SENSITIVE_HEADERS` (``x-csrf-token``,
+#: ``x-goog-api-key``, ``x-amz-security-token``, ``sec-websocket-protocol``...).
+_SENSITIVE_HEADER_NAME = re.compile(
+    r"auth|token|key|secret|session|csrf|xsrf|signature|credential|sec-websocket-protocol"
+)
+#: HTTP/2 pseudo-headers kept as they are; ``:path`` holds the query and is redacted as a URL.
+_PLAIN_PSEUDO_HEADERS = frozenset({":method", ":scheme", ":status", ":authority"})
+
 #: Headers whose value is, or holds, a URL.
 URL_HEADERS = frozenset({"location", "referer", "content-location", "refresh", "link"})
 #: The most distinct item shapes kept for one array.
@@ -106,18 +114,19 @@ def redact_graphql(document: str) -> str:
     >>> redact_graphql('query { user(email: "a@b.example", age: 41) { id } } # for Ann')
     'query { user(email: "", age: 0) { id } } '
     """
-    stray = False
-
-    def _blank(match: re.Match[str]) -> str:
-        nonlocal stray
+    out, end = [], 0
+    for match in _GRAPHQL_LITERALS.finditer(document):
         if match["stray"] or match["open_block"]:
-            stray = True
+            return ""  # stop at once: rescanning after each one is quadratic
+        out.append(document[end : match.start()])
         if match["string"] or match["plain"]:
-            return '""'
-        return "0" if match["number"] else ""
-
-    redacted = _GRAPHQL_LITERALS.sub(_blank, document)
-    return "" if stray or redacted.count("{") != redacted.count("}") else redacted
+            out.append('""')
+        elif match["number"]:
+            out.append("0")
+        end = match.end()
+    out.append(document[end:])
+    redacted = "".join(out)
+    return "" if redacted.count("{") != redacted.count("}") else redacted
 
 
 def shape_request_body(body: Any) -> Any:
@@ -130,7 +139,7 @@ def shape_request_body(body: Any) -> Any:
     """
     if isinstance(body, list):
         return [shape_request_body(item) for item in body[:3]]
-    shaped = shape_only(body)
+    shaped = _drop_data_keys(shape_only(body))
     if isinstance(body, dict):
         query = body.get("query")
         if isinstance(query, str) and _GRAPHQL_START.match(query):
@@ -161,7 +170,7 @@ def redact_json_body(body: bytes) -> bytes | None:
         schema = _introspected_schema(parsed)
         if schema is not None:
             return json.dumps({"data": {"__schema": schema}}).encode("utf-8")
-        return json.dumps(shape_only(parsed)).encode("utf-8")
+        return json.dumps(_drop_data_keys(shape_only(parsed))).encode("utf-8")
     except (ValueError, RecursionError):
         return None
 
@@ -301,17 +310,29 @@ def redact_header(name: str, value: str) -> str:
 
     >>> redact_header("Link", '</p?cursor=abc>; rel="next"')
     '</p?cursor=%3Credacted%3A3%3E>; rel="next"'
+    >>> redact_header(":path", "/api/me?token=abc"), redact_header("X-CSRF-Token", "abc")
+    ('/api/me?token=%3Credacted%3A3%3E', '<redacted:3>')
+    >>> redact_header("Refresh", "0; https://x.test/cb?code=abc&state=s")
+    '0; url=https://x.test/cb?code=%3Credacted%3A3%3E&state=%3Credacted%3A1%3E'
     """
     name = name.lower()
-    if name in SENSITIVE_HEADERS:
+    if name == ":path":
+        return redact_url(value)
+    if name.startswith(":"):
+        return value if name in _PLAIN_PSEUDO_HEADERS else redact_value(value)
+    if name in SENSITIVE_HEADERS or _SENSITIVE_HEADER_NAME.search(name):
         return redact_value(value)
     if name not in URL_HEADERS:
         return value
     if name == "link":
-        return re.sub(r"<([^>]*)>", lambda m: f"<{redact_url(m[1])}>", value)
+        return re.sub(r"<([^<>]*)>", lambda m: f"<{redact_url(m[1])}>", value)
     if name == "refresh":
-        delay, equals, target = value.partition("=")
-        return f"{delay}={redact_url(target)}" if equals else value
+        parts = re.match(r"([^;,]*)([;,])(.*)", value, re.S)
+        if not parts:
+            return value
+        delay, sep, target = parts.groups()
+        target = re.sub(r"(?i)^\s*url\s*=\s*", "", target).strip().strip("'\"")
+        return f"{delay}{sep} url={redact_url(target)}"
     return redact_url(value)
 
 
@@ -321,8 +342,15 @@ def _redact_message(message: dict[str, Any]) -> None:
         header["value"] = redact_header(
             str(header.get("name", "")), str(header.get("value", ""))
         )
-    for item in [*(message.get("cookies") or []), *(message.get("queryString") or [])]:
+    for item in message.get("cookies") or []:
         item["value"] = redact_value(item.get("value"))
+    for item in message.get("queryString") or []:  # as redact_url: a bare piece is a value
+        name, value = str(item.get("name", "")), item.get("value")
+        if value:
+            item["name"] = name if _is_name(name) else "<key>"
+            item["value"] = redact_value(value)
+        else:
+            item["name"], item["value"] = "", redact_value(name) if name else ""
     for key in ("url", "redirectURL"):
         if message.get(key):
             message[key] = redact_url(message[key])
