@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=297ad043"></script>
+    <script src="../../../_static/documentation_options.js?v=8d02545a"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.12" />
+  <meta name="docsearch:version" content="0.1.13" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -760,6 +760,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">config</span><span class="p">:</span> <span class="n">OvConfig</span>
     <span class="n">page</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># Playwright Page</span>
     <span class="n">cdp</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># CdpSession | None</span>
+    <span class="n">read_only</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>  <span class="c1"># the session aborts writes; a probe that leaves the browser must not make any</span>
     <span class="n">step</span><span class="p">:</span> <span class="n">JourneyStep</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">extras</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
 
@@ -820,6 +821,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">console</span><span class="p">,</span>
         <span class="n">dom</span><span class="p">,</span>
         <span class="n">fingerprint</span><span class="p">,</span>
+        <span class="n">lighthouse</span><span class="p">,</span>
         <span class="n">navigation</span><span class="p">,</span>
         <span class="n">network</span><span class="p">,</span>
         <span class="n">perf</span><span class="p">,</span>

@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=297ad043"></script>
+    <script src="../_static/documentation_options.js?v=8d02545a"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.12" />
+  <meta name="docsearch:version" content="0.1.13" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -511,7 +511,7 @@ needs the network stream) runs after <code class="docutils literal notranslate">
 
 <dl class="py class">
 <dt class="sig sig-object py" id="ov.capture.probes.ProbeContext">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ov.capture.probes.</span></span><span class="sig-name descname"><span class="pre">ProbeContext</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">store</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">run</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">page</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cdp</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extras</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">dict()</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ov/capture/probes.html#ProbeContext"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ov.capture.probes.ProbeContext" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ov.capture.probes.</span></span><span class="sig-name descname"><span class="pre">ProbeContext</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">store</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">run</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">page</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cdp</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">read_only</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extras</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">dict()</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ov/capture/probes.html#ProbeContext"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ov.capture.probes.ProbeContext" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Everything a probe needs, injected by the <code class="xref py py-class docutils literal notranslate"><span class="pre">CaptureSession</span></code>.</p>
 <p><code class="docutils literal notranslate"><span class="pre">extras</span></code> is shared scratch (e.g. the accumulating network record list) so
@@ -565,28 +565,31 @@ order. The probe modules pull in no heavy/browser dependencies at import.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="ov.capture.probes.fingerprint.html#module-ov.capture.probes.fingerprint" title="ov.capture.probes.fingerprint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fingerprint</span></code></a></p></td>
 <td><p>Fingerprint probe: a built-in, license-clean technology detector.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="ov.capture.probes.navigation.html#module-ov.capture.probes.navigation" title="ov.capture.probes.navigation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">navigation</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="ov.capture.probes.lighthouse.html#module-ov.capture.probes.lighthouse" title="ov.capture.probes.lighthouse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lighthouse</span></code></a></p></td>
+<td><p>Lighthouse probe: one Lighthouse audit of the run's entry page, behind <code class="docutils literal notranslate"><span class="pre">check_requirements</span></code> (#13).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="ov.capture.probes.navigation.html#module-ov.capture.probes.navigation" title="ov.capture.probes.navigation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">navigation</span></code></a></p></td>
 <td><p>Navigation probe: URL changes, redirects, frame tree, and SPA history.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="ov.capture.probes.network.html#module-ov.capture.probes.network" title="ov.capture.probes.network"><code class="xref py py-obj docutils literal notranslate"><span class="pre">network</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="ov.capture.probes.network.html#module-ov.capture.probes.network" title="ov.capture.probes.network"><code class="xref py py-obj docutils literal notranslate"><span class="pre">network</span></code></a></p></td>
 <td><p>Network probe: request/response metadata + bodies, accumulated from events.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="ov.capture.probes.perf.html#module-ov.capture.probes.perf" title="ov.capture.probes.perf"><code class="xref py py-obj docutils literal notranslate"><span class="pre">perf</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="ov.capture.probes.perf.html#module-ov.capture.probes.perf" title="ov.capture.probes.perf"><code class="xref py py-obj docutils literal notranslate"><span class="pre">perf</span></code></a></p></td>
 <td><p>Performance probe: Navigation Timing, paint, web-vitals entries, CDP counters.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="ov.capture.probes.redaction.html#module-ov.capture.probes.redaction" title="ov.capture.probes.redaction"><code class="xref py py-obj docutils literal notranslate"><span class="pre">redaction</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="ov.capture.probes.redaction.html#module-ov.capture.probes.redaction" title="ov.capture.probes.redaction"><code class="xref py py-obj docutils literal notranslate"><span class="pre">redaction</span></code></a></p></td>
 <td><p>What of a captured payload is persisted when <code class="docutils literal notranslate"><span class="pre">redact_values</span></code> is on: its shape, not its values.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="ov.capture.probes.screenshot.html#module-ov.capture.probes.screenshot" title="ov.capture.probes.screenshot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">screenshot</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="ov.capture.probes.screenshot.html#module-ov.capture.probes.screenshot" title="ov.capture.probes.screenshot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">screenshot</span></code></a></p></td>
 <td><p>Screenshot probe: full-page PNG per captured state.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="ov.capture.probes.sse.html#module-ov.capture.probes.sse" title="ov.capture.probes.sse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sse</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="ov.capture.probes.sse.html#module-ov.capture.probes.sse" title="ov.capture.probes.sse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sse</span></code></a></p></td>
 <td><p>SSE probe: Server-Sent-Event frames via CDP (Chromium-only).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="ov.capture.probes.storage.html#module-ov.capture.probes.storage" title="ov.capture.probes.storage"><code class="xref py py-obj docutils literal notranslate"><span class="pre">storage</span></code></a></p></td>
-<td><p>Storage probe: cookies, localStorage, sessionStorage, IndexedDB names.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="ov.capture.probes.storage.html#module-ov.capture.probes.storage" title="ov.capture.probes.storage"><code class="xref py py-obj docutils literal notranslate"><span class="pre">storage</span></code></a></p></td>
+<td><p>Storage probe: cookies, localStorage, sessionStorage, IndexedDB databases and stores.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="ov.capture.probes.websocket.html#module-ov.capture.probes.websocket" title="ov.capture.probes.websocket"><code class="xref py py-obj docutils literal notranslate"><span class="pre">websocket</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="ov.capture.probes.websocket.html#module-ov.capture.probes.websocket" title="ov.capture.probes.websocket"><code class="xref py py-obj docutils literal notranslate"><span class="pre">websocket</span></code></a></p></td>
 <td><p>WebSocket probe: frames sent/received and open/close, first-class (D1).</p></td>
 </tr>
 </tbody>

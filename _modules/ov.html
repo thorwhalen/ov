@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=297ad043"></script>
+    <script src="../_static/documentation_options.js?v=8d02545a"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.12" />
+  <meta name="docsearch:version" content="0.1.13" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -789,7 +789,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        journey: an optional scripted action list (guided-replay), each item an</span>
 <span class="sd">            :class:`~ov.base.Action` or a dict like ``{"type": "click", "ref": "e3"}``.</span>
 <span class="sd">        mode: ``"reconstruct"`` (foreign target) or ``"review"`` (own target).</span>
-<span class="sd">        probes: ``"default"``, ``"all"``, or an iterable of probe names.</span>
+<span class="sd">        probes: ``"default"``, ``"all"`` (every probe but the opt-in ones, such as</span>
+<span class="sd">            ``"lighthouse"``), or an iterable of probe names.</span>
 <span class="sd">        headed: run the browser headed (default headless).</span>
 <span class="sd">        store: a :class:`~ov.capture.stores.CaptureStore`, a path, or ``None``.</span>
 <span class="sd">        crawl_pages: if set (&gt;1), politely crawl that many same-origin pages.</span>

@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=297ad043"></script>
+    <script src="../_static/documentation_options.js?v=8d02545a"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.12" />
+  <meta name="docsearch:version" content="0.1.13" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -440,7 +440,7 @@
 <span id="ov-analysis-arch-storage"></span><h1>ov.analysis.arch.storage<a class="headerlink" href="#module-ov.analysis.arch.storage" title="Link to this heading">#</a></h1>
 <p>Client-state analysis: recorded <code class="docutils literal notranslate"><span class="pre">storage</span></code> snapshots -&gt; architecture and robustness findings (#13).</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">storage</span></code> probe keeps the <em>shape</em> of client state (key names, value lengths,
-cookie flags, IndexedDB names; values are redacted by default). This analyzer reads
+cookie flags, IndexedDB names, object stores and record counts; values are redacted by default). This analyzer reads
 those recordings (no browser) and emits, as plain :class:<a href="#id1"><span class="problematic" id="id2">`</span></a>~ov.base.Finding`s:</p>
 <ul class="simple">
 <li><p>one <code class="docutils literal notranslate"><span class="pre">arch_fact</span></code> (<code class="docutils literal notranslate"><span class="pre">arch.client_state</span></code>): what the app keeps on the client;</p></li>
@@ -521,6 +521,11 @@ or <code class="docutils literal notranslate"><span class="pre">Secure</span></c
 <span class="gp">... </span>                       <span class="p">{</span><span class="s2">"localStorage"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"a"</span><span class="p">:</span> <span class="s2">"&lt;redacted:9&gt;"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">:</span> <span class="s2">"x"</span><span class="p">}}])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">s</span><span class="p">[</span><span class="s2">"localStorage"</span><span class="p">],</span> <span class="p">[</span><span class="n">c</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">s</span><span class="p">[</span><span class="s2">"cookies"</span><span class="p">]]</span>
 <span class="go">({'a': 9, 'b': 1}, ['c'])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">summarize_storage</span><span class="p">([{</span><span class="s2">"indexedDBStores"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"db"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"notes"</span><span class="p">:</span> <span class="mi">3</span><span class="p">},</span> <span class="s2">"gone"</span><span class="p">:</span> <span class="kc">None</span><span class="p">}},</span>
+<span class="gp">... </span>                   <span class="p">{</span><span class="s2">"indexedDBStores"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"db"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"notes"</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span> <span class="s2">"tags"</span><span class="p">:</span> <span class="mi">0</span><span class="p">}}}])[</span><span class="s2">"indexedDBStores"</span><span class="p">]</span>
+<span class="go">{'db': {'notes': 5, 'tags': 0}}</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">summarize_storage</span><span class="p">([{</span><span class="s2">"indexedDBStores"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"db"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"a"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">:</span> <span class="kc">True</span><span class="p">}}}])[</span><span class="s2">"indexedDBStores"</span><span class="p">]</span>
+<span class="go">{'db': {'a': None, 'b': None}}</span>
 </pre></div>
 </div>
 <dl class="field-list simple">

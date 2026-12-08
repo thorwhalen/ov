@@ -1,4 +1,4 @@
-> built 2026-12-08 12:37 UTC from c767a02 (main) · ov 0.1.12. Details: build_info.json
+> built 2026-12-08 16:53 UTC from 4dea170 (main) · ov 0.1.13. Details: build_info.json
 
 # index.html.md
 
@@ -36,8 +36,9 @@ The arch/API reconstruction and evidence layers have optional extras (`pip insta
 
 Capture is organized into **probes** — independent, registerable units that each write typed artifacts into a content-addressed store:
 
-- **Behavioral**: `navigation`, `network` (request/response + size-capped bodies), `dom` (serialized DOM + ARIA snapshot + full AX tree), `screenshot`, `console`, `perf`, `storage`, `websocket`, `sse`.
+- **Behavioral**: `navigation`, `network` (request/response + size-capped bodies), `dom` (serialized DOM + ARIA snapshot + full AX tree), `screenshot`, `console`, `perf`, `storage` (keys, cookie flags, IndexedDB stores and record counts; values redacted), `websocket`, `sse`.
 - **Static**: `fingerprint` (framework/library detection), `assets` (inventory).
+- **External, opt-in**: `lighthouse` — one Lighthouse audit of the entry page (category scores and failing audits), when the `lighthouse` CLI is installed (`npm install -g lighthouse`; `ov check` lists it). It audits an anonymous first visit in its own Chrome. It runs only when named (`probes=[..., "lighthouse"]`; `"all"` leaves opt-in probes out), and is skipped under `read_only`.
 
 The five **operate** primitives — `observe` / `act` / `journal` / `progress` / `snapshot_state` — are the deterministic, LLM-free “hands” the host (or a scripted driver) uses to drive a journey; the journey trace *is* the UX evidence.
 
@@ -86,7 +87,7 @@ Each agent reuses Phase 1–3 machinery unchanged and routes by the §10 cost ga
 
 ## Status
 
-Built in phases (see the GitHub issues). **Phases 1–3** are shipped: the capture spine + operate primitives, the deterministic UX + architecture analysis + reports + synopsis, and the host-agent skill layer with the grounded evidence bundle. **Phase 4** adds the optional in-package agent layer (`ov[agents]`, above) and **review mode** — own-target diff / regression detection (`ov.diff`, `ov.overview(url, mode="review")`). Its remaining depth items (source-map / GraphQL / Lighthouse probes) are deferred to follow-up issues.
+Built in phases (see the GitHub issues). **Phases 1–3** are shipped: the capture spine + operate primitives, the deterministic UX + architecture analysis + reports + synopsis, and the host-agent skill layer with the grounded evidence bundle. **Phase 4** adds the optional in-package agent layer (`ov[agents]`, above) and **review mode** — own-target diff / regression detection (`ov.diff`, `ov.overview(url, mode="review")`). Its depth items (source maps, GraphQL introspection, Lighthouse, WebSocket / perf / storage depth) are in.
 
 ---
 
@@ -1826,7 +1827,7 @@ True
 Client-state analysis: recorded `storage` snapshots -> architecture and robustness findings (#13).
 
 The `storage` probe keeps the *shape* of client state (key names, value lengths,
-cookie flags, IndexedDB names; values are redacted by default). This analyzer reads
+cookie flags, IndexedDB names, object stores and record counts; values are redacted by default). This analyzer reads
 those recordings (no browser) and emits, as plain :class:
 
 ```
@@ -1887,6 +1888,11 @@ Merge storage snapshots (one per captured state) into one footprint (pure).
 ...                        {"localStorage": {"a": "<redacted:9>", "b": "x"}}])
 >>> s["localStorage"], [c["name"] for c in s["cookies"]]
 ({'a': 9, 'b': 1}, ['c'])
+>>> summarize_storage([{"indexedDBStores": {"db": {"notes": 3}, "gone": None}},
+...                    {"indexedDBStores": {"db": {"notes": 5, "tags": 0}}}])["indexedDBStores"]
+{'db': {'notes': 5, 'tags': 0}}
+>>> summarize_storage([{"indexedDBStores": {"db": {"a": None, "b": True}}}])["indexedDBStores"]
+{'db': {'a': None, 'b': None}}
 ```
 
 * **Return type:**
@@ -2698,9 +2704,55 @@ The hard honesty constraint (D3) lives here: automated tooling catches only
 | [`cwv`](_autosummary/ov.analysis.ux.cwv.html.md#module-ov.analysis.ux.cwv)                       | Core Web Vitals analyzer: performance-as-UX from the captured `perf` artifacts.              |
 | [`forms`](_autosummary/ov.analysis.ux.forms.html.md#module-ov.analysis.ux.forms)                   | Form-records analyzer: the state-changing actions a page offers, and what guards them (#21). |
 | [`heuristics`](_autosummary/ov.analysis.ux.heuristics.html.md#module-ov.analysis.ux.heuristics)         | Heuristic analyzer: the automatable subset of Nielsen / cognitive-walkthrough (D3 §6).       |
+| [`lighthouse`](_autosummary/ov.analysis.ux.lighthouse.html.md#module-ov.analysis.ux.lighthouse)         | Lighthouse scores -> findings, from the `lighthouse` probe's summary (#13).                  |
 | [`metrics`](_autosummary/ov.analysis.ux.metrics.html.md#module-ov.analysis.ux.metrics)               | Journey-metrics analyzer: form friction, backtracking, and journey summary (D3 §5).          |
 | [`perf_timing`](_autosummary/ov.analysis.ux.perf_timing.html.md#module-ov.analysis.ux.perf_timing)       | Load-timing and runtime-cost analysis of the recorded `perf` snapshots (#13).                |
 | [`severity`](_autosummary/ov.analysis.ux.severity.html.md#module-ov.analysis.ux.severity)             | Severity scoring: `score = impact_tier x reach` (D3 §1).                                     |
+
+
+# _autosummary/ov.analysis.ux.lighthouse.html.md
+
+# ov.analysis.ux.lighthouse
+
+Lighthouse scores -> findings, from the `lighthouse` probe’s summary (#13).
+
+A Lighthouse category scoring below [`POOR`](_autosummary/ov.analysis.ux.lighthouse.html.md#ov.analysis.ux.lighthouse.POOR) (Lighthouse’s own red band) becomes one
+[`Finding`](_autosummary/ov.base.html.md#ov.base.Finding), citing the summary and naming its worst failing audits. A lab
+audit of an anonymous first visit, so every finding is marked for human review.
+
+### Module Attributes
+
+| [`POOR`](_autosummary/ov.analysis.ux.lighthouse.html.md#ov.analysis.ux.lighthouse.POOR)      | Lighthouse colours 0-0.49 red.              |
+|------------------------------------------------------------|---------------------------------------------|
+| [`MAX_NAMED`](_autosummary/ov.analysis.ux.lighthouse.html.md#ov.analysis.ux.lighthouse.MAX_NAMED) | Failing audits named in a finding.          |
+| [`CATEGORY`](_autosummary/ov.analysis.ux.lighthouse.html.md#ov.analysis.ux.lighthouse.CATEGORY)  | Lighthouse category -> ov finding category. |
+
+### Functions
+
+| [`analyze_lighthouse`](_autosummary/ov.analysis.ux.lighthouse.html.md#ov.analysis.ux.lighthouse.analyze_lighthouse)(ctx)   | One finding per Lighthouse category scoring below [`POOR`](_autosummary/ov.analysis.ux.lighthouse.html.md#ov.analysis.ux.lighthouse.POOR).   |
+|----------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------|
+
+### ov.analysis.ux.lighthouse.CATEGORY *= {'accessibility': 'a11y', 'best-practices': 'robustness', 'performance': 'performance', 'seo': 'ux'}*
+
+Lighthouse category -> ov finding category.
+
+### ov.analysis.ux.lighthouse.MAX_NAMED *= 5*
+
+Failing audits named in a finding.
+
+### ov.analysis.ux.lighthouse.POOR *= 0.5*
+
+Lighthouse colours 0-0.49 red.
+
+* **Type:**
+  A category score below this (0-1) is reported
+
+### ov.analysis.ux.lighthouse.analyze_lighthouse(ctx)
+
+One finding per Lighthouse category scoring below [`POOR`](_autosummary/ov.analysis.ux.lighthouse.html.md#ov.analysis.ux.lighthouse.POOR).
+
+* **Return type:**
+  [`AnalyzerOutput`](_autosummary/ov.analysis.context.html.md#ov.analysis.context.AnalyzerOutput)
 
 
 # _autosummary/ov.analysis.ux.metrics.html.md
@@ -3690,7 +3742,7 @@ Flush accumulated state into artifacts at run end. Default: nothing.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Artifact`](_autosummary/ov.base.html.md#ov.base.Artifact)]
 
-### *class* ov.capture.probes.ProbeContext(store, run, config, page=None, cdp=None, step=None, extras=dict())
+### *class* ov.capture.probes.ProbeContext(store, run, config, page=None, cdp=None, read_only=False, step=None, extras=dict())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -3721,20 +3773,146 @@ order. The probe modules pull in no heavy/browser dependencies at import.
 
 ### Modules
 
-| [`a11y`](_autosummary/ov.capture.probes.a11y.html.md#module-ov.capture.probes.a11y)               | Accessibility-signals probe: computed text styles (for contrast) + optional axe.               |
-|---------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
-| [`assets`](_autosummary/ov.capture.probes.assets.html.md#module-ov.capture.probes.assets)           | Assets probe: a content-addressed inventory of loaded resources.                               |
-| [`console`](_autosummary/ov.capture.probes.console.html.md#module-ov.capture.probes.console)         | Console probe: console messages, page errors, and unhandled rejections.                        |
-| [`dom`](_autosummary/ov.capture.probes.dom.html.md#module-ov.capture.probes.dom)                 | DOM probe: serialized DOM + ARIA snapshot (agent view) + full AX tree (evidence).              |
-| [`fingerprint`](_autosummary/ov.capture.probes.fingerprint.html.md#module-ov.capture.probes.fingerprint) | Fingerprint probe: a built-in, license-clean technology detector.                              |
-| [`navigation`](_autosummary/ov.capture.probes.navigation.html.md#module-ov.capture.probes.navigation)   | Navigation probe: URL changes, redirects, frame tree, and SPA history.                         |
-| [`network`](_autosummary/ov.capture.probes.network.html.md#module-ov.capture.probes.network)         | Network probe: request/response metadata + bodies, accumulated from events.                    |
-| [`perf`](_autosummary/ov.capture.probes.perf.html.md#module-ov.capture.probes.perf)               | Performance probe: Navigation Timing, paint, web-vitals entries, CDP counters.                 |
-| [`redaction`](_autosummary/ov.capture.probes.redaction.html.md#module-ov.capture.probes.redaction)     | What of a captured payload is persisted when `redact_values` is on: its shape, not its values. |
-| [`screenshot`](_autosummary/ov.capture.probes.screenshot.html.md#module-ov.capture.probes.screenshot)   | Screenshot probe: full-page PNG per captured state.                                            |
-| [`sse`](_autosummary/ov.capture.probes.sse.html.md#module-ov.capture.probes.sse)                 | SSE probe: Server-Sent-Event frames via CDP (Chromium-only).                                   |
-| [`storage`](_autosummary/ov.capture.probes.storage.html.md#module-ov.capture.probes.storage)         | Storage probe: cookies, localStorage, sessionStorage, IndexedDB names.                         |
-| [`websocket`](_autosummary/ov.capture.probes.websocket.html.md#module-ov.capture.probes.websocket)     | WebSocket probe: frames sent/received and open/close, first-class (D1).                        |
+| [`a11y`](_autosummary/ov.capture.probes.a11y.html.md#module-ov.capture.probes.a11y)               | Accessibility-signals probe: computed text styles (for contrast) + optional axe.                   |
+|---------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------|
+| [`assets`](_autosummary/ov.capture.probes.assets.html.md#module-ov.capture.probes.assets)           | Assets probe: a content-addressed inventory of loaded resources.                                   |
+| [`console`](_autosummary/ov.capture.probes.console.html.md#module-ov.capture.probes.console)         | Console probe: console messages, page errors, and unhandled rejections.                            |
+| [`dom`](_autosummary/ov.capture.probes.dom.html.md#module-ov.capture.probes.dom)                 | DOM probe: serialized DOM + ARIA snapshot (agent view) + full AX tree (evidence).                  |
+| [`fingerprint`](_autosummary/ov.capture.probes.fingerprint.html.md#module-ov.capture.probes.fingerprint) | Fingerprint probe: a built-in, license-clean technology detector.                                  |
+| [`lighthouse`](_autosummary/ov.capture.probes.lighthouse.html.md#module-ov.capture.probes.lighthouse)   | Lighthouse probe: one Lighthouse audit of the run's entry page, behind `check_requirements` (#13). |
+| [`navigation`](_autosummary/ov.capture.probes.navigation.html.md#module-ov.capture.probes.navigation)   | Navigation probe: URL changes, redirects, frame tree, and SPA history.                             |
+| [`network`](_autosummary/ov.capture.probes.network.html.md#module-ov.capture.probes.network)         | Network probe: request/response metadata + bodies, accumulated from events.                        |
+| [`perf`](_autosummary/ov.capture.probes.perf.html.md#module-ov.capture.probes.perf)               | Performance probe: Navigation Timing, paint, web-vitals entries, CDP counters.                     |
+| [`redaction`](_autosummary/ov.capture.probes.redaction.html.md#module-ov.capture.probes.redaction)     | What of a captured payload is persisted when `redact_values` is on: its shape, not its values.     |
+| [`screenshot`](_autosummary/ov.capture.probes.screenshot.html.md#module-ov.capture.probes.screenshot)   | Screenshot probe: full-page PNG per captured state.                                                |
+| [`sse`](_autosummary/ov.capture.probes.sse.html.md#module-ov.capture.probes.sse)                 | SSE probe: Server-Sent-Event frames via CDP (Chromium-only).                                       |
+| [`storage`](_autosummary/ov.capture.probes.storage.html.md#module-ov.capture.probes.storage)         | Storage probe: cookies, localStorage, sessionStorage, IndexedDB databases and stores.              |
+| [`websocket`](_autosummary/ov.capture.probes.websocket.html.md#module-ov.capture.probes.websocket)     | WebSocket probe: frames sent/received and open/close, first-class (D1).                            |
+
+
+# _autosummary/ov.capture.probes.lighthouse.html.md
+
+# ov.capture.probes.lighthouse
+
+Lighthouse probe: one Lighthouse audit of the run’s entry page, behind `check_requirements` (#13).
+
+Opt-in: only `probes=[..., "lighthouse"]` runs it (`"all"` leaves opt-in probes out).
+Skipped with a note under `read_only`. Lighthouse launches its own headless Chrome, so it audits the target URL as an anonymous first visit (not the
+session’s logged-in state) and takes tens of seconds; it runs once, at the end of the
+run. The probe keeps a small summary – category scores and the failing audits – never
+the full report, which embeds screenshots and every request URL.
+
+When the `lighthouse` CLI is not on `PATH` (`npm install -g lighthouse`; `ov check`
+says so) the probe adds a note to the run and records nothing. Chrome is found by
+Lighthouse itself; set `CHROME_PATH` to point it at a particular one.
+
+### Module Attributes
+
+| [`TIMEOUT_S`](_autosummary/ov.capture.probes.lighthouse.html.md#ov.capture.probes.lighthouse.TIMEOUT_S)    | Seconds one Lighthouse run may take.                                                     |
+|---------------------------------------------------------------|------------------------------------------------------------------------------------------|
+| [`KILL_GRACE_S`](_autosummary/ov.capture.probes.lighthouse.html.md#ov.capture.probes.lighthouse.KILL_GRACE_S) | Seconds Lighthouse gets to close its Chrome after SIGINT, before SIGKILL.                |
+| [`PASS_SCORE`](_autosummary/ov.capture.probes.lighthouse.html.md#ov.capture.probes.lighthouse.PASS_SCORE)   | An audit scoring below this is listed as failing (Lighthouse shows < 0.9 as not passed). |
+| [`MAX_AUDITS`](_autosummary/ov.capture.probes.lighthouse.html.md#ov.capture.probes.lighthouse.MAX_AUDITS)   | Most failing audits kept per category in the summary.                                    |
+
+### Functions
+
+| [`lighthouse_command`](_autosummary/ov.capture.probes.lighthouse.html.md#ov.capture.probes.lighthouse.lighthouse_command)()                           | The command that runs Lighthouse, or `None` when the CLI is not installed.                                 |
+|-------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------|
+| [`run_lighthouse`](_autosummary/ov.capture.probes.lighthouse.html.md#ov.capture.probes.lighthouse.run_lighthouse)(url, \*, command[, timeout])    | Run Lighthouse on `url` and return its JSON report.                                                        |
+| [`summarize_lighthouse`](_autosummary/ov.capture.probes.lighthouse.html.md#ov.capture.probes.lighthouse.summarize_lighthouse)(report, \*[, max_audits]) | Category scores and the failing audits of a Lighthouse report, the worst `max_audits` per category (pure). |
+
+### Classes
+
+| [`LighthouseProbe`](_autosummary/ov.capture.probes.lighthouse.html.md#ov.capture.probes.lighthouse.LighthouseProbe)()   | Audit the run's target URL once with Lighthouse, at the end of the run.   |
+|----------------------------------------------------------------------|---------------------------------------------------------------------------|
+
+### ov.capture.probes.lighthouse.KILL_GRACE_S *= 5*
+
+Seconds Lighthouse gets to close its Chrome after SIGINT, before SIGKILL.
+
+### *class* ov.capture.probes.lighthouse.LighthouseProbe
+
+Bases: [`Probe`](_autosummary/ov.capture.probes.html.md#ov.capture.probes.Probe)
+
+Audit the run’s target URL once with Lighthouse, at the end of the run.
+
+#### finalize(ctx)
+
+Flush accumulated state into artifacts at run end. Default: nothing.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Artifact`](_autosummary/ov.base.html.md#ov.base.Artifact)]
+
+#### *static* find_command()
+
+Seams (tests inject fakes): how to find the CLI, and how to run it.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+#### *static* runner(url, , command, timeout=180)
+
+Run Lighthouse on `url` and return its JSON report.
+
+Only an `http(s)` URL is audited (anything else could be read as a flag). Lighthouse
+runs in its own process group; on timeout the group gets SIGINT first, so Lighthouse
+closes the Chrome it launched (which sits in a group of its own), then SIGKILL. A
+run that exits non-zero but still printed a report (a `runtimeError`, such as a page
+that did not load) returns that report; any other failure raises.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
+
+### ov.capture.probes.lighthouse.MAX_AUDITS *= 10*
+
+Most failing audits kept per category in the summary.
+
+### ov.capture.probes.lighthouse.PASS_SCORE *= 0.9*
+
+An audit scoring below this is listed as failing (Lighthouse shows < 0.9 as not passed).
+
+### ov.capture.probes.lighthouse.TIMEOUT_S *= 180*
+
+Seconds one Lighthouse run may take.
+
+### ov.capture.probes.lighthouse.lighthouse_command()
+
+The command that runs Lighthouse, or `None` when the CLI is not installed.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+### ov.capture.probes.lighthouse.run_lighthouse(url, , command, timeout=180)
+
+Run Lighthouse on `url` and return its JSON report.
+
+Only an `http(s)` URL is audited (anything else could be read as a flag). Lighthouse
+runs in its own process group; on timeout the group gets SIGINT first, so Lighthouse
+closes the Chrome it launched (which sits in a group of its own), then SIGKILL. A
+run that exits non-zero but still printed a report (a `runtimeError`, such as a page
+that did not load) returns that report; any other failure raises.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
+
+### ov.capture.probes.lighthouse.summarize_lighthouse(report, , max_audits=10)
+
+Category scores and the failing audits of a Lighthouse report, the worst
+`max_audits` per category (pure).
+
+```pycon
+>>> rep = {"lighthouseVersion": "12.0.0",
+...        "categories": {"performance": {"title": "Performance", "score": 0.42,
+...                                       "auditRefs": [{"id": "lcp"}, {"id": "fcp"}]}},
+...        "audits": {"lcp": {"title": "LCP", "score": 0.1, "scoreDisplayMode": "numeric", "displayValue": "6 s"},
+...                   "fcp": {"title": "FCP", "score": 0.95, "scoreDisplayMode": "numeric"}}}
+>>> s = summarize_lighthouse(rep)
+>>> s["categories"], [a["id"] for a in s["failing"]], s["failing"][0]["categories"]
+({'performance': {'title': 'Performance', 'score': 0.42}}, ['lcp'], ['performance'])
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
 
 # _autosummary/ov.capture.probes.navigation.html.md
@@ -4107,17 +4285,38 @@ Flush accumulated state into artifacts at run end. Default: nothing.
 
 # ov.capture.probes.storage
 
-Storage probe: cookies, localStorage, sessionStorage, IndexedDB names.
+Storage probe: cookies, localStorage, sessionStorage, IndexedDB databases and stores.
 
 Values are **redacted by default** (privacy; `config.redact_values`) – we keep
 the *shape* of client state (which keys exist, how big) without persisting
 secrets/PII. sessionStorage is read manually (it is not in `storage_state`) and
-IndexedDB is probed for database names only (deep dumps are fragile and deferred).
+IndexedDB is probed for its shape only: database names, and each database’s object
+stores with their record counts (`indexedDBStores`), read in a read-only
+transaction; no record is read. A database that vanished since it was listed is not
+created (the open’s upgrade is aborted), and the probe’s connection closes when the
+page asks for a version change. All databases are probed at once under one deadline,
+`IDB_TIMEOUT_MS`; one that has not answered by then is recorded as `null`. Only the
+first `IDB_MAX_DATABASES` are counted; the rest are listed in `indexedDB` with no
+entry in `indexedDBStores`.
+
+### Module Attributes
+
+| [`IDB_TIMEOUT_MS`](_autosummary/ov.capture.probes.storage.html.md#ov.capture.probes.storage.IDB_TIMEOUT_MS)    | Milliseconds all IndexedDB databases together may take to report their stores.   |
+|--------------------------------------------------------------------|----------------------------------------------------------------------------------|
+| [`IDB_MAX_DATABASES`](_autosummary/ov.capture.probes.storage.html.md#ov.capture.probes.storage.IDB_MAX_DATABASES) | Most databases whose stores are counted per snapshot (the rest are only listed). |
 
 ### Classes
 
 | [`StorageProbe`](_autosummary/ov.capture.probes.storage.html.md#ov.capture.probes.storage.StorageProbe)()   | Snapshot client storage (redacted) for the current state.   |
 |-------------------------------------------------------------------|-------------------------------------------------------------|
+
+### ov.capture.probes.storage.IDB_MAX_DATABASES *= 20*
+
+Most databases whose stores are counted per snapshot (the rest are only listed).
+
+### ov.capture.probes.storage.IDB_TIMEOUT_MS *= 2000*
+
+Milliseconds all IndexedDB databases together may take to report their stores.
 
 ### *class* ov.capture.probes.storage.StorageProbe
 
@@ -4656,7 +4855,8 @@ Drive the target and capture everything. Zero-config default works.
   * **journey** ([`list`](https://docs.python.org/3/builtins/stdtypes.html#list) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – an optional scripted action list (guided-replay), each item an
     [`Action`](_autosummary/ov.base.html.md#ov.base.Action) or a dict like `{"type": "click", "ref": "e3"}`.
   * **mode** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `"reconstruct"` (foreign target) or `"review"` (own target).
-  * **probes** ([`Any`](https://docs.python.org/3/library/typing.html#typing.Any)) – `"default"`, `"all"`, or an iterable of probe names.
+  * **probes** ([`Any`](https://docs.python.org/3/library/typing.html#typing.Any)) – `"default"`, `"all"` (every probe but the opt-in ones, such as
+    `"lighthouse"`), or an iterable of probe names.
   * **headed** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – run the browser headed (default headless).
   * **store** ([`Any`](https://docs.python.org/3/library/typing.html#typing.Any)) – a [`CaptureStore`](_autosummary/ov.capture.stores.html.md#ov.capture.stores.CaptureStore), a path, or `None`.
   * **crawl_pages** ([`int`](https://docs.python.org/3/builtins/functions.html#int) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – if set (>1), politely crawl that many same-origin pages.
@@ -5409,18 +5609,16 @@ True
 
 # About this build
 
-This documentation was built on **2026-12-08 12:37 UTC** from commit <a href="https://github.com/thorwhalen/ov/commit/c767a02b55a43e7263b9e946faaa7911983f6bcb"><code>c767a02</code></a> on branch <code>main</code>, for **ov 0.1.12** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-08 16:53 UTC** from commit <a href="https://github.com/thorwhalen/ov/commit/4dea17011394ed870b04fa3392ac247f6556d883"><code>4dea170</code></a> on branch <code>main</code>, for **ov 0.1.13** (from <code>pyproject.toml</code>).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.1.12) is behind the latest release on PyPI (0.1.13): `pip install ov` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                                                                                                                                      |
 |---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/ov/commit/c767a02b55a43e7263b9e946faaa7911983f6bcb"><code>c767a02b55a43e7263b9e946faaa7911983f6bcb</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/ov/commit/4dea17011394ed870b04fa3392ac247f6556d883"><code>4dea17011394ed870b04fa3392ac247f6556d883</code></a> |
 | Branch              | <code>main</code>                                                                                                                                    |
 | Tags at this commit | none                                                                                                                                                 |
 | Working tree        | clean                                                                                                                                                |
@@ -5431,9 +5629,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/ov</code>                                                                 |
-| Run          | <a href="https://github.com/thorwhalen/ov/actions/runs/48061230904">48061230904</a>        |
+| Run          | <a href="https://github.com/thorwhalen/ov/actions/runs/48111228527">48111228527</a>        |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>c767a02b55a43e7263b9e946faaa7911983f6bcb</code> (in the history of the built commit) |
+| Event commit | <code>4dea17011394ed870b04fa3392ac247f6556d883</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -5458,13 +5656,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/ov/0.1.13/">0.1.13</a>, newer than the documented version (0.1.12).
+Latest release: <a href="https://pypi.org/project/ov/0.1.13/">0.1.13</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/ov && cd ov
-git checkout c767a02b55a43e7263b9e946faaa7911983f6bcb
+git checkout 4dea17011394ed870b04fa3392ac247f6556d883
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

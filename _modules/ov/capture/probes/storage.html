@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../../_static/documentation_options.js?v=297ad043"></script>
+    <script src="../../../../_static/documentation_options.js?v=8d02545a"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.12" />
+  <meta name="docsearch:version" content="0.1.13" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -718,12 +718,19 @@ window.runMermaid = runMermaid;</script>
                 <article class="bd-article">
                   
   <h1>Source code for ov.capture.probes.storage</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Storage probe: cookies, localStorage, sessionStorage, IndexedDB names.</span>
+<span></span><span class="sd">"""Storage probe: cookies, localStorage, sessionStorage, IndexedDB databases and stores.</span>
 
 <span class="sd">Values are **redacted by default** (privacy; ``config.redact_values``) -- we keep</span>
 <span class="sd">the *shape* of client state (which keys exist, how big) without persisting</span>
 <span class="sd">secrets/PII. sessionStorage is read manually (it is not in ``storage_state``) and</span>
-<span class="sd">IndexedDB is probed for database names only (deep dumps are fragile and deferred).</span>
+<span class="sd">IndexedDB is probed for its shape only: database names, and each database's object</span>
+<span class="sd">stores with their record counts (``indexedDBStores``), read in a read-only</span>
+<span class="sd">transaction; no record is read. A database that vanished since it was listed is not</span>
+<span class="sd">created (the open's upgrade is aborted), and the probe's connection closes when the</span>
+<span class="sd">page asks for a version change. All databases are probed at once under one deadline,</span>
+<span class="sd">``IDB_TIMEOUT_MS``; one that has not answered by then is recorded as ``null``. Only the</span>
+<span class="sd">first ``IDB_MAX_DATABASES`` are counted; the rest are listed in ``indexedDB`` with no</span>
+<span class="sd">entry in ``indexedDBStores``.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
@@ -735,15 +742,61 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">...util</span><span class="w"> </span><span class="kn">import</span> <span class="n">redact_value</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">Probe</span><span class="p">,</span> <span class="n">ProbeContext</span><span class="p">,</span> <span class="n">register_probe</span>
 
+<span class="c1">#: Milliseconds all IndexedDB databases together may take to report their stores.</span>
+<span class="n">IDB_TIMEOUT_MS</span> <span class="o">=</span> <span class="mi">2000</span>
+<span class="c1">#: Most databases whose stores are counted per snapshot (the rest are only listed).</span>
+<span class="n">IDB_MAX_DATABASES</span> <span class="o">=</span> <span class="mi">20</span>
+
 <span class="n">_READ_JS</span> <span class="o">=</span> <span class="sa">r</span><span class="s2">"""</span>
-<span class="s2">async () =&gt; {</span>
+<span class="s2">async ([timeoutMs, maxDatabases]) =&gt; {</span>
 <span class="s2">  const dump = (s) =&gt; { const o = </span><span class="si">{}</span><span class="s2">; for (let i = 0; i &lt; s.length; i++) { const k = s.key(i); o[k] = s.getItem(k); } return o; };</span>
-<span class="s2">  let idb = [];</span>
-<span class="s2">  try { if (indexedDB.databases) idb = (await indexedDB.databases()).map(d =&gt; d.name); } catch (e) </span><span class="si">{}</span>
+<span class="s2">  // object store -&gt; record count, in one read-only transaction; null when unreadable.</span>
+<span class="s2">  // Every database is probed at once under one deadline, and a connection that opens</span>
+<span class="s2">  // late, or that the page wants to upgrade, is closed at once.</span>
+<span class="s2">  let deadline;  // set once the databases are listed, so a slow listing does not eat the counting time</span>
+<span class="s2">  const storesOf = (name) =&gt; new Promise((resolve) =&gt; {</span>
+<span class="s2">    let settled = false;</span>
+<span class="s2">    const done = (v) =&gt; { if (!settled) { settled = true; resolve(v); } };</span>
+<span class="s2">    deadline.then(() =&gt; done(null));</span>
+<span class="s2">    let req;</span>
+<span class="s2">    try { req = indexedDB.open(name); } catch (e) { return done(null); }</span>
+<span class="s2">    req.onupgradeneeded = () =&gt; { try { req.transaction.abort(); } catch (e) </span><span class="si">{}</span><span class="s2"> };  // never create a database</span>
+<span class="s2">    req.onerror = () =&gt; done(null);</span>
+<span class="s2">    req.onblocked = () =&gt; done(null);</span>
+<span class="s2">    req.onsuccess = () =&gt; {</span>
+<span class="s2">      const db = req.result;</span>
+<span class="s2">      db.onversionchange = () =&gt; db.close();  // never block the page's own upgrade</span>
+<span class="s2">      if (settled) { db.close(); return; }</span>
+<span class="s2">      const names = Array.from(db.objectStoreNames);</span>
+<span class="s2">      if (!names.length) { db.close(); return done(</span><span class="si">{}</span><span class="s2">); }</span>
+<span class="s2">      const out = </span><span class="si">{}</span><span class="s2">;</span>
+<span class="s2">      let left = names.length;</span>
+<span class="s2">      const tick = () =&gt; { if (--left === 0) { db.close(); done(out); } };</span>
+<span class="s2">      try {</span>
+<span class="s2">        const tx = db.transaction(names, 'readonly');</span>
+<span class="s2">        for (const n of names) {</span>
+<span class="s2">          const c = tx.objectStore(n).count();</span>
+<span class="s2">          c.onsuccess = () =&gt; { out[n] = c.result; tick(); };</span>
+<span class="s2">          c.onerror = () =&gt; { out[n] = null; tick(); };</span>
+<span class="s2">        }</span>
+<span class="s2">      } catch (e) { db.close(); done(null); }</span>
+<span class="s2">    };</span>
+<span class="s2">  });</span>
+<span class="s2">  let idb = [], idbStores = </span><span class="si">{}</span><span class="s2">;</span>
+<span class="s2">  try {</span>
+<span class="s2">    if (indexedDB.databases) {</span>
+<span class="s2">      idb = (await indexedDB.databases()).map(d =&gt; d.name);</span>
+<span class="s2">      const probed = idb.filter(Boolean).slice(0, maxDatabases);</span>
+<span class="s2">      deadline = new Promise((resolve) =&gt; setTimeout(resolve, timeoutMs));</span>
+<span class="s2">      const counts = await Promise.all(probed.map(storesOf));</span>
+<span class="s2">      probed.forEach((name, i) =&gt; { idbStores[name] = counts[i]; });</span>
+<span class="s2">    }</span>
+<span class="s2">  } catch (e) </span><span class="si">{}</span>
 <span class="s2">  return {</span>
 <span class="s2">    localStorage: dump(window.localStorage),</span>
 <span class="s2">    sessionStorage: dump(window.sessionStorage),</span>
 <span class="s2">    indexedDB: idb,</span>
+<span class="s2">    indexedDBStores: idbStores,</span>
 <span class="s2">  };</span>
 <span class="s2">}</span>
 <span class="s2">"""</span>
@@ -774,9 +827,10 @@ window.runMermaid = runMermaid;</script>
             <span class="s2">"localStorage"</span><span class="p">:</span> <span class="p">{},</span>
             <span class="s2">"sessionStorage"</span><span class="p">:</span> <span class="p">{},</span>
             <span class="s2">"indexedDB"</span><span class="p">:</span> <span class="p">[],</span>
+            <span class="s2">"indexedDBStores"</span><span class="p">:</span> <span class="p">{},</span>
         <span class="p">}</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="n">raw</span> <span class="o">=</span> <span class="n">page</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">_READ_JS</span><span class="p">)</span>
+            <span class="n">raw</span> <span class="o">=</span> <span class="n">page</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">_READ_JS</span><span class="p">,</span> <span class="p">[</span><span class="n">IDB_TIMEOUT_MS</span><span class="p">,</span> <span class="n">IDB_MAX_DATABASES</span><span class="p">])</span>
             <span class="n">payload</span><span class="p">[</span><span class="s2">"localStorage"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_redact_store</span><span class="p">(</span>
                 <span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"localStorage"</span><span class="p">,</span> <span class="p">{}),</span> <span class="n">redact</span><span class="o">=</span><span class="n">redact</span>
             <span class="p">)</span>
@@ -784,6 +838,7 @@ window.runMermaid = runMermaid;</script>
                 <span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"sessionStorage"</span><span class="p">,</span> <span class="p">{}),</span> <span class="n">redact</span><span class="o">=</span><span class="n">redact</span>
             <span class="p">)</span>
             <span class="n">payload</span><span class="p">[</span><span class="s2">"indexedDB"</span><span class="p">]</span> <span class="o">=</span> <span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"indexedDB"</span><span class="p">,</span> <span class="p">[])</span>
+            <span class="n">payload</span><span class="p">[</span><span class="s2">"indexedDBStores"</span><span class="p">]</span> <span class="o">=</span> <span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"indexedDBStores"</span><span class="p">,</span> <span class="p">{})</span>
         <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># noqa: BLE001</span>
             <span class="k">pass</span>
         <span class="k">try</span><span class="p">:</span>

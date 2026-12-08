@@ -28,6 +28,7 @@ ov.capture.probes
    console
    dom
    fingerprint
+   lighthouse
    navigation
    network
    perf

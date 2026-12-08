@@ -189,7 +189,8 @@ Drive the target and capture everything. Zero-config default works.
   * **journey** ([`list`](https://docs.python.org/3/builtins/stdtypes.html#list) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – an optional scripted action list (guided-replay), each item an
     [`Action`](ov.base.html.md#ov.base.Action) or a dict like `{"type": "click", "ref": "e3"}`.
   * **mode** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `"reconstruct"` (foreign target) or `"review"` (own target).
-  * **probes** ([`Any`](https://docs.python.org/3/library/typing.html#typing.Any)) – `"default"`, `"all"`, or an iterable of probe names.
+  * **probes** ([`Any`](https://docs.python.org/3/library/typing.html#typing.Any)) – `"default"`, `"all"` (every probe but the opt-in ones, such as
+    `"lighthouse"`), or an iterable of probe names.
   * **headed** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – run the browser headed (default headless).
   * **store** ([`Any`](https://docs.python.org/3/library/typing.html#typing.Any)) – a [`CaptureStore`](ov.capture.stores.html.md#ov.capture.stores.CaptureStore), a path, or `None`.
   * **crawl_pages** ([`int`](https://docs.python.org/3/builtins/functions.html#int) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – if set (>1), politely crawl that many same-origin pages.

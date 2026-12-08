@@ -40,6 +40,7 @@
 - [ov.analysis.ux.cwv](_autosummary/ov.analysis.ux.cwv.html.md): Core Web Vitals analyzer: performance-as-UX from the captured &#96;perf&#96; artifacts.
 - [ov.analysis.ux.forms](_autosummary/ov.analysis.ux.forms.html.md): Form-records analyzer: the state-changing actions a page offers, and what guards them (#21).
 - [ov.analysis.ux.heuristics](_autosummary/ov.analysis.ux.heuristics.html.md): Heuristic analyzer: the automatable subset of Nielsen / cognitive-walkthrough (D3 §6).
+- [ov.analysis.ux.lighthouse](_autosummary/ov.analysis.ux.lighthouse.html.md): Lighthouse scores -&gt; findings, from the &#96;lighthouse&#96; probe’s summary (#13).
 - [ov.analysis.ux.metrics](_autosummary/ov.analysis.ux.metrics.html.md): Journey-metrics analyzer: form friction, backtracking, and journey summary (D3 §5).
 - [ov.analysis.ux.perf_timing](_autosummary/ov.analysis.ux.perf_timing.html.md): Load-timing and runtime-cost analysis of the recorded &#96;perf&#96; snapshots (#13).
 - [ov.analysis.ux.severity](_autosummary/ov.analysis.ux.severity.html.md): Severity scoring: &#96;score = impact_tier x reach&#96; (D3 §1).
@@ -53,13 +54,14 @@
 - [ov.capture.probes.console](_autosummary/ov.capture.probes.console.html.md): Console probe: console messages, page errors, and unhandled rejections.
 - [ov.capture.probes.dom](_autosummary/ov.capture.probes.dom.html.md): DOM probe: serialized DOM + ARIA snapshot (agent view) + full AX tree (evidence).
 - [ov.capture.probes.fingerprint](_autosummary/ov.capture.probes.fingerprint.html.md): Fingerprint probe: a built-in, license-clean technology detector.
+- [ov.capture.probes.lighthouse](_autosummary/ov.capture.probes.lighthouse.html.md): Lighthouse probe: one Lighthouse audit of the run’s entry page, behind &#96;check_requirements&#96; (#13).
 - [ov.capture.probes.navigation](_autosummary/ov.capture.probes.navigation.html.md): Navigation probe: URL changes, redirects, frame tree, and SPA history.
 - [ov.capture.probes.network](_autosummary/ov.capture.probes.network.html.md): Network probe: request/response metadata + bodies, accumulated from events.
 - [ov.capture.probes.perf](_autosummary/ov.capture.probes.perf.html.md): Performance probe: Navigation Timing, paint, web-vitals entries, CDP counters.
 - [ov.capture.probes.redaction](_autosummary/ov.capture.probes.redaction.html.md): What of a captured payload is persisted when &#96;redact_values&#96; is on: its shape, not its values.
 - [ov.capture.probes.screenshot](_autosummary/ov.capture.probes.screenshot.html.md): Screenshot probe: full-page PNG per captured state.
 - [ov.capture.probes.sse](_autosummary/ov.capture.probes.sse.html.md): SSE probe: Server-Sent-Event frames via CDP (Chromium-only).
-- [ov.capture.probes.storage](_autosummary/ov.capture.probes.storage.html.md): Storage probe: cookies, localStorage, sessionStorage, IndexedDB names.
+- [ov.capture.probes.storage](_autosummary/ov.capture.probes.storage.html.md): Storage probe: cookies, localStorage, sessionStorage, IndexedDB databases and stores.
 - [ov.capture.probes.websocket](_autosummary/ov.capture.probes.websocket.html.md): WebSocket probe: frames sent/received and open/close, first-class (D1).
 - [ov.capture.session](_autosummary/ov.capture.session.html.md): &#96;CaptureSession&#96; – owns the browser and orchestrates the probes (§3.1).
 - [ov.capture.stores](_autosummary/ov.capture.stores.html.md): The capture store – a &#96;MutableMapping&#96; Mall over a run directory (§3.4).
@@ -76,7 +78,7 @@
 - [ov.reporting.synopsis](_autosummary/ov.reporting.synopsis.html.md): Synopsis: structured map-reduce over findings into one agent-consumable file (§8.4).
 - [ov.util](_autosummary/ov.util.html.md): Internal helpers: content-addressing, hashing, redaction, and requirements.
 - [For AI agents](ai-agents.html.md): &#96;ov&#96; ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-08 12:37 UTC&#42;&#42; from commit &lt;a href="https://github.com/tho...
+- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-08 16:53 UTC&#42;&#42; from commit &lt;a href="https://github.com/tho...
 
 ## Optional
 

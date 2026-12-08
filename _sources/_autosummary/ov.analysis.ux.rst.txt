@@ -15,6 +15,7 @@ ov.analysis.ux
    cwv
    forms
    heuristics
+   lighthouse
    metrics
    perf_timing
    severity

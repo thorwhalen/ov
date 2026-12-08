@@ -16,6 +16,7 @@ The hard honesty constraint (D3) lives here: automated tooling catches only
 | [`cwv`](ov.analysis.ux.cwv.html.md#module-ov.analysis.ux.cwv)                       | Core Web Vitals analyzer: performance-as-UX from the captured `perf` artifacts.              |
 | [`forms`](ov.analysis.ux.forms.html.md#module-ov.analysis.ux.forms)                   | Form-records analyzer: the state-changing actions a page offers, and what guards them (#21). |
 | [`heuristics`](ov.analysis.ux.heuristics.html.md#module-ov.analysis.ux.heuristics)         | Heuristic analyzer: the automatable subset of Nielsen / cognitive-walkthrough (D3 §6).       |
+| [`lighthouse`](ov.analysis.ux.lighthouse.html.md#module-ov.analysis.ux.lighthouse)         | Lighthouse scores -> findings, from the `lighthouse` probe's summary (#13).                  |
 | [`metrics`](ov.analysis.ux.metrics.html.md#module-ov.analysis.ux.metrics)               | Journey-metrics analyzer: form friction, backtracking, and journey summary (D3 §5).          |
 | [`perf_timing`](ov.analysis.ux.perf_timing.html.md#module-ov.analysis.ux.perf_timing)       | Load-timing and runtime-cost analysis of the recorded `perf` snapshots (#13).                |
 | [`severity`](ov.analysis.ux.severity.html.md#module-ov.analysis.ux.severity)             | Severity scoring: `score = impact_tier x reach` (D3 §1).                                     |

@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=297ad043"></script>
+    <script src="../_static/documentation_options.js?v=8d02545a"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.12" />
+  <meta name="docsearch:version" content="0.1.13" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -438,11 +438,30 @@
                   
   <section id="module-ov.capture.probes.storage">
 <span id="ov-capture-probes-storage"></span><h1>ov.capture.probes.storage<a class="headerlink" href="#module-ov.capture.probes.storage" title="Link to this heading">#</a></h1>
-<p>Storage probe: cookies, localStorage, sessionStorage, IndexedDB names.</p>
+<p>Storage probe: cookies, localStorage, sessionStorage, IndexedDB databases and stores.</p>
 <p>Values are <strong>redacted by default</strong> (privacy; <code class="docutils literal notranslate"><span class="pre">config.redact_values</span></code>) – we keep
 the <em>shape</em> of client state (which keys exist, how big) without persisting
 secrets/PII. sessionStorage is read manually (it is not in <code class="docutils literal notranslate"><span class="pre">storage_state</span></code>) and
-IndexedDB is probed for database names only (deep dumps are fragile and deferred).</p>
+IndexedDB is probed for its shape only: database names, and each database’s object
+stores with their record counts (<code class="docutils literal notranslate"><span class="pre">indexedDBStores</span></code>), read in a read-only
+transaction; no record is read. A database that vanished since it was listed is not
+created (the open’s upgrade is aborted), and the probe’s connection closes when the
+page asks for a version change. All databases are probed at once under one deadline,
+<code class="docutils literal notranslate"><span class="pre">IDB_TIMEOUT_MS</span></code>; one that has not answered by then is recorded as <code class="docutils literal notranslate"><span class="pre">null</span></code>. Only the
+first <code class="docutils literal notranslate"><span class="pre">IDB_MAX_DATABASES</span></code> are counted; the rest are listed in <code class="docutils literal notranslate"><span class="pre">indexedDB</span></code> with no
+entry in <code class="docutils literal notranslate"><span class="pre">indexedDBStores</span></code>.</p>
+<p class="rubric">Module Attributes</p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ov.capture.probes.storage.IDB_TIMEOUT_MS" title="ov.capture.probes.storage.IDB_TIMEOUT_MS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">IDB_TIMEOUT_MS</span></code></a></p></td>
+<td><p>Milliseconds all IndexedDB databases together may take to report their stores.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#ov.capture.probes.storage.IDB_MAX_DATABASES" title="ov.capture.probes.storage.IDB_MAX_DATABASES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">IDB_MAX_DATABASES</span></code></a></p></td>
+<td><p>Most databases whose stores are counted per snapshot (the rest are only listed).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 <p class="rubric">Classes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
@@ -452,6 +471,18 @@ IndexedDB is probed for database names only (deep dumps are fragile and deferred
 </tbody>
 </table>
 </div>
+<dl class="py data">
+<dt class="sig sig-object py" id="ov.capture.probes.storage.IDB_MAX_DATABASES">
+<span class="sig-prename descclassname"><span class="pre">ov.capture.probes.storage.</span></span><span class="sig-name descname"><span class="pre">IDB_MAX_DATABASES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">20</span></span><a class="headerlink" href="#ov.capture.probes.storage.IDB_MAX_DATABASES" title="Link to this definition">#</a></dt>
+<dd><p>Most databases whose stores are counted per snapshot (the rest are only listed).</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="ov.capture.probes.storage.IDB_TIMEOUT_MS">
+<span class="sig-prename descclassname"><span class="pre">ov.capture.probes.storage.</span></span><span class="sig-name descname"><span class="pre">IDB_TIMEOUT_MS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2000</span></span><a class="headerlink" href="#ov.capture.probes.storage.IDB_TIMEOUT_MS" title="Link to this definition">#</a></dt>
+<dd><p>Milliseconds all IndexedDB databases together may take to report their stores.</p>
+</dd></dl>
+
 <dl class="py class">
 <dt class="sig sig-object py" id="ov.capture.probes.storage.StorageProbe">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ov.capture.probes.storage.</span></span><span class="sig-name descname"><span class="pre">StorageProbe</span></span><a class="reference internal" href="../_modules/ov/capture/probes/storage.html#StorageProbe"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ov.capture.probes.storage.StorageProbe" title="Link to this definition">#</a></dt>
@@ -519,6 +550,8 @@ IndexedDB is probed for database names only (deep dumps are fragile and deferred
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.capture.probes.storage.IDB_MAX_DATABASES"><code class="docutils literal notranslate"><span class="pre">IDB_MAX_DATABASES</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.capture.probes.storage.IDB_TIMEOUT_MS"><code class="docutils literal notranslate"><span class="pre">IDB_TIMEOUT_MS</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.capture.probes.storage.StorageProbe"><code class="docutils literal notranslate"><span class="pre">StorageProbe</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.capture.probes.storage.StorageProbe.capture"><code class="docutils literal notranslate"><span class="pre">StorageProbe.capture()</span></code></a></li>
 </ul>

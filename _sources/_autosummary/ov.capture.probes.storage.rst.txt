@@ -4,6 +4,13 @@ ov.capture.probes.storage
 .. automodule:: ov.capture.probes.storage
 
    
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      IDB_TIMEOUT_MS
+      IDB_MAX_DATABASES
+   
    .. rubric:: Classes
 
    .. autosummary::

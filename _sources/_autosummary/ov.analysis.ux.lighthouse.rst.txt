@@ -1,0 +1,20 @@
+ov.analysis.ux.lighthouse
+=========================
+
+.. automodule:: ov.analysis.ux.lighthouse
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      POOR
+      MAX_NAMED
+      CATEGORY
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      analyze_lighthouse
+   

@@ -3,7 +3,7 @@
 Client-state analysis: recorded `storage` snapshots -> architecture and robustness findings (#13).
 
 The `storage` probe keeps the *shape* of client state (key names, value lengths,
-cookie flags, IndexedDB names; values are redacted by default). This analyzer reads
+cookie flags, IndexedDB names, object stores and record counts; values are redacted by default). This analyzer reads
 those recordings (no browser) and emits, as plain :class:
 
 ```
@@ -64,6 +64,11 @@ Merge storage snapshots (one per captured state) into one footprint (pure).
 ...                        {"localStorage": {"a": "<redacted:9>", "b": "x"}}])
 >>> s["localStorage"], [c["name"] for c in s["cookies"]]
 ({'a': 9, 'b': 1}, ['c'])
+>>> summarize_storage([{"indexedDBStores": {"db": {"notes": 3}, "gone": None}},
+...                    {"indexedDBStores": {"db": {"notes": 5, "tags": 0}}}])["indexedDBStores"]
+{'db': {'notes': 5, 'tags': 0}}
+>>> summarize_storage([{"indexedDBStores": {"db": {"a": None, "b": True}}}])["indexedDBStores"]
+{'db': {'a': None, 'b': None}}
 ```
 
 * **Return type:**

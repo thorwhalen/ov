@@ -1,0 +1,29 @@
+ov.capture.probes.lighthouse
+============================
+
+.. automodule:: ov.capture.probes.lighthouse
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      TIMEOUT_S
+      KILL_GRACE_S
+      PASS_SCORE
+      MAX_AUDITS
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      lighthouse_command
+      run_lighthouse
+      summarize_lighthouse
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      LighthouseProbe
+   
