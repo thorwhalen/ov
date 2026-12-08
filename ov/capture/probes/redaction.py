@@ -25,7 +25,14 @@ from ...util import redact_value
 
 #: Headers whose values are credentials.
 SENSITIVE_HEADERS = frozenset(
-    {"cookie", "set-cookie", "authorization", "proxy-authorization", "x-api-key", "x-auth-token"}
+    {
+        "cookie",
+        "set-cookie",
+        "authorization",
+        "proxy-authorization",
+        "x-api-key",
+        "x-auth-token",
+    }
 )
 
 #: Keys whose string value names a message, in the order they are tried.
@@ -78,7 +85,8 @@ def _is_name(value: Any) -> bool:
         and len(value) <= _MAX_NAME
         and _NAME.fullmatch(value) is not None
         and all(
-            len(part) <= _MAX_PART and sum(c.isdigit() for c in part) <= _MAX_PART_DIGITS
+            len(part) <= _MAX_PART
+            and sum(c.isdigit() for c in part) <= _MAX_PART_DIGITS
             for part in _PARTS.split(value)
         )
     )
@@ -87,7 +95,9 @@ def _is_name(value: Any) -> bool:
 def _drop_data_keys(obj: Any) -> Any:
     """Replace object keys that read as data (an email, an id) in an already shaped value."""
     if isinstance(obj, dict):
-        return {(k if _is_name(k) else "<key>"): _drop_data_keys(v) for k, v in obj.items()}
+        return {
+            (k if _is_name(k) else "<key>"): _drop_data_keys(v) for k, v in obj.items()
+        }
     if isinstance(obj, list):
         return [_drop_data_keys(v) for v in obj]
     return obj
@@ -121,7 +131,7 @@ def redact_frame(payload: Any) -> Any:
         return payload
     stomp = _STOMP.match(payload)
     if stomp:
-        return f"{stomp[1]}\n{redact_value(payload[stomp.end():])}"
+        return f"{stomp[1]}\n{redact_value(payload[stomp.end() :])}"
     packet = _PACKET.match(payload)
     prefix = packet[0][:2].rstrip("/") if packet else ""
     body = payload[packet.end() :] if packet else payload
@@ -149,7 +159,11 @@ def redact_event_stream(body: bytes) -> bytes:
         elif field == "event" and _is_name(value):
             out.append(line)
         else:
-            out.append(f"{field}: {redact_value(value)}" if colon and field else redact_value(line))
+            out.append(
+                f"{field}: {redact_value(value)}"
+                if colon and field
+                else redact_value(line)
+            )
     return ("\n".join(out) + "\n").encode()
 
 
@@ -161,9 +175,14 @@ def redact_url(url: str) -> str:
     """
     parts = urlsplit(url)
     query = urlencode(
-        [(k, redact_value(v) if v else v) for k, v in parse_qsl(parts.query, keep_blank_values=True)]
+        [
+            (k, redact_value(v) if v else v)
+            for k, v in parse_qsl(parts.query, keep_blank_values=True)
+        ]
     )
-    return urlunsplit((parts.scheme, parts.netloc.rpartition("@")[2], parts.path, query, ""))
+    return urlunsplit(
+        (parts.scheme, parts.netloc.rpartition("@")[2], parts.path, query, "")
+    )
 
 
 def _redact_message(message: dict[str, Any]) -> None:

@@ -20,6 +20,7 @@ from ...util import redact_value
 from . import Probe, ProbeContext, register_probe
 from .redaction import SENSITIVE_HEADERS, redact_event_stream, shape_only
 
+
 def _scrub_headers(headers: dict[str, str], *, redact: bool) -> dict[str, str]:
     if not redact:
         return dict(headers)
@@ -124,9 +125,7 @@ class NetworkProbe(Probe):
             parsed = json.loads(post)
         except (ValueError, TypeError):
             return  # form-encoded / multipart / non-JSON: no shape to record
-        rec["request_body"] = (
-            shape_only(parsed) if ctx.config.redact_values else parsed
-        )
+        rec["request_body"] = shape_only(parsed) if ctx.config.redact_values else parsed
 
     def _on_failed(self, request: Any) -> None:
         try:

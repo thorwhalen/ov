@@ -44,7 +44,11 @@ class SseProbe(Probe):
                 {
                     **f,
                     "data": redact_frame(f.get("data")),
-                    **({"eventId": redact_value(f["eventId"])} if f.get("eventId") else {}),
+                    **(
+                        {"eventId": redact_value(f["eventId"])}
+                        if f.get("eventId")
+                        else {}
+                    ),
                 }
                 for f in frames
             ]
