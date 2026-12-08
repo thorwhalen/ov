@@ -5,6 +5,7 @@ IndexedDB test drives a real page (browser-gated) holding a database with two st
 """
 
 import json
+import sys
 
 import pytest
 
@@ -166,6 +167,7 @@ time.sleep(60)
 """
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX process groups and SIGTERM handlers")
 def test_run_lighthouse_timeout_lets_lighthouse_close_its_detached_chrome(tmp_path):
     import os
     import subprocess

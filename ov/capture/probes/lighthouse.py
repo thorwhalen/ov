@@ -56,21 +56,12 @@ def run_lighthouse(url: str, *, command: list[str], timeout: float = TIMEOUT_S) 
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
         text=True,
-        start_new_session=True,
+        start_new_session=os.name != "nt",  # POSIX: its own process group, ended as one
     )
     try:
         out, _ = proc.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:
-        for sig in (signal.SIGTERM, signal.SIGKILL):
-            try:
-                os.killpg(proc.pid, sig)
-            except (ProcessLookupError, PermissionError):
-                break
-            try:
-                proc.wait(timeout=KILL_GRACE_S)
-                break
-            except subprocess.TimeoutExpired:
-                continue
+        _end_process_tree(proc)
         try:
             proc.communicate(timeout=KILL_GRACE_S)
         except subprocess.TimeoutExpired:  # a descendant outside the group holds stdout
@@ -85,6 +76,25 @@ def run_lighthouse(url: str, *, command: list[str], timeout: float = TIMEOUT_S) 
     if proc.returncode != 0 and not report.get("runtimeError"):
         raise RuntimeError(f"lighthouse exited {proc.returncode}")
     return report
+
+
+def _end_process_tree(proc: subprocess.Popen) -> None:
+    """End ``proc`` and what it launched: on POSIX its process group gets SIGTERM (so Lighthouse
+    closes its Chrome, which runs in a group of its own), then SIGKILL after ``KILL_GRACE_S``; on
+    Windows ``taskkill /T /F`` ends the whole tree."""
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True, check=False)
+        return
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        try:
+            os.killpg(proc.pid, sig)
+        except (ProcessLookupError, PermissionError):
+            return
+        try:
+            proc.wait(timeout=KILL_GRACE_S)
+            return
+        except subprocess.TimeoutExpired:
+            continue
 
 
 def summarize_lighthouse(report: dict[str, Any], *, max_audits: int = MAX_AUDITS) -> dict[str, Any]:
