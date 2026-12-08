@@ -17,10 +17,17 @@ POOR = 0.5
 #: Failing audits named in a finding.
 MAX_NAMED = 5
 #: Lighthouse category -> ov finding category.
-CATEGORY = {"performance": "performance", "accessibility": "a11y", "best-practices": "robustness", "seo": "ux"}
+CATEGORY = {
+    "performance": "performance",
+    "accessibility": "a11y",
+    "best-practices": "robustness",
+    "seo": "ux",
+}
 
 
-@register_analyzer("lighthouse", lens="ux", requires=("lighthouse",), produces=("findings",))
+@register_analyzer(
+    "lighthouse", lens="ux", requires=("lighthouse",), produces=("findings",)
+)
 def analyze_lighthouse(ctx: AnalysisContext) -> AnalyzerOutput:
     """One finding per Lighthouse category scoring below :data:`POOR`."""
     out = AnalyzerOutput()
@@ -32,7 +39,11 @@ def analyze_lighthouse(ctx: AnalysisContext) -> AnalyzerOutput:
         score = cat.get("score")
         if not isinstance(score, (int, float)) or score >= POOR:
             continue
-        worst = [a for a in summary.get("failing") or [] if cat_id in (a.get("categories") or [])][:MAX_NAMED]
+        worst = [
+            a
+            for a in summary.get("failing") or []
+            if cat_id in (a.get("categories") or [])
+        ][:MAX_NAMED]
         out.findings.append(
             Finding(
                 type="ux_issue",
@@ -49,7 +60,8 @@ def analyze_lighthouse(ctx: AnalysisContext) -> AnalyzerOutput:
                     "threshold": POOR,
                     "failing_audits": [a.get("id") for a in worst],
                 },
-                suggested_fix="fix the worst failing audits first: " + ", ".join(str(a.get("title")) for a in worst)
+                suggested_fix="fix the worst failing audits first: "
+                + ", ".join(str(a.get("title")) for a in worst)
                 if worst
                 else None,
                 source_layer="deterministic",
@@ -58,7 +70,10 @@ def analyze_lighthouse(ctx: AnalysisContext) -> AnalyzerOutput:
             )
         )
     out.summary = {
-        "scores": {k: (v or {}).get("score") for k, v in (summary.get("categories") or {}).items()},
+        "scores": {
+            k: (v or {}).get("score")
+            for k, v in (summary.get("categories") or {}).items()
+        },
         "failing_audits": len(summary.get("failing") or []),
     }
     return out

@@ -34,7 +34,11 @@ def _resolve_probe_names(probes, config: OvConfig) -> tuple[list[str], list[str]
     if probes in (None, "default"):
         names = list(config.default_probes)
     elif probes == "all":  # every probe but the opt-in ones (external tools, slow)
-        names = [n for n in PROBE_REGISTRY.names() if not PROBE_REGISTRY[n].meta.get("opt_in")]
+        names = [
+            n
+            for n in PROBE_REGISTRY.names()
+            if not PROBE_REGISTRY[n].meta.get("opt_in")
+        ]
     elif isinstance(probes, str):
         names = [probes]
     else:

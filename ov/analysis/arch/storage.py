@@ -84,7 +84,9 @@ def summarize_storage(snapshots: Iterable[dict[str, Any]]) -> dict[str, Any]:
         "localStorage": local,
         "sessionStorage": session,
         "indexedDB": sorted(idb),
-        "indexedDBStores": {db: dict(sorted(c.items())) for db, c in sorted(stores.items())},
+        "indexedDBStores": {
+            db: dict(sorted(c.items())) for db, c in sorted(stores.items())
+        },
         "cookies": list(cookies.values()),
     }
 

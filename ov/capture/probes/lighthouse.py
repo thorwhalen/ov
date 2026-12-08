@@ -40,7 +40,9 @@ def lighthouse_command() -> list[str] | None:
     return [path] if path else None
 
 
-def run_lighthouse(url: str, *, command: list[str], timeout: float = TIMEOUT_S) -> dict[str, Any]:
+def run_lighthouse(
+    url: str, *, command: list[str], timeout: float = TIMEOUT_S
+) -> dict[str, Any]:
     """Run Lighthouse on ``url`` and return its JSON report.
 
     Only an ``http(s)`` URL is audited (anything else could be read as a flag). Lighthouse
@@ -52,7 +54,14 @@ def run_lighthouse(url: str, *, command: list[str], timeout: float = TIMEOUT_S) 
     if urlsplit(url).scheme not in ("http", "https"):
         raise ValueError("lighthouse audits only http(s) URLs")
     proc = subprocess.Popen(
-        [*command, url, "--output=json", "--output-path=stdout", "--quiet", "--chrome-flags=--headless=new"],
+        [
+            *command,
+            url,
+            "--output=json",
+            "--output-path=stdout",
+            "--quiet",
+            "--chrome-flags=--headless=new",
+        ],
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
         text=True,
@@ -70,9 +79,13 @@ def run_lighthouse(url: str, *, command: list[str], timeout: float = TIMEOUT_S) 
     try:
         report = json.loads(out)
     except ValueError:
-        raise RuntimeError(f"lighthouse exited {proc.returncode} without a report") from None
+        raise RuntimeError(
+            f"lighthouse exited {proc.returncode} without a report"
+        ) from None
     if not isinstance(report, dict):
-        raise RuntimeError(f"lighthouse printed a {type(report).__name__}, not a report")
+        raise RuntimeError(
+            f"lighthouse printed a {type(report).__name__}, not a report"
+        )
     if proc.returncode != 0 and not report.get("runtimeError"):
         raise RuntimeError(f"lighthouse exited {proc.returncode}")
     return report
@@ -84,7 +97,11 @@ def _end_process_tree(proc: subprocess.Popen) -> None:
     after ``KILL_GRACE_S``, SIGKILL whatever is left in the group. On Windows ``taskkill /T /F``
     ends the whole tree."""
     if os.name == "nt":
-        subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True, check=False)
+        subprocess.run(
+            ["taskkill", "/T", "/F", "/PID", str(proc.pid)],
+            capture_output=True,
+            check=False,
+        )
         return
     try:
         os.killpg(proc.pid, signal.SIGINT)
@@ -97,7 +114,9 @@ def _end_process_tree(proc: subprocess.Popen) -> None:
         pass
 
 
-def summarize_lighthouse(report: dict[str, Any], *, max_audits: int = MAX_AUDITS) -> dict[str, Any]:
+def summarize_lighthouse(
+    report: dict[str, Any], *, max_audits: int = MAX_AUDITS
+) -> dict[str, Any]:
     """Category scores and the failing audits of a Lighthouse report, the worst
     ``max_audits`` per category (pure).
 
@@ -114,7 +133,10 @@ def summarize_lighthouse(report: dict[str, Any], *, max_audits: int = MAX_AUDITS
     categories: dict[str, dict[str, Any]] = {}
     audit_categories: dict[str, list[str]] = {}
     for cat_id, cat in (report.get("categories") or {}).items():
-        categories[cat_id] = {"title": cat.get("title", cat_id), "score": cat.get("score")}
+        categories[cat_id] = {
+            "title": cat.get("title", cat_id),
+            "score": cat.get("score"),
+        }
         for ref in cat.get("auditRefs") or []:
             audit_categories.setdefault(ref.get("id"), []).append(cat_id)
     failing = [
@@ -176,7 +198,9 @@ class LighthouseProbe(Probe):
             ctx.run.notes.append(f"lighthouse probe failed: {type(error).__name__}")
             return []
         if summary["runtimeError"]:
-            ctx.run.notes.append(f"lighthouse reported a runtime error: {summary['runtimeError']}")
+            ctx.run.notes.append(
+                f"lighthouse reported a runtime error: {summary['runtimeError']}"
+            )
         art = ctx.store.put_artifact(
             json.dumps(summary, indent=2).encode("utf-8"),
             kind="lighthouse",
