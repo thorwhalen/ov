@@ -1,0 +1,103 @@
+"""Recorded URLs and API bodies under ``redact_values``: shape kept, values dropped, analyzers still fed (#29)."""
+
+import json
+from types import SimpleNamespace
+
+from ov.analysis.arch.graphql import parse_operation
+from ov.capture.probes import ProbeContext
+from ov.capture.probes.network import NetworkProbe
+from ov.capture.probes.redaction import (
+    redact_graphql,
+    redact_header,
+    redact_json_body,
+    shape_only,
+    shape_request_body,
+)
+from ov.config import OvConfig
+
+SECRET = "sk-live-0123456789"
+QUERY = 'query Find($id: ID!) { user(id: $id, hint: "%s") { name } }' % SECRET
+
+
+class _Store:
+    def __init__(self):
+        self.bodies = []
+
+    def put_artifact(self, data, **meta):
+        self.bodies.append((data, meta))
+        return SimpleNamespace(artifact_id=f"a{len(self.bodies)}", **meta)
+
+
+def _record(*, redact, content_type, body, resource_type="fetch", post=None):
+    store = _Store()
+    ctx = ProbeContext(store=store, run=None, config=OvConfig(redact_values=redact))
+    probe = NetworkProbe()
+    probe.attach(ctx)
+    request = SimpleNamespace(method="POST", resource_type=resource_type, headers={}, post_data=post)
+    probe._on_response(SimpleNamespace(
+        url=f"https://x.test/api?token={SECRET}", status=200, request=request,
+        headers={"content-type": content_type}, body=lambda: body,
+    ))
+    return probe.records[0], store.bodies
+
+
+def test_url_values_and_api_json_values_are_not_persisted():
+    record, bodies = _record(redact=True, content_type="application/json", body=json.dumps({"key": SECRET}).encode(),
+                             post=json.dumps({"query": QUERY, "variables": {"id": SECRET}}))
+    stored = json.dumps(record) + "".join(d.decode() + json.dumps(m) for d, m in bodies)
+    assert SECRET not in stored
+    assert record["url"].startswith("https://x.test/api?token=")
+    assert json.loads(bodies[0][0]) == {"key": ""}
+    operation = parse_operation(record["request_body"]["query"])
+    assert operation["fields"] == ["user"] and operation["name"] == "Find"
+
+
+def test_redaction_off_keeps_everything():
+    body = json.dumps({"key": SECRET}).encode()
+    record, bodies = _record(redact=False, content_type="application/json", body=body)
+    assert SECRET in record["url"] and bodies[0][0] == body
+
+
+def test_served_documents_and_scripts_are_kept():
+    for content_type, resource_type in (("text/html", "document"), ("application/javascript", "script"),
+                                        ("application/json", "other")):
+        _, bodies = _record(redact=True, content_type=content_type, body=b'{"a": "x"}', resource_type=resource_type)
+        assert bodies[0][0] == b'{"a": "x"}'
+
+
+def test_unparseable_api_json_is_not_stored():
+    record, bodies = _record(redact=True, content_type="application/json", body=SECRET.encode())
+    assert bodies == [] and record["body_redacted"] == "not JSON" and record["body_artifact_id"] is None
+
+
+def test_an_introspection_result_is_a_schema_and_is_kept():
+    body = json.dumps({"data": {"__schema": {"queryType": {"name": "Query"}, "types": []}}}).encode()
+    assert json.loads(redact_json_body(body)) == json.loads(body)
+
+
+def test_graphql_literals():
+    assert SECRET not in redact_graphql(f'{{ a(b: """{SECRET}""", c: "x\\"{SECRET}") }}')
+    assert redact_graphql(f'{{ a(b: "{SECRET}) }}') == ""
+    assert shape_request_body([{"query": "{ __schema { types { name } } }"}])[0]["query"].count("__schema") == 1
+
+
+def test_api_values_are_dropped_whatever_the_content_type_says():
+    for content_type in ("text/plain", "text/html", "application/xml"):
+        _, bodies = _record(redact=True, content_type=content_type, body=json.dumps({"e": SECRET}).encode())
+        assert all(SECRET.encode() not in data for data, _ in bodies)
+    _, bodies = _record(redact=True, content_type="text/html", body=f"<p>{SECRET}</p>".encode())
+    assert bodies == []
+
+
+def test_url_bearing_headers_are_redacted():
+    headers = {"referer": f"https://x.test/?code={SECRET}", "location": f"/p?code={SECRET}",
+               "link": f"</a?cursor={SECRET}>; rel=next", "refresh": f"0; url=/b?t={SECRET}"}
+    assert all(SECRET not in redact_header(k, v) for k, v in headers.items())
+
+
+def test_every_item_shape_of_an_array_survives():
+    assert shape_only([{"a": 1}, {"a": 2}, {"a": 3}, {"a": 4, "b": "x"}]) == [{"a": 0}, {"a": 0}, {"a": 0}, {"a": 0, "b": ""}]
+
+
+def test_an_unterminated_block_string_drops_the_document():
+    assert redact_graphql(f'{{ a(b: """x\\""" {SECRET}) }}') == ""

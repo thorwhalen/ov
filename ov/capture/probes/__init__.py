@@ -22,6 +22,7 @@ from typing import Any
 from ...base import Artifact, CaptureRun, JourneyStep
 from ...config import OvConfig
 from ...registry import Registry
+from .redaction import redact_url
 
 PROBE_REGISTRY = Registry("probe")
 register_probe = PROBE_REGISTRY.register
@@ -42,6 +43,12 @@ class ProbeContext:
     cdp: Any = None  # CdpSession | None
     step: JourneyStep | None = None
     extras: dict[str, Any] = field(default_factory=dict)
+
+    def url(self, url: str | None) -> str | None:
+        """``url`` as a probe may persist it: without query values when ``redact_values``."""
+        if not url or not self.config.redact_values:
+            return url
+        return redact_url(url)
 
 
 class Probe:

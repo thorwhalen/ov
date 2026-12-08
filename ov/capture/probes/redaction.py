@@ -1,15 +1,18 @@
 """What of a captured payload is persisted when ``redact_values`` is on: its shape, not its values.
 
-- :func:`shape_only` redacts a parsed JSON value (request bodies).
+- :func:`shape_only` redacts a parsed JSON value; :func:`shape_request_body` does so while keeping a
+  GraphQL document (the app's code) with its inline literals removed, which the analyzers read.
+- :func:`redact_json_body` shapes an API (XHR/fetch) JSON response; an introspection result is a
+  schema, not data, and is kept.
 - :func:`redact_frame` does the same for a realtime payload (a WebSocket frame, a Server-Sent-Event's
   data), keeping the protocol it carries: the message name (``type``, ``event``...), the socket.io
   packet type and event name, and the STOMP command, which are the app's vocabulary and what the
   ``realtime`` analyzer reads. A name or key that looks like an identifier or a secret is dropped.
 - :func:`redact_event_stream` applies it to each ``data:`` line of a ``text/event-stream`` body.
-- :func:`redact_url` keeps a URL's query keys and drops their values.
+- :func:`redact_url` keeps a URL's query keys and hash route and drops the values.
 - :func:`redact_har` strips a recorded HAR archive of bodies, credentials and frame values.
 
-JSON *response* bodies are not redacted here: the API analyzers read them.
+HTML, script, plain-text and XML bodies, DOM snapshots and screenshots are stored as received.
 """
 
 from __future__ import annotations
@@ -19,7 +22,7 @@ import json
 import re
 import zipfile
 from typing import Any
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from urllib.parse import unquote_plus, urlencode, urlsplit, urlunsplit
 
 from ...util import redact_value
 
@@ -34,6 +37,11 @@ SENSITIVE_HEADERS = frozenset(
         "x-auth-token",
     }
 )
+
+#: Headers whose value is, or holds, a URL.
+URL_HEADERS = frozenset({"location", "referer", "content-location", "refresh", "link"})
+#: The most distinct item shapes kept for one array.
+_MAX_SHAPES = 10
 
 #: Keys whose string value names a message, in the order they are tried.
 MESSAGE_KEYS = ("type", "event", "action", "op", "method", "cmd")
@@ -57,12 +65,18 @@ def shape_only(obj: Any) -> Any:
 
     Replaces leaf values with type-zero placeholders so GenSON still infers the
     correct schema while no actual value (which may be a secret/PII) is
-    persisted. Arrays are sampled to keep the store bounded.
+    persisted. An array keeps its first three items, then each further distinct
+    shape, up to a bound.
     """
     if isinstance(obj, dict):
         return {k: shape_only(v) for k, v in obj.items()}
     if isinstance(obj, list):
-        return [shape_only(v) for v in obj[:3]]
+        shaped = [shape_only(v) for v in obj]
+        kept = shaped[:3]
+        for item in shaped[3:]:
+            if len(kept) < _MAX_SHAPES and item not in kept:
+                kept.append(item)
+        return kept
     if isinstance(obj, bool):
         return False
     if isinstance(obj, int):
@@ -72,6 +86,82 @@ def shape_only(obj: Any) -> Any:
     if isinstance(obj, str):
         return ""
     return None
+
+
+#: Inside a GraphQL document: a string (block or plain), a comment, a number, or a stray quote.
+_GRAPHQL_LITERALS = re.compile(
+    r'''(?P<string>"""(?:\\"""|(?!""")(?!\\""")[\s\S])*""")|(?P<open_block>""")|(?P<plain>"(?:\\.|[^"\\\n])*")'''
+    r"""|(?P<comment>#[^\n]*)|(?P<number>(?<![\w$])-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|(?P<stray>")"""
+)
+_GRAPHQL_START = re.compile(r"(?:\s|#[^\n]*\n)*(?:\{|(?:query|mutation|subscription|fragment)\b[^{]*\{)")
+
+
+def redact_graphql(document: str) -> str:
+    """A GraphQL document with its string and number literals emptied and its comments dropped.
+
+    A document whose quoting cannot be read is dropped whole.
+
+    >>> redact_graphql('query { user(email: "a@b.example", age: 41) { id } } # for Ann')
+    'query { user(email: "", age: 0) { id } } '
+    """
+    stray = False
+
+    def _blank(match: re.Match[str]) -> str:
+        nonlocal stray
+        if match["stray"] or match["open_block"]:
+            stray = True
+        if match["string"] or match["plain"]:
+            return '""'
+        return "0" if match["number"] else ""
+
+    redacted = _GRAPHQL_LITERALS.sub(_blank, document)
+    return "" if stray or redacted.count("{") != redacted.count("}") else redacted
+
+
+def shape_request_body(body: Any) -> Any:
+    """:func:`shape_only` for a request body, keeping what names a GraphQL operation.
+
+    >>> shape_request_body({"query": "query Me { me { id } }", "variables": {"token": "s3cr3t"}})
+    {'query': 'query Me { me { id } }', 'variables': {'token': ''}}
+    >>> shape_request_body({"query": "red shoes size 41"})
+    {'query': ''}
+    """
+    if isinstance(body, list):
+        return [shape_request_body(item) for item in body[:3]]
+    shaped = shape_only(body)
+    if isinstance(body, dict):
+        query = body.get("query")
+        if isinstance(query, str) and _GRAPHQL_START.match(query):
+            shaped["query"] = redact_graphql(query)
+            if _is_name(body.get("operationName")):
+                shaped["operationName"] = body["operationName"]
+    return shaped
+
+
+def _introspected_schema(parsed: Any) -> dict[str, Any] | None:
+    data = parsed.get("data", parsed) if isinstance(parsed, dict) else None
+    schema = data.get("__schema") if isinstance(data, dict) else None
+    return schema if isinstance(schema, dict) else None
+
+
+def redact_json_body(body: bytes) -> bytes | None:
+    """The shape of a JSON response body, or ``None`` when it is not JSON (so nothing is stored).
+
+    A GraphQL introspection result is a schema, not data: its ``__schema`` is kept.
+
+    >>> redact_json_body(b'{"email": "a@b.example", "ids": [1, 2, 3, 4]}')
+    b'{"email": "", "ids": [0, 0, 0]}'
+    >>> redact_json_body(b")]}' not json") is None
+    True
+    """
+    try:
+        parsed = json.loads(body)
+        schema = _introspected_schema(parsed)
+        if schema is not None:
+            return json.dumps({"data": {"__schema": schema}}).encode("utf-8")
+        return json.dumps(shape_only(parsed)).encode("utf-8")
+    except (ValueError, RecursionError):
+        return None
 
 
 def _is_name(value: Any) -> bool:
@@ -168,31 +258,65 @@ def redact_event_stream(body: bytes) -> bytes:
 
 
 def redact_url(url: str) -> str:
-    """``url`` with its query keys kept and their values, and any user:password, dropped.
+    """``url`` with query keys and named hash routes kept, and everything that reads as a value dropped.
 
-    >>> redact_url("wss://me:pw@x.test/s?token=abc&v=")
+    >>> redact_url("wss://me:pw@x.test/s;jsessionid=A1B2?token=abc&v=")
     'wss://x.test/s?token=%3Credacted%3A3%3E&v='
+    >>> redact_url("https://x.test/app#/users/list"), redact_url("https://x.test/cb#access_token=abc")
+    ('https://x.test/app#/users/list', 'https://x.test/cb')
+    >>> redact_url("https://x.test/r?abc123def#/reset/9f8e7d6c"), redact_url("data:text/plain,hi")
+    ('https://x.test/r?%3Credacted%3A9%3E', 'data:<redacted:13>')
     """
-    parts = urlsplit(url)
-    query = urlencode(
-        [
-            (k, redact_value(v) if v else v)
-            for k, v in parse_qsl(parts.query, keep_blank_values=True)
-        ]
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return redact_value(url)
+    if parts.scheme == "data":
+        return f"data:{redact_value(url[len('data:'):])}"
+
+    def _pair(piece: str) -> str:
+        key, equals, value = piece.partition("=")
+        if not equals:  # a bare piece is as likely a token as a flag
+            return urlencode({"": redact_value(unquote_plus(key))})[1:]
+        key = unquote_plus(key)
+        value = unquote_plus(value)
+        return urlencode({key if _is_name(key) else "<key>": redact_value(value) if value else ""})
+
+    query = "&".join(_pair(piece) for piece in parts.query.split("&") if piece)
+    path = "/".join(segment.partition(";")[0] for segment in parts.path.split("/"))
+    fragment = parts.fragment
+    route = fragment.startswith(("/", "!/")) and all(
+        _is_name(segment) for segment in fragment.lstrip("!").split("/") if segment
     )
-    return urlunsplit(
-        (parts.scheme, parts.netloc.rpartition("@")[2], parts.path, query, "")
-    )
+    netloc = parts.netloc.rpartition("@")[2]
+    return urlunsplit((parts.scheme, netloc, path, query, fragment if route else ""))
+
+
+def redact_header(name: str, value: str) -> str:
+    """A header value as it may be persisted: credentials dropped, URLs inside it redacted.
+
+    >>> redact_header("Link", '</p?cursor=abc>; rel="next"')
+    '</p?cursor=%3Credacted%3A3%3E>; rel="next"'
+    """
+    name = name.lower()
+    if name in SENSITIVE_HEADERS:
+        return redact_value(value)
+    if name not in URL_HEADERS:
+        return value
+    if name == "link":
+        return re.sub(r"<([^>]*)>", lambda m: f"<{redact_url(m[1])}>", value)
+    if name == "refresh":
+        delay, equals, target = value.partition("=")
+        return f"{delay}={redact_url(target)}" if equals else value
+    return redact_url(value)
 
 
 def _redact_message(message: dict[str, Any]) -> None:
     """Redact one HAR request or response in place."""
     for header in message.get("headers") or []:
-        name = str(header.get("name", "")).lower()
-        if name in SENSITIVE_HEADERS:
-            header["value"] = redact_value(header.get("value"))
-        elif name in {"location", "referer"}:
-            header["value"] = redact_url(str(header.get("value", "")))
+        header["value"] = redact_header(
+            str(header.get("name", "")), str(header.get("value", ""))
+        )
     for item in [*(message.get("cookies") or []), *(message.get("queryString") or [])]:
         item["value"] = redact_value(item.get("value"))
     for key in ("url", "redirectURL"):
