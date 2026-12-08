@@ -257,9 +257,7 @@ class LighthouseProbe(Probe):
             return []
         try:
             summary = summarize_lighthouse(self.runner(url, command=command))
-        except (
-            Exception
-        ) as error:  # noqa: BLE001 (a failed audit must not fail the run)
+        except Exception as error:  # noqa: BLE001 (a failed audit must not fail the run)
             reason = (
                 f": {error}" if isinstance(error, ValueError) else ""
             )  # our own refusals say why
