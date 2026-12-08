@@ -38,7 +38,9 @@ def _capturable(content_type: str | None, config) -> bool:
     return base in config.capture_body_content_types
 
 
-def _redacted_body(body: bytes, content_type: str, resource_type: str, url: str) -> bytes | None:
+def _redacted_body(
+    body: bytes, content_type: str, resource_type: str, url: str
+) -> bytes | None:
     """What of a response body is stored when redacting; ``None`` for nothing.
 
     API traffic (XHR/fetch) is where user data travels, whatever it is labelled:
@@ -109,7 +111,9 @@ class NetworkProbe(Probe):
                 try:
                     body = response.body()
                     if body is not None and ctx.config.redact_values:
-                        body = _redacted_body(body, content_type, req.resource_type, response.url)
+                        body = _redacted_body(
+                            body, content_type, req.resource_type, response.url
+                        )
                         if body is None:
                             rec["body_redacted"] = "not JSON"
                     if body is not None and len(body) <= ctx.config.max_body_bytes:
@@ -144,7 +148,9 @@ class NetworkProbe(Probe):
             parsed = json.loads(post)
         except (ValueError, TypeError):
             return  # form-encoded / multipart / non-JSON: no shape to record
-        rec["request_body"] = shape_request_body(parsed) if ctx.config.redact_values else parsed
+        rec["request_body"] = (
+            shape_request_body(parsed) if ctx.config.redact_values else parsed
+        )
 
     def _on_failed(self, request: Any) -> None:
         try:

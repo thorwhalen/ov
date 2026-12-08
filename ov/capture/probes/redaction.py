@@ -93,7 +93,9 @@ _GRAPHQL_LITERALS = re.compile(
     r'''(?P<string>"""(?:\\"""|(?!""")(?!\\""")[\s\S])*""")|(?P<open_block>""")|(?P<plain>"(?:\\.|[^"\\\n])*")'''
     r"""|(?P<comment>#[^\n]*)|(?P<number>(?<![\w$])-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|(?P<stray>")"""
 )
-_GRAPHQL_START = re.compile(r"(?:\s|#[^\n]*\n)*(?:\{|(?:query|mutation|subscription|fragment)\b[^{]*\{)")
+_GRAPHQL_START = re.compile(
+    r"(?:\s|#[^\n]*\n)*(?:\{|(?:query|mutation|subscription|fragment)\b[^{]*\{)"
+)
 
 
 def redact_graphql(document: str) -> str:
@@ -272,7 +274,7 @@ def redact_url(url: str) -> str:
     except ValueError:
         return redact_value(url)
     if parts.scheme == "data":
-        return f"data:{redact_value(url[len('data:'):])}"
+        return f"data:{redact_value(url[len('data:') :])}"
 
     def _pair(piece: str) -> str:
         key, equals, value = piece.partition("=")
@@ -280,7 +282,9 @@ def redact_url(url: str) -> str:
             return urlencode({"": redact_value(unquote_plus(key))})[1:]
         key = unquote_plus(key)
         value = unquote_plus(value)
-        return urlencode({key if _is_name(key) else "<key>": redact_value(value) if value else ""})
+        return urlencode(
+            {key if _is_name(key) else "<key>": redact_value(value) if value else ""}
+        )
 
     query = "&".join(_pair(piece) for piece in parts.query.split("&") if piece)
     path = "/".join(segment.partition(";")[0] for segment in parts.path.split("/"))
