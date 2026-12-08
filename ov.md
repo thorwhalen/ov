@@ -1,4 +1,4 @@
-> built 2026-12-08 10:06 UTC from f8f7860 (main) · ov 0.1.10. Details: build_info.json
+> built 2026-12-08 11:25 UTC from 2f74146 (main) · ov 0.1.11. Details: build_info.json
 
 # index.html.md
 
@@ -82,7 +82,7 @@ Each agent reuses Phase 1–3 machinery unchanged and routes by the §10 cost ga
 
 ## Authorization & privacy
 
-`ov` analyzes *publicly served* frontend material and observable network behavior of targets you are **authorized** to inspect. Foreign-target runs require an explicit `authorized=True` acknowledgement; secret/PII capture is off by default: storage, cookie, credential-header, request-body, WebSocket-frame and event-stream values are redacted (names and shapes are kept), and the HAR is stored without bodies, query values or credentials. URLs in network, navigation, console and fingerprint records and in their headers keep query keys but not values. XHR/fetch responses are stored as a JSON shape or not at all (fetched scripts and source maps excepted); a GraphQL document keeps its identifiers, without inline literals. Everything else is stored as captured: the pages and scripts the browser loads, DOM and accessibility snapshots, screenshots, console text, the journey steps, the target URL you gave, URL paths and object keys. It does not defeat access controls.
+`ov` analyzes *publicly served* frontend material and observable network behavior of targets you are **authorized** to inspect. Foreign-target runs require an explicit `authorized=True` acknowledgement; secret/PII capture is off by default: storage, cookie, credential-header (by name, HTTP/2 `:path` included), request-body, WebSocket-frame and event-stream values are redacted (names and shapes are kept), and the HAR is stored without bodies, query values or credentials. URLs in network, navigation, console and fingerprint records and in their headers keep query keys but not values. XHR/fetch responses are stored as a JSON shape or not at all (fetched scripts and source maps excepted); a GraphQL document keeps its identifiers, without inline literals. Everything else is stored as captured: the pages and scripts the browser loads, DOM and accessibility snapshots, screenshots, console text, the journey steps, the target URL you gave, URL paths, and object keys that read as names (a key that looks like an email, an id or a secret becomes `<key>`). It does not defeat access controls.
 
 ## Status
 
@@ -3968,6 +3968,10 @@ A header value as it may be persisted: credentials dropped, URLs inside it redac
 ```pycon
 >>> redact_header("Link", '</p?cursor=abc>; rel="next"')
 '</p?cursor=%3Credacted%3A3%3E>; rel="next"'
+>>> redact_header(":path", "/api/me?token=abc"), redact_header("X-CSRF-Token", "abc")
+('/api/me?token=%3Credacted%3A3%3E', '<redacted:3>')
+>>> redact_header("Refresh", "0; https://x.test/cb?code=abc&state=s")
+'0; url=https://x.test/cb?code=%3Credacted%3A3%3E&state=%3Credacted%3A1%3E'
 ```
 
 * **Return type:**
@@ -5405,7 +5409,7 @@ True
 
 # About this build
 
-This documentation was built on **2026-12-08 10:06 UTC** from commit <a href="https://github.com/thorwhalen/ov/commit/f8f7860232887336fcb23ad8c6b5843cd2e841e0"><code>f8f7860</code></a> on branch <code>main</code>, for **ov 0.1.10** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-08 11:25 UTC** from commit <a href="https://github.com/thorwhalen/ov/commit/2f7414647e9ffe7a49dbf8a66876f4cb9cf0a516"><code>2f74146</code></a> on branch <code>main</code>, for **ov 0.1.11** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -5414,7 +5418,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                      |
 |---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/ov/commit/f8f7860232887336fcb23ad8c6b5843cd2e841e0"><code>f8f7860232887336fcb23ad8c6b5843cd2e841e0</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/ov/commit/2f7414647e9ffe7a49dbf8a66876f4cb9cf0a516"><code>2f7414647e9ffe7a49dbf8a66876f4cb9cf0a516</code></a> |
 | Branch              | <code>main</code>                                                                                                                                    |
 | Tags at this commit | none                                                                                                                                                 |
 | Working tree        | clean                                                                                                                                                |
@@ -5425,9 +5429,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/ov</code>                                                                 |
-| Run          | <a href="https://github.com/thorwhalen/ov/actions/runs/48035978115">48035978115</a>        |
+| Run          | <a href="https://github.com/thorwhalen/ov/actions/runs/48049368272">48049368272</a>        |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>f8f7860232887336fcb23ad8c6b5843cd2e841e0</code> (in the history of the built commit) |
+| Event commit | <code>2f7414647e9ffe7a49dbf8a66876f4cb9cf0a516</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -5452,13 +5456,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/ov/0.1.10/">0.1.10</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/ov/0.1.11/">0.1.11</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/ov && cd ov
-git checkout f8f7860232887336fcb23ad8c6b5843cd2e841e0
+git checkout 2f7414647e9ffe7a49dbf8a66876f4cb9cf0a516
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

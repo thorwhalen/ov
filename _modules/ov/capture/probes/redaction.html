@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../../_static/documentation_options.js?v=bafade30"></script>
+    <script src="../../../../_static/documentation_options.js?v=1e825a29"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.10" />
+  <meta name="docsearch:version" content="0.1.11" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -758,6 +758,14 @@ window.runMermaid = runMermaid;</script>
     <span class="p">}</span>
 <span class="p">)</span>
 
+<span class="c1">#: Header names that carry a credential besides :data:`SENSITIVE_HEADERS` (``x-csrf-token``,</span>
+<span class="c1">#: ``x-goog-api-key``, ``x-amz-security-token``, ``sec-websocket-protocol``...).</span>
+<span class="n">_SENSITIVE_HEADER_NAME</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
+    <span class="sa">r</span><span class="s2">"auth|token|key|secret|session|csrf|xsrf|signature|credential|sec-websocket-protocol"</span>
+<span class="p">)</span>
+<span class="c1">#: HTTP/2 pseudo-headers kept as they are; ``:path`` holds the query and is redacted as a URL.</span>
+<span class="n">_PLAIN_PSEUDO_HEADERS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">":method"</span><span class="p">,</span> <span class="s2">":scheme"</span><span class="p">,</span> <span class="s2">":status"</span><span class="p">,</span> <span class="s2">":authority"</span><span class="p">})</span>
+
 <span class="c1">#: Headers whose value is, or holds, a URL.</span>
 <span class="n">URL_HEADERS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">"location"</span><span class="p">,</span> <span class="s2">"referer"</span><span class="p">,</span> <span class="s2">"content-location"</span><span class="p">,</span> <span class="s2">"refresh"</span><span class="p">,</span> <span class="s2">"link"</span><span class="p">})</span>
 <span class="c1">#: The most distinct item shapes kept for one array.</span>
@@ -816,7 +824,9 @@ window.runMermaid = runMermaid;</script>
 <span class="w">    </span><span class="sa">r</span><span class="sd">'''(?P&lt;string&gt;"""(?:\\"""|(?!""")(?!\\""")[\s\S])*""")|(?P&lt;open_block&gt;""")|(?P&lt;plain&gt;"(?:\\.|[^"\\\n])*")'''</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""|(?P&lt;comment&gt;#[^\n]*)|(?P&lt;number&gt;(?&lt;![\w$])-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|(?P&lt;stray&gt;")"""</span>
 <span class="p">)</span>
-<span class="n">_GRAPHQL_START</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(?:\s|#[^\n]*\n)*(?:\{|(?:query|mutation|subscription|fragment)\b[^{]*\{)"</span><span class="p">)</span>
+<span class="n">_GRAPHQL_START</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
+    <span class="sa">r</span><span class="s2">"(?:\s|#[^\n]*\n)*(?:\{|(?:query|mutation|subscription|fragment)\b[^{]*\{)"</span>
+<span class="p">)</span>
 
 
 <div class="viewcode-block" id="redact_graphql">
@@ -829,18 +839,19 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    &gt;&gt;&gt; redact_graphql('query { user(email: "a@b.example", age: 41) { id } } # for Ann')</span>
 <span class="sd">    'query { user(email: "", age: 0) { id } } '</span>
 <span class="sd">    """</span>
-    <span class="n">stray</span> <span class="o">=</span> <span class="kc">False</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_blank</span><span class="p">(</span><span class="n">match</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">Match</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-        <span class="k">nonlocal</span> <span class="n">stray</span>
+    <span class="n">out</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="p">[],</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">match</span> <span class="ow">in</span> <span class="n">_GRAPHQL_LITERALS</span><span class="o">.</span><span class="n">finditer</span><span class="p">(</span><span class="n">document</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">match</span><span class="p">[</span><span class="s2">"stray"</span><span class="p">]</span> <span class="ow">or</span> <span class="n">match</span><span class="p">[</span><span class="s2">"open_block"</span><span class="p">]:</span>
-            <span class="n">stray</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="k">return</span> <span class="s2">""</span>  <span class="c1"># stop at once: rescanning after each one is quadratic</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">document</span><span class="p">[</span><span class="n">end</span> <span class="p">:</span> <span class="n">match</span><span class="o">.</span><span class="n">start</span><span class="p">()])</span>
         <span class="k">if</span> <span class="n">match</span><span class="p">[</span><span class="s2">"string"</span><span class="p">]</span> <span class="ow">or</span> <span class="n">match</span><span class="p">[</span><span class="s2">"plain"</span><span class="p">]:</span>
-            <span class="k">return</span> <span class="s1">'""'</span>
-        <span class="k">return</span> <span class="s2">"0"</span> <span class="k">if</span> <span class="n">match</span><span class="p">[</span><span class="s2">"number"</span><span class="p">]</span> <span class="k">else</span> <span class="s2">""</span>
-
-    <span class="n">redacted</span> <span class="o">=</span> <span class="n">_GRAPHQL_LITERALS</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="n">_blank</span><span class="p">,</span> <span class="n">document</span><span class="p">)</span>
-    <span class="k">return</span> <span class="s2">""</span> <span class="k">if</span> <span class="n">stray</span> <span class="ow">or</span> <span class="n">redacted</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">"{"</span><span class="p">)</span> <span class="o">!=</span> <span class="n">redacted</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">"}"</span><span class="p">)</span> <span class="k">else</span> <span class="n">redacted</span></div>
+            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s1">'""'</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">match</span><span class="p">[</span><span class="s2">"number"</span><span class="p">]:</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"0"</span><span class="p">)</span>
+        <span class="n">end</span> <span class="o">=</span> <span class="n">match</span><span class="o">.</span><span class="n">end</span><span class="p">()</span>
+    <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">document</span><span class="p">[</span><span class="n">end</span><span class="p">:])</span>
+    <span class="n">redacted</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+    <span class="k">return</span> <span class="s2">""</span> <span class="k">if</span> <span class="n">redacted</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">"{"</span><span class="p">)</span> <span class="o">!=</span> <span class="n">redacted</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">"}"</span><span class="p">)</span> <span class="k">else</span> <span class="n">redacted</span></div>
 
 
 
@@ -856,7 +867,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
         <span class="k">return</span> <span class="p">[</span><span class="n">shape_request_body</span><span class="p">(</span><span class="n">item</span><span class="p">)</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">body</span><span class="p">[:</span><span class="mi">3</span><span class="p">]]</span>
-    <span class="n">shaped</span> <span class="o">=</span> <span class="n">shape_only</span><span class="p">(</span><span class="n">body</span><span class="p">)</span>
+    <span class="n">shaped</span> <span class="o">=</span> <span class="n">_drop_data_keys</span><span class="p">(</span><span class="n">shape_only</span><span class="p">(</span><span class="n">body</span><span class="p">))</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
         <span class="n">query</span> <span class="o">=</span> <span class="n">body</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"query"</span><span class="p">)</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">_GRAPHQL_START</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">query</span><span class="p">):</span>
@@ -890,7 +901,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">schema</span> <span class="o">=</span> <span class="n">_introspected_schema</span><span class="p">(</span><span class="n">parsed</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">schema</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">"data"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"__schema"</span><span class="p">:</span> <span class="n">schema</span><span class="p">}})</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">shape_only</span><span class="p">(</span><span class="n">parsed</span><span class="p">))</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">_drop_data_keys</span><span class="p">(</span><span class="n">shape_only</span><span class="p">(</span><span class="n">parsed</span><span class="p">)))</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)</span>
     <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">RecursionError</span><span class="p">):</span>
         <span class="k">return</span> <span class="kc">None</span></div>
 
@@ -1012,7 +1023,7 @@ window.runMermaid = runMermaid;</script>
     <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">redact_value</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">parts</span><span class="o">.</span><span class="n">scheme</span> <span class="o">==</span> <span class="s2">"data"</span><span class="p">:</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"data:</span><span class="si">{</span><span class="n">redact_value</span><span class="p">(</span><span class="n">url</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="s1">'data:'</span><span class="p">):])</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"data:</span><span class="si">{</span><span class="n">redact_value</span><span class="p">(</span><span class="n">url</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="s1">'data:'</span><span class="p">)</span><span class="w"> </span><span class="p">:])</span><span class="si">}</span><span class="s2">"</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_pair</span><span class="p">(</span><span class="n">piece</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
         <span class="n">key</span><span class="p">,</span> <span class="n">equals</span><span class="p">,</span> <span class="n">value</span> <span class="o">=</span> <span class="n">piece</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">"="</span><span class="p">)</span>
@@ -1020,7 +1031,9 @@ window.runMermaid = runMermaid;</script>
             <span class="k">return</span> <span class="n">urlencode</span><span class="p">({</span><span class="s2">""</span><span class="p">:</span> <span class="n">redact_value</span><span class="p">(</span><span class="n">unquote_plus</span><span class="p">(</span><span class="n">key</span><span class="p">))})[</span><span class="mi">1</span><span class="p">:]</span>
         <span class="n">key</span> <span class="o">=</span> <span class="n">unquote_plus</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
         <span class="n">value</span> <span class="o">=</span> <span class="n">unquote_plus</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">urlencode</span><span class="p">({</span><span class="n">key</span> <span class="k">if</span> <span class="n">_is_name</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"&lt;key&gt;"</span><span class="p">:</span> <span class="n">redact_value</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">if</span> <span class="n">value</span> <span class="k">else</span> <span class="s2">""</span><span class="p">})</span>
+        <span class="k">return</span> <span class="n">urlencode</span><span class="p">(</span>
+            <span class="p">{</span><span class="n">key</span> <span class="k">if</span> <span class="n">_is_name</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"&lt;key&gt;"</span><span class="p">:</span> <span class="n">redact_value</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">if</span> <span class="n">value</span> <span class="k">else</span> <span class="s2">""</span><span class="p">}</span>
+        <span class="p">)</span>
 
     <span class="n">query</span> <span class="o">=</span> <span class="s2">"&amp;"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_pair</span><span class="p">(</span><span class="n">piece</span><span class="p">)</span> <span class="k">for</span> <span class="n">piece</span> <span class="ow">in</span> <span class="n">parts</span><span class="o">.</span><span class="n">query</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"&amp;"</span><span class="p">)</span> <span class="k">if</span> <span class="n">piece</span><span class="p">)</span>
     <span class="n">path</span> <span class="o">=</span> <span class="s2">"/"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">segment</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">";"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">segment</span> <span class="ow">in</span> <span class="n">parts</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">))</span>
@@ -1040,17 +1053,29 @@ window.runMermaid = runMermaid;</script>
 
 <span class="sd">    &gt;&gt;&gt; redact_header("Link", '&lt;/p?cursor=abc&gt;; rel="next"')</span>
 <span class="sd">    '&lt;/p?cursor=%3Credacted%3A3%3E&gt;; rel="next"'</span>
+<span class="sd">    &gt;&gt;&gt; redact_header(":path", "/api/me?token=abc"), redact_header("X-CSRF-Token", "abc")</span>
+<span class="sd">    ('/api/me?token=%3Credacted%3A3%3E', '&lt;redacted:3&gt;')</span>
+<span class="sd">    &gt;&gt;&gt; redact_header("Refresh", "0; https://x.test/cb?code=abc&amp;state=s")</span>
+<span class="sd">    '0; url=https://x.test/cb?code=%3Credacted%3A3%3E&amp;state=%3Credacted%3A1%3E'</span>
 <span class="sd">    """</span>
     <span class="n">name</span> <span class="o">=</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
-    <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">SENSITIVE_HEADERS</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">":path"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">redact_url</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">":"</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">value</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">_PLAIN_PSEUDO_HEADERS</span> <span class="k">else</span> <span class="n">redact_value</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">SENSITIVE_HEADERS</span> <span class="ow">or</span> <span class="n">_SENSITIVE_HEADER_NAME</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">redact_value</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">URL_HEADERS</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">value</span>
     <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"link"</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"&lt;([^&gt;]*)&gt;"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">m</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"&lt;</span><span class="si">{</span><span class="n">redact_url</span><span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span><span class="si">}</span><span class="s2">&gt;"</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"&lt;([^&lt;&gt;]*)&gt;"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">m</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"&lt;</span><span class="si">{</span><span class="n">redact_url</span><span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span><span class="si">}</span><span class="s2">&gt;"</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"refresh"</span><span class="p">:</span>
-        <span class="n">delay</span><span class="p">,</span> <span class="n">equals</span><span class="p">,</span> <span class="n">target</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">"="</span><span class="p">)</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">delay</span><span class="si">}</span><span class="s2">=</span><span class="si">{</span><span class="n">redact_url</span><span class="p">(</span><span class="n">target</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">equals</span> <span class="k">else</span> <span class="n">value</span>
+        <span class="n">parts</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="sa">r</span><span class="s2">"([^;,]*)([;,])(.*)"</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">S</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">parts</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">value</span>
+        <span class="n">delay</span><span class="p">,</span> <span class="n">sep</span><span class="p">,</span> <span class="n">target</span> <span class="o">=</span> <span class="n">parts</span><span class="o">.</span><span class="n">groups</span><span class="p">()</span>
+        <span class="n">target</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(?i)^\s*url\s*=\s*"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s2">"'</span><span class="se">\"</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">delay</span><span class="si">}{</span><span class="n">sep</span><span class="si">}</span><span class="s2"> url=</span><span class="si">{</span><span class="n">redact_url</span><span class="p">(</span><span class="n">target</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
     <span class="k">return</span> <span class="n">redact_url</span><span class="p">(</span><span class="n">value</span><span class="p">)</span></div>
 
 
@@ -1061,8 +1086,15 @@ window.runMermaid = runMermaid;</script>
         <span class="n">header</span><span class="p">[</span><span class="s2">"value"</span><span class="p">]</span> <span class="o">=</span> <span class="n">redact_header</span><span class="p">(</span>
             <span class="nb">str</span><span class="p">(</span><span class="n">header</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)),</span> <span class="nb">str</span><span class="p">(</span><span class="n">header</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"value"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span>
         <span class="p">)</span>
-    <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="p">[</span><span class="o">*</span><span class="p">(</span><span class="n">message</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cookies"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]),</span> <span class="o">*</span><span class="p">(</span><span class="n">message</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"queryString"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[])]:</span>
+    <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">message</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cookies"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]:</span>
         <span class="n">item</span><span class="p">[</span><span class="s2">"value"</span><span class="p">]</span> <span class="o">=</span> <span class="n">redact_value</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"value"</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">message</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"queryString"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]:</span>  <span class="c1"># as redact_url: a bare piece is a value</span>
+        <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)),</span> <span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"value"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">value</span><span class="p">:</span>
+            <span class="n">item</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]</span> <span class="o">=</span> <span class="n">name</span> <span class="k">if</span> <span class="n">_is_name</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"&lt;key&gt;"</span>
+            <span class="n">item</span><span class="p">[</span><span class="s2">"value"</span><span class="p">]</span> <span class="o">=</span> <span class="n">redact_value</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">item</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span> <span class="n">item</span><span class="p">[</span><span class="s2">"value"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span> <span class="n">redact_value</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">if</span> <span class="n">name</span> <span class="k">else</span> <span class="s2">""</span>
     <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"url"</span><span class="p">,</span> <span class="s2">"redirectURL"</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">message</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">):</span>
             <span class="n">message</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">redact_url</span><span class="p">(</span><span class="n">message</span><span class="p">[</span><span class="n">key</span><span class="p">])</span>

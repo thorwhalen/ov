@@ -109,6 +109,10 @@ A header value as it may be persisted: credentials dropped, URLs inside it redac
 ```pycon
 >>> redact_header("Link", '</p?cursor=abc>; rel="next"')
 '</p?cursor=%3Credacted%3A3%3E>; rel="next"'
+>>> redact_header(":path", "/api/me?token=abc"), redact_header("X-CSRF-Token", "abc")
+('/api/me?token=%3Credacted%3A3%3E', '<redacted:3>')
+>>> redact_header("Refresh", "0; https://x.test/cb?code=abc&state=s")
+'0; url=https://x.test/cb?code=%3Credacted%3A3%3E&state=%3Credacted%3A1%3E'
 ```
 
 * **Return type:**

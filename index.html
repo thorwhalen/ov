@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=bafade30"></script>
+    <script src="_static/documentation_options.js?v=1e825a29"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.10" />
+  <meta name="docsearch:version" content="0.1.11" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -423,7 +423,7 @@ playwright<span class="w"> </span>install<span class="w"> </span>chromium<span c
 </section>
 <section id="authorization-privacy">
 <span id="authorization--privacy"></span><h2>Authorization &amp; privacy<a class="headerlink" href="#authorization-privacy" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">ov</span></code> analyzes <em>publicly served</em> frontend material and observable network behavior of targets you are <strong>authorized</strong> to inspect. Foreign-target runs require an explicit <code class="docutils literal notranslate"><span class="pre">authorized=True</span></code> acknowledgement; secret/PII capture is off by default: storage, cookie, credential-header, request-body, WebSocket-frame and event-stream values are redacted (names and shapes are kept), and the HAR is stored without bodies, query values or credentials. URLs in network, navigation, console and fingerprint records and in their headers keep query keys but not values. XHR/fetch responses are stored as a JSON shape or not at all (fetched scripts and source maps excepted); a GraphQL document keeps its identifiers, without inline literals. Everything else is stored as captured: the pages and scripts the browser loads, DOM and accessibility snapshots, screenshots, console text, the journey steps, the target URL you gave, URL paths and object keys. It does not defeat access controls.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ov</span></code> analyzes <em>publicly served</em> frontend material and observable network behavior of targets you are <strong>authorized</strong> to inspect. Foreign-target runs require an explicit <code class="docutils literal notranslate"><span class="pre">authorized=True</span></code> acknowledgement; secret/PII capture is off by default: storage, cookie, credential-header (by name, HTTP/2 <code class="docutils literal notranslate"><span class="pre">:path</span></code> included), request-body, WebSocket-frame and event-stream values are redacted (names and shapes are kept), and the HAR is stored without bodies, query values or credentials. URLs in network, navigation, console and fingerprint records and in their headers keep query keys but not values. XHR/fetch responses are stored as a JSON shape or not at all (fetched scripts and source maps excepted); a GraphQL document keeps its identifiers, without inline literals. Everything else is stored as captured: the pages and scripts the browser loads, DOM and accessibility snapshots, screenshots, console text, the journey steps, the target URL you gave, URL paths, and object keys that read as names (a key that looks like an email, an id or a secret becomes <code class="docutils literal notranslate"><span class="pre">&lt;key&gt;</span></code>). It does not defeat access controls.</p>
 </section>
 <section id="status">
 <h2>Status<a class="headerlink" href="#status" title="Link to this heading">#</a></h2>
@@ -436,7 +436,7 @@ playwright<span class="w"> </span>install<span class="w"> </span>chromium<span c
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-08 10:06 UTC from <a href="https://github.com/thorwhalen/ov/commit/f8f7860232887336fcb23ad8c6b5843cd2e841e0">f8f7860</a> (main) · ov 0.1.10 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-08 11:25 UTC from <a href="https://github.com/thorwhalen/ov/commit/2f7414647e9ffe7a49dbf8a66876f4cb9cf0a516">2f74146</a> (main) · ov 0.1.11 · <a href="about-this-build.html">about this build</a></p>
 
                 </article>
               

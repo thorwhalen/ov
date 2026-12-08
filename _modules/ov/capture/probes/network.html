@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../../_static/documentation_options.js?v=bafade30"></script>
+    <script src="../../../../_static/documentation_options.js?v=1e825a29"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.10" />
+  <meta name="docsearch:version" content="0.1.11" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -758,7 +758,9 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="n">base</span> <span class="ow">in</span> <span class="n">config</span><span class="o">.</span><span class="n">capture_body_content_types</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_redacted_body</span><span class="p">(</span><span class="n">body</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">content_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">resource_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_redacted_body</span><span class="p">(</span>
+    <span class="n">body</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">content_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">resource_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">url</span><span class="p">:</span> <span class="nb">str</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""What of a response body is stored when redacting; ``None`` for nothing.</span>
 
 <span class="sd">    API traffic (XHR/fetch) is where user data travels, whatever it is labelled:</span>
@@ -770,9 +772,12 @@ window.runMermaid = runMermaid;</script>
         <span class="k">return</span> <span class="n">redact_event_stream</span><span class="p">(</span><span class="n">body</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">resource_type</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"xhr"</span><span class="p">,</span> <span class="s2">"fetch"</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">body</span>
+    <span class="n">shaped</span> <span class="o">=</span> <span class="n">redact_json_body</span><span class="p">(</span><span class="n">body</span><span class="p">)</span>  <span class="c1"># JSON is data whatever its label says</span>
+    <span class="k">if</span> <span class="n">shaped</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">shaped</span>
     <span class="k">if</span> <span class="s2">"javascript"</span> <span class="ow">in</span> <span class="n">kind</span> <span class="ow">or</span> <span class="n">url</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">"?"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">".map"</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">body</span>
-    <span class="k">return</span> <span class="n">redact_json_body</span><span class="p">(</span><span class="n">body</span><span class="p">)</span>
+    <span class="k">return</span> <span class="kc">None</span>
 
 
 <div class="viewcode-block" id="NetworkProbe">
@@ -834,7 +839,9 @@ window.runMermaid = runMermaid;</script>
                 <span class="k">try</span><span class="p">:</span>
                     <span class="n">body</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">body</span><span class="p">()</span>
                     <span class="k">if</span> <span class="n">body</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">ctx</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">redact_values</span><span class="p">:</span>
-                        <span class="n">body</span> <span class="o">=</span> <span class="n">_redacted_body</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="n">content_type</span><span class="p">,</span> <span class="n">req</span><span class="o">.</span><span class="n">resource_type</span><span class="p">,</span> <span class="n">response</span><span class="o">.</span><span class="n">url</span><span class="p">)</span>
+                        <span class="n">body</span> <span class="o">=</span> <span class="n">_redacted_body</span><span class="p">(</span>
+                            <span class="n">body</span><span class="p">,</span> <span class="n">content_type</span><span class="p">,</span> <span class="n">req</span><span class="o">.</span><span class="n">resource_type</span><span class="p">,</span> <span class="n">response</span><span class="o">.</span><span class="n">url</span>
+                        <span class="p">)</span>
                         <span class="k">if</span> <span class="n">body</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                             <span class="n">rec</span><span class="p">[</span><span class="s2">"body_redacted"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"not JSON"</span>
                     <span class="k">if</span> <span class="n">body</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">body</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">max_body_bytes</span><span class="p">:</span>
@@ -869,7 +876,9 @@ window.runMermaid = runMermaid;</script>
             <span class="n">parsed</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">post</span><span class="p">)</span>
         <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">):</span>
             <span class="k">return</span>  <span class="c1"># form-encoded / multipart / non-JSON: no shape to record</span>
-        <span class="n">rec</span><span class="p">[</span><span class="s2">"request_body"</span><span class="p">]</span> <span class="o">=</span> <span class="n">shape_request_body</span><span class="p">(</span><span class="n">parsed</span><span class="p">)</span> <span class="k">if</span> <span class="n">ctx</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">redact_values</span> <span class="k">else</span> <span class="n">parsed</span>
+        <span class="n">rec</span><span class="p">[</span><span class="s2">"request_body"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">shape_request_body</span><span class="p">(</span><span class="n">parsed</span><span class="p">)</span> <span class="k">if</span> <span class="n">ctx</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">redact_values</span> <span class="k">else</span> <span class="n">parsed</span>
+        <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_on_failed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">try</span><span class="p">:</span>

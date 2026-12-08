@@ -2,7 +2,7 @@
 
 # About this build
 
-This documentation was built on **2026-12-08 10:06 UTC** from commit <a href="https://github.com/thorwhalen/ov/commit/f8f7860232887336fcb23ad8c6b5843cd2e841e0"><code>f8f7860</code></a> on branch <code>main</code>, for **ov 0.1.10** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-08 11:25 UTC** from commit <a href="https://github.com/thorwhalen/ov/commit/2f7414647e9ffe7a49dbf8a66876f4cb9cf0a516"><code>2f74146</code></a> on branch <code>main</code>, for **ov 0.1.11** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -11,7 +11,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                      |
 |---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/ov/commit/f8f7860232887336fcb23ad8c6b5843cd2e841e0"><code>f8f7860232887336fcb23ad8c6b5843cd2e841e0</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/ov/commit/2f7414647e9ffe7a49dbf8a66876f4cb9cf0a516"><code>2f7414647e9ffe7a49dbf8a66876f4cb9cf0a516</code></a> |
 | Branch              | <code>main</code>                                                                                                                                    |
 | Tags at this commit | none                                                                                                                                                 |
 | Working tree        | clean                                                                                                                                                |
@@ -22,9 +22,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/ov</code>                                                                 |
-| Run          | <a href="https://github.com/thorwhalen/ov/actions/runs/48035978115">48035978115</a>        |
+| Run          | <a href="https://github.com/thorwhalen/ov/actions/runs/48049368272">48049368272</a>        |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>f8f7860232887336fcb23ad8c6b5843cd2e841e0</code> (in the history of the built commit) |
+| Event commit | <code>2f7414647e9ffe7a49dbf8a66876f4cb9cf0a516</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +49,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/ov/0.1.10/">0.1.10</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/ov/0.1.11/">0.1.11</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/ov && cd ov
-git checkout f8f7860232887336fcb23ad8c6b5843cd2e841e0
+git checkout 2f7414647e9ffe7a49dbf8a66876f4cb9cf0a516
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

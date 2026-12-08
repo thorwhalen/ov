@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=bafade30"></script>
+    <script src="../_static/documentation_options.js?v=1e825a29"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.10" />
+  <meta name="docsearch:version" content="0.1.11" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -589,6 +589,10 @@ packet type and event name, and the STOMP command, which are the app’s vocabul
 <dd><p>A header value as it may be persisted: credentials dropped, URLs inside it redacted.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">redact_header</span><span class="p">(</span><span class="s2">"Link"</span><span class="p">,</span> <span class="s1">'&lt;/p?cursor=abc&gt;; rel="next"'</span><span class="p">)</span>
 <span class="go">'&lt;/p?cursor=%3Credacted%3A3%3E&gt;; rel="next"'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">redact_header</span><span class="p">(</span><span class="s2">":path"</span><span class="p">,</span> <span class="s2">"/api/me?token=abc"</span><span class="p">),</span> <span class="n">redact_header</span><span class="p">(</span><span class="s2">"X-CSRF-Token"</span><span class="p">,</span> <span class="s2">"abc"</span><span class="p">)</span>
+<span class="go">('/api/me?token=%3Credacted%3A3%3E', '&lt;redacted:3&gt;')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">redact_header</span><span class="p">(</span><span class="s2">"Refresh"</span><span class="p">,</span> <span class="s2">"0; https://x.test/cb?code=abc&amp;state=s"</span><span class="p">)</span>
+<span class="go">'0; url=https://x.test/cb?code=%3Credacted%3A3%3E&amp;state=%3Credacted%3A1%3E'</span>
 </pre></div>
 </div>
 <dl class="field-list simple">

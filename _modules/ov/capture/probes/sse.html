@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../../_static/documentation_options.js?v=bafade30"></script>
+    <script src="../../../../_static/documentation_options.js?v=1e825a29"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.10" />
+  <meta name="docsearch:version" content="0.1.11" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -735,7 +735,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">...base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Artifact</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">...util</span><span class="w"> </span><span class="kn">import</span> <span class="n">redact_value</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">Probe</span><span class="p">,</span> <span class="n">ProbeContext</span><span class="p">,</span> <span class="n">register_probe</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.redaction</span><span class="w"> </span><span class="kn">import</span> <span class="n">redact_frame</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.redaction</span><span class="w"> </span><span class="kn">import</span> <span class="n">_is_name</span><span class="p">,</span> <span class="n">redact_frame</span>
 
 
 <div class="viewcode-block" id="SseProbe">
@@ -771,6 +771,11 @@ window.runMermaid = runMermaid;</script>
                 <span class="p">{</span>
                     <span class="o">**</span><span class="n">f</span><span class="p">,</span>
                     <span class="s2">"data"</span><span class="p">:</span> <span class="n">redact_frame</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"data"</span><span class="p">)),</span>
+                    <span class="o">**</span><span class="p">(</span>
+                        <span class="p">{</span><span class="s2">"eventName"</span><span class="p">:</span> <span class="n">redact_value</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="s2">"eventName"</span><span class="p">])}</span>
+                        <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"eventName"</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">_is_name</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="s2">"eventName"</span><span class="p">])</span>
+                        <span class="k">else</span> <span class="p">{}</span>
+                    <span class="p">),</span>
                     <span class="o">**</span><span class="p">(</span>
                         <span class="p">{</span><span class="s2">"eventId"</span><span class="p">:</span> <span class="n">redact_value</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="s2">"eventId"</span><span class="p">])}</span>
                         <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"eventId"</span><span class="p">)</span>
