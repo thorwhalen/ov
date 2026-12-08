@@ -1,8 +1,9 @@
 """WebSocket probe: frames sent/received and open/close, first-class (D1).
 
 Uses ``page.on("websocket")`` -> ``framesent``/``framereceived``/``close`` (a
-high-level Playwright API, *not* CDP). Frame payloads are truncated to a sane cap
-to keep the store bounded; realtime *shape* synthesis happens later in arch
+high-level Playwright API, *not* CDP). With ``redact_values`` (the default) only a
+frame's protocol and shape are kept (:func:`~.redaction.redact_frame`). Payloads are
+truncated to a sane cap to keep the store bounded; realtime *shape* synthesis happens later in arch
 analysis, not here.
 """
 
@@ -13,6 +14,7 @@ from typing import Any
 
 from ...base import Artifact
 from . import Probe, ProbeContext, register_probe
+from .redaction import redact_frame, redact_url
 
 
 def _truncate(payload: Any, cap: int) -> Any:
@@ -42,14 +44,19 @@ class WebSocketProbe(Probe):
 
     def _on_websocket(self, ws: Any) -> None:
         cap = self._ctx.config.ws_frame_cap if self._ctx else 4_096
-        record: dict[str, Any] = {"url": ws.url, "frames": [], "closed": False}
+        redact = self._ctx.config.redact_values if self._ctx else True
+        url = redact_url(ws.url) if redact else ws.url
+        record: dict[str, Any] = {"url": url, "frames": [], "closed": False}
         self.sockets.append(record)
 
+        def _kept(payload: Any) -> Any:
+            return _truncate(redact_frame(payload) if redact else payload, cap)
+
         def _sent(payload: Any) -> None:
-            record["frames"].append({"dir": "sent", "payload": _truncate(payload, cap)})
+            record["frames"].append({"dir": "sent", "payload": _kept(payload)})
 
         def _recv(payload: Any) -> None:
-            record["frames"].append({"dir": "recv", "payload": _truncate(payload, cap)})
+            record["frames"].append({"dir": "recv", "payload": _kept(payload)})
 
         def _closed() -> None:
             record["closed"] = True

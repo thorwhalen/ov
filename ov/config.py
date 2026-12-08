@@ -115,7 +115,7 @@ class OvConfig:
     no_progress_steps: int = 3  # consecutive flat steps before loop_suspected
 
     # --- safety / privacy defaults (the checklist) ---
-    redact_values: bool = True  # storage/cookies/PII redacted before persisting
+    redact_values: bool = True  # storage/cookie/frame/body values dropped before persisting
     capture_secrets: bool = False  # never persist raw secrets/PII by default
     respect_robots: bool = True  # honor robots.txt intent by default
     polite_rate_s: float = 0.3  # min delay between actions/requests

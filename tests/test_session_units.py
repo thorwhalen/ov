@@ -48,7 +48,7 @@ def test_safety_header_scrubbing_enforced():
 
 
 def test_request_body_shape_only_redaction():
-    from ov.capture.probes.network import _shape_only
+    from ov.capture.probes.redaction import shape_only as _shape_only
 
     shaped = _shape_only({"user": "alice", "age": 30, "active": True,
                           "tags": ["a", "b", "c", "d"], "meta": {"k": "secret"}})
