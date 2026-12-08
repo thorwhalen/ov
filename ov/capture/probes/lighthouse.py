@@ -26,7 +26,7 @@ from . import Probe, ProbeContext, register_probe
 
 #: Seconds one Lighthouse run may take.
 TIMEOUT_S = 180
-#: Seconds Lighthouse gets to close its Chrome after SIGTERM, before SIGKILL.
+#: Seconds Lighthouse gets to close its Chrome after SIGINT, before SIGKILL.
 KILL_GRACE_S = 5
 #: An audit scoring below this is listed as failing (Lighthouse shows < 0.9 as not passed).
 PASS_SCORE = 0.9
@@ -44,7 +44,7 @@ def run_lighthouse(url: str, *, command: list[str], timeout: float = TIMEOUT_S) 
     """Run Lighthouse on ``url`` and return its JSON report.
 
     Only an ``http(s)`` URL is audited (anything else could be read as a flag). Lighthouse
-    runs in its own process group; on timeout the group gets SIGTERM first, so Lighthouse
+    runs in its own process group; on timeout the group gets SIGINT first, so Lighthouse
     closes the Chrome it launched (which sits in a group of its own), then SIGKILL. A
     run that exits non-zero but still printed a report (a ``runtimeError``, such as a page
     that did not load) returns that report; any other failure raises.
@@ -79,22 +79,22 @@ def run_lighthouse(url: str, *, command: list[str], timeout: float = TIMEOUT_S) 
 
 
 def _end_process_tree(proc: subprocess.Popen) -> None:
-    """End ``proc`` and what it launched: on POSIX its process group gets SIGTERM (so Lighthouse
-    closes its Chrome, which runs in a group of its own), then SIGKILL after ``KILL_GRACE_S``; on
-    Windows ``taskkill /T /F`` ends the whole tree."""
+    """End ``proc`` and what it launched. On POSIX its process group gets SIGINT, which every
+    chrome-launcher version handles by closing the Chrome it started (in a group of its own), then,
+    after ``KILL_GRACE_S``, SIGKILL whatever is left in the group. On Windows ``taskkill /T /F``
+    ends the whole tree."""
     if os.name == "nt":
         subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True, check=False)
         return
-    for sig in (signal.SIGTERM, signal.SIGKILL):
-        try:
-            os.killpg(proc.pid, sig)
-        except (ProcessLookupError, PermissionError):
-            return
-        try:
-            proc.wait(timeout=KILL_GRACE_S)
-            return
-        except subprocess.TimeoutExpired:
-            continue
+    try:
+        os.killpg(proc.pid, signal.SIGINT)
+        proc.wait(timeout=KILL_GRACE_S)
+    except (ProcessLookupError, PermissionError, subprocess.TimeoutExpired):
+        pass
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        pass
 
 
 def summarize_lighthouse(report: dict[str, Any], *, max_audits: int = MAX_AUDITS) -> dict[str, Any]:
