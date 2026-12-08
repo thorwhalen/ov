@@ -83,6 +83,7 @@ def load_builtin_probes() -> None:
         console,
         dom,
         fingerprint,
+        lighthouse,
         navigation,
         network,
         perf,

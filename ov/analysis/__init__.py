@@ -40,7 +40,7 @@ def load_builtin_analyzers() -> None:
         rendering,
         storage,
     )  # noqa: F401
-    from .ux import a11y, contrast_focus, cwv, forms, heuristics, metrics, perf_timing  # noqa: F401
+    from .ux import a11y, contrast_focus, cwv, forms, heuristics, lighthouse, metrics, perf_timing  # noqa: F401
 
 
 load_builtin_analyzers()

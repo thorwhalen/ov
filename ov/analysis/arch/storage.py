@@ -1,7 +1,7 @@
 """Client-state analysis: recorded ``storage`` snapshots -> architecture and robustness findings (#13).
 
 The ``storage`` probe keeps the *shape* of client state (key names, value lengths,
-cookie flags, IndexedDB names; values are redacted by default). This analyzer reads
+cookie flags, IndexedDB names, object stores and record counts; values are redacted by default). This analyzer reads
 those recordings (no browser) and emits, as plain :class:`~ov.base.Finding`s:
 
 - one ``arch_fact`` (``arch.client_state``): what the app keeps on the client;
@@ -54,22 +54,32 @@ def summarize_storage(snapshots: Iterable[dict[str, Any]]) -> dict[str, Any]:
     ...                        {"localStorage": {"a": "<redacted:9>", "b": "x"}}])
     >>> s["localStorage"], [c["name"] for c in s["cookies"]]
     ({'a': 9, 'b': 1}, ['c'])
+    >>> summarize_storage([{"indexedDBStores": {"db": {"notes": 3}, "gone": None}},
+    ...                    {"indexedDBStores": {"db": {"notes": 5, "tags": 0}}}])["indexedDBStores"]
+    {'db': {'notes': 5, 'tags': 0}}
     """
     local: dict[str, int] = {}
     session: dict[str, int] = {}
     idb: set[str] = set()
+    stores: dict[str, dict[str, int]] = {}
     cookies: dict[tuple[str, str], dict[str, Any]] = {}
     for snap in snapshots:
         for target, area in ((local, "localStorage"), (session, "sessionStorage")):
             for key, value in (snap.get(area) or {}).items():
                 target[key] = max(target.get(key, 0), value_length(value))
         idb.update(n for n in snap.get("indexedDB") or [] if n)
+        for db, counts in (snap.get("indexedDBStores") or {}).items():
+            if isinstance(counts, dict):  # null: the database did not answer
+                merged = stores.setdefault(db, {})
+                for store, n in counts.items():
+                    merged[store] = max(merged.get(store, 0), n if isinstance(n, int) else 0)
         for cookie in snap.get("cookies") or []:
             cookies[(str(cookie.get("name")), str(cookie.get("domain")))] = cookie
     return {
         "localStorage": local,
         "sessionStorage": session,
         "indexedDB": sorted(idb),
+        "indexedDBStores": {db: dict(sorted(c.items())) for db, c in sorted(stores.items())},
         "cookies": list(cookies.values()),
     }
 
@@ -130,6 +140,7 @@ def analyze_storage(ctx: AnalysisContext) -> AnalyzerOutput:
                     "sessionStorage_keys": sorted(session),
                     "cookie_names": sorted({str(c.get("name")) for c in cookies}),
                     "indexedDB": idb,
+                    "indexedDB_stores": footprint["indexedDBStores"],
                 },
                 source_layer="deterministic",
                 confidence=0.9,
