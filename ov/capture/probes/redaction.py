@@ -344,7 +344,9 @@ def _redact_message(message: dict[str, Any]) -> None:
         )
     for item in message.get("cookies") or []:
         item["value"] = redact_value(item.get("value"))
-    for item in message.get("queryString") or []:  # as redact_url: a bare piece is a value
+    for item in (
+        message.get("queryString") or []
+    ):  # as redact_url: a bare piece is a value
         name, value = str(item.get("name", "")), item.get("value")
         if value:
             item["name"] = name if _is_name(name) else "<key>"
