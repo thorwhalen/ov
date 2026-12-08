@@ -58,7 +58,7 @@ class NavigationProbe(Probe):
             self.events.append(
                 {
                     "kind": "framenavigated",
-                    "url": frame.url,
+                    "url": self._ctx.url(frame.url) if self._ctx else frame.url,
                     "is_main": frame == frame.page.main_frame,
                     "step_id": self._ctx.step.id
                     if self._ctx and self._ctx.step
@@ -75,6 +75,7 @@ class NavigationProbe(Probe):
                 spa = ctx.page.evaluate("window.__ov_nav || []")
             except Exception:  # noqa: BLE001
                 spa = []
+        spa = [{**entry, "url": ctx.url(entry.get("url"))} for entry in spa]
         payload = {"hard": self.events, "soft": spa}
         art = ctx.store.put_artifact(
             json.dumps(payload, indent=2).encode("utf-8"),

@@ -113,7 +113,7 @@ class A11yProbe(Probe):
                     kind="a11y_styles",
                     step_id=step_id,
                     content_type="application/json",
-                    meta={"url": page.url, "count": len(styles)},
+                    meta={"url": ctx.url(page.url), "count": len(styles)},
                 )
             )
         except Exception:  # noqa: BLE001

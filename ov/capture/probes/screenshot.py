@@ -34,6 +34,6 @@ class ScreenshotProbe(Probe):
             kind="screenshot",
             step_id=step_id,
             content_type="image/png",
-            meta={"url": page.url},
+            meta={"url": ctx.url(page.url)},
         )
         return [art]

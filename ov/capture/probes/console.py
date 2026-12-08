@@ -46,7 +46,7 @@ class ConsoleProbe(Probe):
                     "kind": "console",
                     "type": msg.type,
                     "text": msg.text[: self._cap()],
-                    "url": loc.get("url"),
+                    "url": self._ctx.url(loc.get("url")) if self._ctx else loc.get("url"),
                     "line": loc.get("lineNumber"),
                     "step_id": self._step_id(),
                 }

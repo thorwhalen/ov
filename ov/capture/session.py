@@ -222,7 +222,17 @@ class CaptureSession:
             )
             self.run.artifacts.append(
                 self.store.put_artifact(
-                    json.dumps(self.blocked_requests, indent=2).encode(),
+                    json.dumps(
+                        [
+                            {
+                                **b,
+                                "url": self._ctx.url(b["url"]),
+                                "initiator": self._ctx.url(b["initiator"]),
+                            }
+                            for b in self.blocked_requests
+                        ],
+                        indent=2,
+                    ).encode(),
                     kind="blocked_requests",
                     content_type="application/json",
                     meta={"target": self.run.target_url},

@@ -94,6 +94,6 @@ class PerfProbe(Probe):
             kind="perf",
             step_id=ctx.step.id if ctx.step else None,
             content_type="application/json",
-            meta={"url": page.url},
+            meta={"url": ctx.url(page.url)},
         )
         return [art]

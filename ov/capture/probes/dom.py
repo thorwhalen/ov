@@ -37,7 +37,7 @@ class DomProbe(Probe):
                     kind="dom",
                     step_id=step_id,
                     content_type="text/html",
-                    meta={"url": page.url},
+                    meta={"url": ctx.url(page.url)},
                 )
             )
         except Exception:  # noqa: BLE001
@@ -51,7 +51,7 @@ class DomProbe(Probe):
                     kind="aria_snapshot",
                     step_id=step_id,
                     content_type="text/plain",
-                    meta={"url": page.url},
+                    meta={"url": ctx.url(page.url)},
                 )
             )
         except Exception:  # noqa: BLE001 - aria snapshot is best-effort
@@ -66,7 +66,7 @@ class DomProbe(Probe):
                         kind="ax_tree",
                         step_id=step_id,
                         content_type="application/json",
-                        meta={"url": page.url, "nodes": len(nodes)},
+                        meta={"url": ctx.url(page.url), "nodes": len(nodes)},
                     )
                 )
             except Exception:  # noqa: BLE001
