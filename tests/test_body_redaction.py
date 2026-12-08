@@ -101,3 +101,32 @@ def test_every_item_shape_of_an_array_survives():
 
 def test_an_unterminated_block_string_drops_the_document():
     assert redact_graphql(f'{{ a(b: """x\\""" {SECRET}) }}') == ""
+
+
+def test_json_labelled_as_javascript_is_shaped():
+    from ov.capture.probes.network import _redacted_body
+
+    body = json.dumps({"token": SECRET}).encode()
+    assert SECRET.encode() not in _redacted_body(body, "text/javascript", "fetch", "https://x.test/api")
+    script = b"function f(){return 1}"
+    assert _redacted_body(script, "text/javascript", "fetch", "https://x.test/a.js") == script
+
+
+def test_data_like_object_keys_are_dropped():
+    shaped = json.loads(redact_json_body(json.dumps({"byEmail": {"a@b.example": 1}, SECRET: 2}).encode()))
+    assert shaped == {"byEmail": {"<key>": 0}, "<key>": 0}
+    assert "a@b.example" not in json.dumps(shape_request_body({"q": {"a@b.example": 1}}))
+
+
+def test_hostile_inputs_are_linear():
+    import time
+
+    start = time.perf_counter()
+    assert redact_graphql("{ " + '"""\\' * 40_000) == ""
+    redact_header("Link", "<" * 200_000)
+    assert time.perf_counter() - start < 2
+
+
+def test_a_refresh_url_without_url_equals_is_redacted():
+    assert SECRET not in redact_header("Refresh", f"0; https://x.test/cb?code={SECRET}&state=s")
+    assert SECRET not in redact_header("Refresh", f"5;URL='https://x.test/cb?code={SECRET}'")
