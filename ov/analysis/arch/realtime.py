@@ -17,11 +17,10 @@ from collections import Counter
 from typing import Any, Iterable
 
 from ...base import Finding
+from ...capture.probes.redaction import MESSAGE_KEYS
 from .. import register_analyzer
 from ..context import AnalysisContext, AnalyzerOutput
 
-#: Keys whose string value names a message, in the order they are tried.
-MESSAGE_KEYS = ("type", "event", "action", "op", "method", "cmd")
 #: Message names that identify a protocol, when a frame carries one.
 GRAPHQL_WS_HANDSHAKE = frozenset({"connection_init", "connection_ack"})
 #: An engine.io open packet (``0{"sid":...}``) or a socket.io message packet (``40``, ``42["event",...]``).

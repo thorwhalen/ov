@@ -18,6 +18,7 @@ from typing import Any
 from ...base import Artifact
 from ...util import redact_value
 from . import Probe, ProbeContext, register_probe
+from .redaction import shape_only
 
 _SENSITIVE_HEADERS = {
     "cookie",
@@ -43,28 +44,6 @@ def _capturable(content_type: str | None, config) -> bool:
         return False
     base = content_type.split(";")[0].strip().lower()
     return base in config.capture_body_content_types
-
-
-def _shape_only(obj: Any) -> Any:
-    """Type-preserving redaction of a JSON value (keeps shape for schema synthesis).
-
-    Replaces leaf values with type-zero placeholders so GenSON still infers the
-    correct schema while no actual request value (which may be a secret/PII) is
-    persisted. Arrays are sampled to keep the store bounded.
-    """
-    if isinstance(obj, dict):
-        return {k: _shape_only(v) for k, v in obj.items()}
-    if isinstance(obj, list):
-        return [_shape_only(v) for v in obj[:3]]
-    if isinstance(obj, bool):
-        return False
-    if isinstance(obj, int):
-        return 0
-    if isinstance(obj, float):
-        return 0.0
-    if isinstance(obj, str):
-        return ""
-    return None
 
 
 @register_probe("network", produces=("request", "network"))
@@ -153,7 +132,7 @@ class NetworkProbe(Probe):
         except (ValueError, TypeError):
             return  # form-encoded / multipart / non-JSON: no shape to record
         rec["request_body"] = (
-            _shape_only(parsed) if ctx.config.redact_values else parsed
+            shape_only(parsed) if ctx.config.redact_values else parsed
         )
 
     def _on_failed(self, request: Any) -> None:
