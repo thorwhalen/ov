@@ -6,8 +6,11 @@ secrets/PII. sessionStorage is read manually (it is not in ``storage_state``) an
 IndexedDB is probed for its shape only: database names, and each database's object
 stores with their record counts (``indexedDBStores``), read in a read-only
 transaction; no record is read. A database that vanished since it was listed is not
-created (the open's upgrade is aborted), and one that does not answer within
-``IDB_TIMEOUT_MS`` is recorded as ``null``.
+created (the open's upgrade is aborted), and the probe's connection closes when the
+page asks for a version change. All databases are probed at once under one deadline,
+``IDB_TIMEOUT_MS``; one that has not answered by then is recorded as ``null``. Only the
+first ``IDB_MAX_DATABASES`` are counted; the rest are listed in ``indexedDB`` with no
+entry in ``indexedDBStores``.
 """
 
 from __future__ import annotations
@@ -19,16 +22,23 @@ from ...base import Artifact
 from ...util import redact_value
 from . import Probe, ProbeContext, register_probe
 
-#: Milliseconds one IndexedDB database may take to report its stores.
+#: Milliseconds all IndexedDB databases together may take to report their stores.
 IDB_TIMEOUT_MS = 2000
+#: Most databases whose stores are counted per snapshot (the rest are only listed).
+IDB_MAX_DATABASES = 20
 
 _READ_JS = r"""
-async (timeoutMs) => {
+async ([timeoutMs, maxDatabases]) => {
   const dump = (s) => { const o = {}; for (let i = 0; i < s.length; i++) { const k = s.key(i); o[k] = s.getItem(k); } return o; };
   // object store -> record count, in one read-only transaction; null when unreadable
+  // object store -> record count, in one read-only transaction; null when unreadable.
+  // Every database is probed at once under one deadline, and a connection that opens
+  // late, or that the page wants to upgrade, is closed at once.
+  const deadline = new Promise((resolve) => setTimeout(resolve, timeoutMs));
   const storesOf = (name) => new Promise((resolve) => {
-    const timer = setTimeout(() => resolve(null), timeoutMs);
-    const done = (v) => { clearTimeout(timer); resolve(v); };
+    let settled = false;
+    const done = (v) => { if (!settled) { settled = true; resolve(v); } };
+    deadline.then(() => done(null));
     let req;
     try { req = indexedDB.open(name); } catch (e) { return done(null); }
     req.onupgradeneeded = () => { try { req.transaction.abort(); } catch (e) {} };  // never create a database
@@ -36,6 +46,8 @@ async (timeoutMs) => {
     req.onblocked = () => done(null);
     req.onsuccess = () => {
       const db = req.result;
+      db.onversionchange = () => db.close();  // never block the page's own upgrade
+      if (settled) { db.close(); return; }
       const names = Array.from(db.objectStoreNames);
       if (!names.length) { db.close(); return done({}); }
       const out = {};
@@ -55,7 +67,9 @@ async (timeoutMs) => {
   try {
     if (indexedDB.databases) {
       idb = (await indexedDB.databases()).map(d => d.name);
-      for (const name of idb) if (name) idbStores[name] = await storesOf(name);
+      const probed = idb.filter(Boolean).slice(0, maxDatabases);
+      const counts = await Promise.all(probed.map(storesOf));
+      probed.forEach((name, i) => { idbStores[name] = counts[i]; });
     }
   } catch (e) {}
   return {
@@ -92,7 +106,7 @@ class StorageProbe(Probe):
             "indexedDBStores": {},
         }
         try:
-            raw = page.evaluate(_READ_JS, IDB_TIMEOUT_MS)
+            raw = page.evaluate(_READ_JS, [IDB_TIMEOUT_MS, IDB_MAX_DATABASES])
             payload["localStorage"] = _redact_store(
                 raw.get("localStorage", {}), redact=redact
             )

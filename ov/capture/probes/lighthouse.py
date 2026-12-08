@@ -1,7 +1,7 @@
 """Lighthouse probe: one Lighthouse audit of the run's entry page, behind ``check_requirements`` (#13).
 
-Opt-in (``probes=[..., "lighthouse"]``, or ``probes="all"``). Lighthouse launches its own
-headless Chrome, so it audits the target URL as an anonymous first visit (not the
+Opt-in: only ``probes=[..., "lighthouse"]`` runs it (``"all"`` leaves opt-in probes out).
+Skipped with a note under ``read_only``. Lighthouse launches its own headless Chrome, so it audits the target URL as an anonymous first visit (not the
 session's logged-in state) and takes tens of seconds; it runs once, at the end of the
 run. The probe keeps a small summary -- category scores and the failing audits -- never
 the full report, which embeds screenshots and every request URL.
@@ -14,9 +14,12 @@ Lighthouse itself; set ``CHROME_PATH`` to point it at a particular one.
 from __future__ import annotations
 
 import json
+import os
 import shutil
+import signal
 import subprocess
 from typing import Any, Callable
+from urllib.parse import urlsplit
 
 from ...base import Artifact
 from . import Probe, ProbeContext, register_probe
@@ -25,8 +28,8 @@ from . import Probe, ProbeContext, register_probe
 TIMEOUT_S = 180
 #: An audit scoring below this is listed as failing (Lighthouse shows < 0.9 as not passed).
 PASS_SCORE = 0.9
-#: Most failing audits kept in the summary.
-MAX_AUDITS = 30
+#: Most failing audits kept per category in the summary.
+MAX_AUDITS = 10
 
 
 def lighthouse_command() -> list[str] | None:
@@ -36,19 +39,43 @@ def lighthouse_command() -> list[str] | None:
 
 
 def run_lighthouse(url: str, *, command: list[str], timeout: float = TIMEOUT_S) -> dict[str, Any]:
-    """Run Lighthouse on ``url`` and return its JSON report (raises on failure)."""
-    out = subprocess.run(
+    """Run Lighthouse on ``url`` and return its JSON report.
+
+    Only an ``http(s)`` URL is audited (anything else could be read as a flag). Lighthouse
+    runs in its own process group, so a timeout ends the Chrome it launched as well. A
+    run that exits non-zero but still printed a report (a ``runtimeError``, such as a page
+    that did not load) returns that report; any other failure raises.
+    """
+    if urlsplit(url).scheme not in ("http", "https"):
+        raise ValueError("lighthouse audits only http(s) URLs")
+    proc = subprocess.Popen(
         [*command, url, "--output=json", "--output-path=stdout", "--quiet", "--chrome-flags=--headless=new"],
-        capture_output=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
         text=True,
-        timeout=timeout,
-        check=True,
+        start_new_session=True,
     )
-    return json.loads(out.stdout)
+    try:
+        out, _ = proc.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+        proc.communicate()
+        raise
+    try:
+        report = json.loads(out)
+    except ValueError:
+        raise RuntimeError(f"lighthouse exited {proc.returncode} without a report") from None
+    if proc.returncode != 0 and not report.get("runtimeError"):
+        raise RuntimeError(f"lighthouse exited {proc.returncode}")
+    return report
 
 
 def summarize_lighthouse(report: dict[str, Any], *, max_audits: int = MAX_AUDITS) -> dict[str, Any]:
-    """Category scores and the failing audits of a Lighthouse report (pure).
+    """Category scores and the failing audits of a Lighthouse report, the worst
+    ``max_audits`` per category (pure).
 
     >>> rep = {"lighthouseVersion": "12.0.0",
     ...        "categories": {"performance": {"title": "Performance", "score": 0.42,
@@ -80,15 +107,22 @@ def summarize_lighthouse(report: dict[str, Any], *, max_audits: int = MAX_AUDITS
         and audit["score"] < PASS_SCORE
     ]
     failing.sort(key=lambda a: (a["score"], a["id"]))
+    kept, per_category = [], {}
+    for audit in failing:  # the worst ``max_audits`` of each category
+        cats = audit["categories"] or [""]
+        if any(per_category.get(c, 0) < max_audits for c in cats):
+            kept.append(audit)
+        for c in cats:
+            per_category[c] = per_category.get(c, 0) + 1
     return {
         "lighthouseVersion": report.get("lighthouseVersion"),
         "categories": categories,
-        "failing": failing[:max_audits],
+        "failing": kept,
         "runtimeError": (report.get("runtimeError") or {}).get("code"),
     }
 
 
-@register_probe("lighthouse", produces=("lighthouse",))
+@register_probe("lighthouse", produces=("lighthouse",), opt_in=True)
 class LighthouseProbe(Probe):
     """Audit the run's target URL once with Lighthouse, at the end of the run."""
 
@@ -101,6 +135,11 @@ class LighthouseProbe(Probe):
         url = ctx.run.target_url
         if not url:
             return []
+        if ctx.read_only:
+            ctx.run.notes.append(
+                "lighthouse probe skipped: read_only is on, and Lighthouse's own Chrome is outside its request blocking"
+            )
+            return []
         command = self.find_command()
         if command is None:
             ctx.run.notes.append(
@@ -112,6 +151,8 @@ class LighthouseProbe(Probe):
         except Exception as error:  # noqa: BLE001 (a failed audit must not fail the run)
             ctx.run.notes.append(f"lighthouse probe failed: {type(error).__name__}")
             return []
+        if summary["runtimeError"]:
+            ctx.run.notes.append(f"lighthouse reported a runtime error: {summary['runtimeError']}")
         art = ctx.store.put_artifact(
             json.dumps(summary, indent=2).encode("utf-8"),
             kind="lighthouse",

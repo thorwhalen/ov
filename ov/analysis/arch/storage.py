@@ -57,11 +57,13 @@ def summarize_storage(snapshots: Iterable[dict[str, Any]]) -> dict[str, Any]:
     >>> summarize_storage([{"indexedDBStores": {"db": {"notes": 3}, "gone": None}},
     ...                    {"indexedDBStores": {"db": {"notes": 5, "tags": 0}}}])["indexedDBStores"]
     {'db': {'notes': 5, 'tags': 0}}
+    >>> summarize_storage([{"indexedDBStores": {"db": {"a": None, "b": True}}}])["indexedDBStores"]
+    {'db': {'a': None, 'b': None}}
     """
     local: dict[str, int] = {}
     session: dict[str, int] = {}
     idb: set[str] = set()
-    stores: dict[str, dict[str, int]] = {}
+    stores: dict[str, dict[str, int | None]] = {}
     cookies: dict[tuple[str, str], dict[str, Any]] = {}
     for snap in snapshots:
         for target, area in ((local, "localStorage"), (session, "sessionStorage")):
@@ -72,7 +74,10 @@ def summarize_storage(snapshots: Iterable[dict[str, Any]]) -> dict[str, Any]:
             if isinstance(counts, dict):  # null: the database did not answer
                 merged = stores.setdefault(db, {})
                 for store, n in counts.items():
-                    merged[store] = max(merged.get(store, 0), n if isinstance(n, int) else 0)
+                    if isinstance(n, int) and not isinstance(n, bool):
+                        merged[store] = max(merged.get(store) or 0, n)
+                    else:  # the count failed: unknown, never shown as empty
+                        merged.setdefault(store, None)
         for cookie in snap.get("cookies") or []:
             cookies[(str(cookie.get("name")), str(cookie.get("domain")))] = cookie
     return {
