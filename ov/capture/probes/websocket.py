@@ -14,7 +14,7 @@ from typing import Any
 
 from ...base import Artifact
 from . import Probe, ProbeContext, register_probe
-from .redaction import redact_frame
+from .redaction import redact_frame, redact_url
 
 
 def _truncate(payload: Any, cap: int) -> Any:
@@ -45,7 +45,8 @@ class WebSocketProbe(Probe):
     def _on_websocket(self, ws: Any) -> None:
         cap = self._ctx.config.ws_frame_cap if self._ctx else 4_096
         redact = self._ctx.config.redact_values if self._ctx else True
-        record: dict[str, Any] = {"url": ws.url, "frames": [], "closed": False}
+        url = redact_url(ws.url) if redact else ws.url
+        record: dict[str, Any] = {"url": url, "frames": [], "closed": False}
         self.sockets.append(record)
 
         def _kept(payload: Any) -> Any:

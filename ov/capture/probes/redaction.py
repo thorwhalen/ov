@@ -1,31 +1,45 @@
 """What of a captured payload is persisted when ``redact_values`` is on: its shape, not its values.
 
-:func:`shape_only` redacts a parsed JSON value (request bodies). :func:`redact_frame` does the same
-for a realtime payload (a WebSocket frame, a Server-Sent-Event's data), which arrives as text and
-carries the protocol in it: the message name (``type``, ``event``...), the socket.io packet prefix
-and event name, and the STOMP command are kept, because they are the app's vocabulary and what the
-``realtime`` analyzer reads; every other value is dropped. Object keys are kept, as for request
-bodies, so a payload keyed by user data keeps those keys.
+- :func:`shape_only` redacts a parsed JSON value (request bodies).
+- :func:`redact_frame` does the same for a realtime payload (a WebSocket frame, a Server-Sent-Event's
+  data), keeping the protocol it carries: the message name (``type``, ``event``...), the socket.io
+  packet type and event name, and the STOMP command, which are the app's vocabulary and what the
+  ``realtime`` analyzer reads. A name or key that looks like an identifier or a secret is dropped.
+- :func:`redact_event_stream` applies it to each ``data:`` line of a ``text/event-stream`` body.
+- :func:`redact_url` keeps a URL's query keys and drops their values.
+- :func:`redact_har` strips a recorded HAR archive of bodies, credentials and frame values.
+
+JSON *response* bodies are not redacted here: the API analyzers read them.
 """
 
 from __future__ import annotations
 
+import io
 import json
 import re
+import zipfile
 from typing import Any
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from ...util import redact_value
+
+#: Headers whose values are credentials.
+SENSITIVE_HEADERS = frozenset(
+    {"cookie", "set-cookie", "authorization", "proxy-authorization", "x-api-key", "x-auth-token"}
+)
 
 #: Keys whose string value names a message, in the order they are tried.
 MESSAGE_KEYS = ("type", "event", "action", "op", "method", "cmd")
 #: Further top-level keys whose value is protocol, not content.
 _PROTOCOL_KEYS = ("jsonrpc",)
-#: A value kept as a name: short and identifier-like. Anything else is content.
-_NAME = re.compile(r"[\w.:/\-]{1,64}")
+#: A name's parts: a part this long, or holding this many digits, reads as an id or a secret.
+_MAX_PART, _MAX_PART_DIGITS, _MAX_NAME = 32, 2, 64
+_NAME = re.compile(r"[A-Za-z0-9_$.:/\-]+")
+_PARTS = re.compile(r"[_.:/\-]+")
 #: An engine.io / socket.io packet: type digits, optional namespace and ack id, then JSON.
-_PACKET = re.compile(r"(\d{1,2}(?:/[\w\-/]*,)?\d*)(?=[\[{])")
-#: A bare engine.io control packet (ping, pong, upgrade, ``40`` connect).
-_CONTROL = re.compile(r"\d{1,2}")
+_PACKET = re.compile(r"\d{1,2}(?:/[^,\[{]*,)?\d*(?=[\[{])")
+#: The engine.io control packets that are nothing but their type.
+_CONTROL = frozenset({"2", "3", "5", "6", "40", "41"})
 _STOMP = re.compile(
     r"(CONNECT|CONNECTED|SEND|SUBSCRIBE|UNSUBSCRIBE|MESSAGE|RECEIPT|ERROR|ACK|NACK|DISCONNECT)\r?\n"
 )
@@ -54,17 +68,39 @@ def shape_only(obj: Any) -> Any:
 
 
 def _is_name(value: Any) -> bool:
-    return isinstance(value, str) and _NAME.fullmatch(value) is not None
+    """Whether ``value`` reads as part of an app's vocabulary rather than as data.
+
+    >>> [_is_name(v) for v in ("connection_init", "oauth2.refresh", "sk-live-0123456789", "a@b.example")]
+    [True, True, False, False]
+    """
+    return (
+        isinstance(value, str)
+        and len(value) <= _MAX_NAME
+        and _NAME.fullmatch(value) is not None
+        and all(
+            len(part) <= _MAX_PART and sum(c.isdigit() for c in part) <= _MAX_PART_DIGITS
+            for part in _PARTS.split(value)
+        )
+    )
 
 
-def _shape_message(parsed: Any, *, event_first: bool) -> Any:
+def _drop_data_keys(obj: Any) -> Any:
+    """Replace object keys that read as data (an email, an id) in an already shaped value."""
+    if isinstance(obj, dict):
+        return {(k if _is_name(k) else "<key>"): _drop_data_keys(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_drop_data_keys(v) for v in obj]
+    return obj
+
+
+def _shape_message(parsed: Any, *, is_event: bool) -> Any:
     """:func:`shape_only`, keeping a message's name: a top-level naming key, or a socket.io event."""
-    shaped = shape_only(parsed)
+    shaped = _drop_data_keys(shape_only(parsed))
     if isinstance(parsed, dict):
         for key in (*MESSAGE_KEYS, *_PROTOCOL_KEYS):
             if _is_name(parsed.get(key)):
                 shaped[key] = parsed[key]
-    elif event_first and isinstance(parsed, list) and parsed and _is_name(parsed[0]):
+    elif is_event and isinstance(parsed, list) and parsed and _is_name(parsed[0]):
         shaped[0] = parsed[0]
     return shaped
 
@@ -72,24 +108,106 @@ def _shape_message(parsed: Any, *, event_first: bool) -> Any:
 def redact_frame(payload: Any) -> Any:
     """``payload`` with its values dropped and its protocol and shape kept; non-text is returned as is.
 
+    A socket.io namespace and ack id are dropped from the packet prefix.
+
     >>> redact_frame('{"type": "auth", "token": "s3cr3t", "n": 7}')
     '{"type":"auth","token":"","n":0}'
-    >>> redact_frame('42["chat",{"text":"hello"}]')
+    >>> redact_frame('42/admin,7["chat",{"text":"hello"}]')
     '42["chat",{"text":""}]'
     >>> redact_frame("2"), redact_frame("Bearer abc.def")
     ('2', '<redacted:14>')
     """
-    if not isinstance(payload, str) or _CONTROL.fullmatch(payload):
+    if not isinstance(payload, str) or payload in _CONTROL:
         return payload
     stomp = _STOMP.match(payload)
     if stomp:
         return f"{stomp[1]}\n{redact_value(payload[stomp.end():])}"
     packet = _PACKET.match(payload)
-    prefix = packet[1] if packet else ""
+    prefix = packet[0][:2].rstrip("/") if packet else ""
+    body = payload[packet.end() :] if packet else payload
     try:
-        shaped = _shape_message(
-            json.loads(payload[len(prefix) :]), event_first=bool(prefix)
-        )
+        shaped = _shape_message(json.loads(body), is_event=prefix == "42")
     except (ValueError, RecursionError):
         return redact_value(payload)
     return prefix + json.dumps(shaped, separators=(",", ":"))
+
+
+def redact_event_stream(body: bytes) -> bytes:
+    """A ``text/event-stream`` body with each event's data shaped and its id dropped.
+
+    >>> redact_event_stream(b'event: token\\nid: abc\\ndata: {"text": "hi"}\\n\\n').decode().split("\\n")[:3]
+    ['event: token', 'id: <redacted:3>', 'data: {"text":""}']
+    """
+    out = []
+    for line in body.decode("utf-8", errors="replace").splitlines():
+        field, colon, value = line.partition(":")
+        value = value.removeprefix(" ")
+        if not line:
+            out.append(line)
+        elif field == "data":
+            out.append(f"data: {redact_frame(value)}")
+        elif field == "event" and _is_name(value):
+            out.append(line)
+        else:
+            out.append(f"{field}: {redact_value(value)}" if colon and field else redact_value(line))
+    return ("\n".join(out) + "\n").encode()
+
+
+def redact_url(url: str) -> str:
+    """``url`` with its query keys kept and their values, and any user:password, dropped.
+
+    >>> redact_url("wss://me:pw@x.test/s?token=abc&v=")
+    'wss://x.test/s?token=%3Credacted%3A3%3E&v='
+    """
+    parts = urlsplit(url)
+    query = urlencode(
+        [(k, redact_value(v) if v else v) for k, v in parse_qsl(parts.query, keep_blank_values=True)]
+    )
+    return urlunsplit((parts.scheme, parts.netloc.rpartition("@")[2], parts.path, query, ""))
+
+
+def _redact_message(message: dict[str, Any]) -> None:
+    """Redact one HAR request or response in place."""
+    for header in message.get("headers") or []:
+        name = str(header.get("name", "")).lower()
+        if name in SENSITIVE_HEADERS:
+            header["value"] = redact_value(header.get("value"))
+        elif name in {"location", "referer"}:
+            header["value"] = redact_url(str(header.get("value", "")))
+    for item in [*(message.get("cookies") or []), *(message.get("queryString") or [])]:
+        item["value"] = redact_value(item.get("value"))
+    for key in ("url", "redirectURL"):
+        if message.get(key):
+            message[key] = redact_url(message[key])
+    message.pop("postData", None)
+    content = message.get("content")
+    if isinstance(content, dict):
+        for key in ("text", "_file", "_sha1", "encoding"):
+            content.pop(key, None)
+
+
+def redact_har(archive: bytes) -> bytes:
+    """A zipped HAR with no bodies, no credentials, no query values and only the shape of frames.
+
+    Only the ``.har`` document is kept: every other member of the archive is a body. Raises
+    ``ValueError`` when the archive cannot be read, so a caller never stores it unredacted.
+    """
+    try:
+        with zipfile.ZipFile(io.BytesIO(archive)) as source:
+            name = next(n for n in source.namelist() if n.endswith(".har"))
+            har = json.loads(source.read(name))
+    except (zipfile.BadZipFile, StopIteration, KeyError) as error:
+        raise ValueError(f"unreadable HAR archive: {error}") from error
+    log = har.get("log") or {}
+    for page in log.get("pages") or []:
+        if str(page.get("title", "")).startswith(("http:", "https:")):
+            page["title"] = redact_url(page["title"])
+    for entry in log.get("entries") or []:
+        for side in ("request", "response"):
+            _redact_message(entry.get(side) or {})
+        for message in entry.get("_webSocketMessages") or []:
+            message["data"] = redact_frame(message.get("data"))
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as target:
+        target.writestr(name, json.dumps(har))
+    return out.getvalue()

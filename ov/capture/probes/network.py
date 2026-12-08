@@ -18,23 +18,13 @@ from typing import Any
 from ...base import Artifact
 from ...util import redact_value
 from . import Probe, ProbeContext, register_probe
-from .redaction import shape_only
-
-_SENSITIVE_HEADERS = {
-    "cookie",
-    "set-cookie",
-    "authorization",
-    "proxy-authorization",
-    "x-api-key",
-    "x-auth-token",
-}
-
+from .redaction import SENSITIVE_HEADERS, redact_event_stream, shape_only
 
 def _scrub_headers(headers: dict[str, str], *, redact: bool) -> dict[str, str]:
     if not redact:
         return dict(headers)
     return {
-        k: (redact_value(v) if k.lower() in _SENSITIVE_HEADERS else v)
+        k: (redact_value(v) if k.lower() in SENSITIVE_HEADERS else v)
         for k, v in headers.items()
     }
 
@@ -99,6 +89,9 @@ class NetworkProbe(Probe):
             if _capturable(content_type, ctx.config):
                 try:
                     body = response.body()
+                    if body is not None and ctx.config.redact_values:
+                        if "text/event-stream" in content_type.lower():
+                            body = redact_event_stream(body)
                     if body is not None and len(body) <= ctx.config.max_body_bytes:
                         art = ctx.store.put_artifact(
                             body,

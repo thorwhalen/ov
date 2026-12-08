@@ -72,7 +72,7 @@ def message_name(payload: Any) -> str | None:
     parsed = _json(payload)
     if isinstance(parsed, dict):
         for key in MESSAGE_KEYS:
-            if isinstance(parsed.get(key), str):
+            if isinstance(parsed.get(key), str) and parsed[key]:
                 return parsed[key]
     return None
 

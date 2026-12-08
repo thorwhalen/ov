@@ -17,6 +17,7 @@ from ..base import CaptureRun, JourneyStep, Observation
 from ..config import OvConfig
 from ..operate.observe import observe as observe_page
 from .browser import BrowserSession
+from .probes.redaction import redact_har
 from .probes import PROBE_REGISTRY, Probe, ProbeContext, load_builtin_probes
 from .stores import CaptureStore, resolve_store
 
@@ -228,9 +229,16 @@ class CaptureSession:
                 )
             )
         self.browser.close()  # flushes HAR
-        if self.browser.har_bytes:
+        har = self.browser.har_bytes
+        if har and self.config.redact_values:
+            try:
+                har = redact_har(har)
+            except ValueError as error:
+                self.run.notes.append(f"HAR not stored: {error}")
+                har = None
+        if har:
             har_art = self.store.put_artifact(
-                self.browser.har_bytes,
+                har,
                 kind="har",
                 content_type="application/json+har",
                 meta={"target": self.run.target_url},

@@ -76,7 +76,7 @@ Each agent reuses Phase 1–3 machinery unchanged and routes by the §10 cost ga
 
 ## Authorization & privacy
 
-`ov` analyzes *publicly served* frontend material and observable network behavior of targets you are **authorized** to inspect. Foreign-target runs require an explicit `authorized=True` acknowledgement; secret/PII capture is off by default: storage, cookie, request-body, WebSocket-frame and SSE-data values are redacted (names and shapes are kept). It does not defeat access controls.
+`ov` analyzes *publicly served* frontend material and observable network behavior of targets you are **authorized** to inspect. Foreign-target runs require an explicit `authorized=True` acknowledgement; secret/PII capture is off by default: storage, cookie, credential-header, request-body, WebSocket-frame and event-stream values are redacted (names and shapes are kept), and the HAR is stored without bodies, query values or credentials. JSON response bodies and the URLs in network records are stored as received. It does not defeat access controls.
 
 ## Status
 

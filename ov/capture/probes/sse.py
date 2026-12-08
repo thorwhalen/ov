@@ -4,7 +4,7 @@ SSE frames are *not* reliably reachable through ``page.route`` or
 ``response.body()``, so this probe uses ``Network.eventSourceMessageReceived``
 through the CDP escape hatch (which requires ``Network.enable``). When CDP is
 unavailable (non-Chromium), the probe is inert. With ``redact_values`` (the
-default) only each event's name, id and data shape are persisted.
+default) only each event's name and data shape are persisted.
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ import json
 from typing import Any
 
 from ...base import Artifact
+from ...util import redact_value
 from . import Probe, ProbeContext, register_probe
 from .redaction import redact_frame
 
@@ -39,7 +40,14 @@ class SseProbe(Probe):
             return []
         frames = self.frames
         if ctx.config.redact_values:
-            frames = [{**f, "data": redact_frame(f.get("data"))} for f in frames]
+            frames = [
+                {
+                    **f,
+                    "data": redact_frame(f.get("data")),
+                    **({"eventId": redact_value(f["eventId"])} if f.get("eventId") else {}),
+                }
+                for f in frames
+            ]
         art = ctx.store.put_artifact(
             json.dumps(frames, indent=2).encode("utf-8"),
             kind="sse",
