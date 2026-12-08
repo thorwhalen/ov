@@ -27,8 +27,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../../../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../../../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
@@ -36,12 +36,12 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/epythet.css?v=feb3a0ec" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../../_static/documentation_options.js?v=8618f531"></script>
+    <script src="../../../../_static/documentation_options.js?v=bafade30"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.9" />
+  <meta name="docsearch:version" content="0.1.10" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -720,16 +720,19 @@ window.runMermaid = runMermaid;</script>
   <h1>Source code for ov.capture.probes.redaction</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""What of a captured payload is persisted when ``redact_values`` is on: its shape, not its values.</span>
 
-<span class="sd">- :func:`shape_only` redacts a parsed JSON value (request bodies).</span>
+<span class="sd">- :func:`shape_only` redacts a parsed JSON value; :func:`shape_request_body` does so while keeping a</span>
+<span class="sd">  GraphQL document (the app's code) with its inline literals removed, which the analyzers read.</span>
+<span class="sd">- :func:`redact_json_body` shapes an API (XHR/fetch) JSON response; an introspection result is a</span>
+<span class="sd">  schema, not data, and is kept.</span>
 <span class="sd">- :func:`redact_frame` does the same for a realtime payload (a WebSocket frame, a Server-Sent-Event's</span>
 <span class="sd">  data), keeping the protocol it carries: the message name (``type``, ``event``...), the socket.io</span>
 <span class="sd">  packet type and event name, and the STOMP command, which are the app's vocabulary and what the</span>
 <span class="sd">  ``realtime`` analyzer reads. A name or key that looks like an identifier or a secret is dropped.</span>
 <span class="sd">- :func:`redact_event_stream` applies it to each ``data:`` line of a ``text/event-stream`` body.</span>
-<span class="sd">- :func:`redact_url` keeps a URL's query keys and drops their values.</span>
+<span class="sd">- :func:`redact_url` keeps a URL's query keys and hash route and drops the values.</span>
 <span class="sd">- :func:`redact_har` strips a recorded HAR archive of bodies, credentials and frame values.</span>
 
-<span class="sd">JSON *response* bodies are not redacted here: the API analyzers read them.</span>
+<span class="sd">HTML, script, plain-text and XML bodies, DOM snapshots and screenshots are stored as received.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
@@ -739,14 +742,26 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_qsl</span><span class="p">,</span> <span class="n">urlencode</span><span class="p">,</span> <span class="n">urlsplit</span><span class="p">,</span> <span class="n">urlunsplit</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">unquote_plus</span><span class="p">,</span> <span class="n">urlencode</span><span class="p">,</span> <span class="n">urlsplit</span><span class="p">,</span> <span class="n">urlunsplit</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">...util</span><span class="w"> </span><span class="kn">import</span> <span class="n">redact_value</span>
 
 <span class="c1">#: Headers whose values are credentials.</span>
 <span class="n">SENSITIVE_HEADERS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
-    <span class="p">{</span><span class="s2">"cookie"</span><span class="p">,</span> <span class="s2">"set-cookie"</span><span class="p">,</span> <span class="s2">"authorization"</span><span class="p">,</span> <span class="s2">"proxy-authorization"</span><span class="p">,</span> <span class="s2">"x-api-key"</span><span class="p">,</span> <span class="s2">"x-auth-token"</span><span class="p">}</span>
+    <span class="p">{</span>
+        <span class="s2">"cookie"</span><span class="p">,</span>
+        <span class="s2">"set-cookie"</span><span class="p">,</span>
+        <span class="s2">"authorization"</span><span class="p">,</span>
+        <span class="s2">"proxy-authorization"</span><span class="p">,</span>
+        <span class="s2">"x-api-key"</span><span class="p">,</span>
+        <span class="s2">"x-auth-token"</span><span class="p">,</span>
+    <span class="p">}</span>
 <span class="p">)</span>
+
+<span class="c1">#: Headers whose value is, or holds, a URL.</span>
+<span class="n">URL_HEADERS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">"location"</span><span class="p">,</span> <span class="s2">"referer"</span><span class="p">,</span> <span class="s2">"content-location"</span><span class="p">,</span> <span class="s2">"refresh"</span><span class="p">,</span> <span class="s2">"link"</span><span class="p">})</span>
+<span class="c1">#: The most distinct item shapes kept for one array.</span>
+<span class="n">_MAX_SHAPES</span> <span class="o">=</span> <span class="mi">10</span>
 
 <span class="c1">#: Keys whose string value names a message, in the order they are tried.</span>
 <span class="n">MESSAGE_KEYS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"type"</span><span class="p">,</span> <span class="s2">"event"</span><span class="p">,</span> <span class="s2">"action"</span><span class="p">,</span> <span class="s2">"op"</span><span class="p">,</span> <span class="s2">"method"</span><span class="p">,</span> <span class="s2">"cmd"</span><span class="p">)</span>
@@ -772,12 +787,18 @@ window.runMermaid = runMermaid;</script>
 
 <span class="sd">    Replaces leaf values with type-zero placeholders so GenSON still infers the</span>
 <span class="sd">    correct schema while no actual value (which may be a secret/PII) is</span>
-<span class="sd">    persisted. Arrays are sampled to keep the store bounded.</span>
+<span class="sd">    persisted. An array keeps its first three items, then each further distinct</span>
+<span class="sd">    shape, up to a bound.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
         <span class="k">return</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">shape_only</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">obj</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
-        <span class="k">return</span> <span class="p">[</span><span class="n">shape_only</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">obj</span><span class="p">[:</span><span class="mi">3</span><span class="p">]]</span>
+        <span class="n">shaped</span> <span class="o">=</span> <span class="p">[</span><span class="n">shape_only</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">obj</span><span class="p">]</span>
+        <span class="n">kept</span> <span class="o">=</span> <span class="n">shaped</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">shaped</span><span class="p">[</span><span class="mi">3</span><span class="p">:]:</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">kept</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">_MAX_SHAPES</span> <span class="ow">and</span> <span class="n">item</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">kept</span><span class="p">:</span>
+                <span class="n">kept</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">kept</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="nb">bool</span><span class="p">):</span>
         <span class="k">return</span> <span class="kc">False</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
@@ -787,6 +808,91 @@ window.runMermaid = runMermaid;</script>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
         <span class="k">return</span> <span class="s2">""</span>
     <span class="k">return</span> <span class="kc">None</span></div>
+
+
+
+<span class="c1">#: Inside a GraphQL document: a string (block or plain), a comment, a number, or a stray quote.</span>
+<span class="n">_GRAPHQL_LITERALS</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">'''(?P&lt;string&gt;"""(?:\\"""|(?!""")(?!\\""")[\s\S])*""")|(?P&lt;open_block&gt;""")|(?P&lt;plain&gt;"(?:\\.|[^"\\\n])*")'''</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""|(?P&lt;comment&gt;#[^\n]*)|(?P&lt;number&gt;(?&lt;![\w$])-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|(?P&lt;stray&gt;")"""</span>
+<span class="p">)</span>
+<span class="n">_GRAPHQL_START</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(?:\s|#[^\n]*\n)*(?:\{|(?:query|mutation|subscription|fragment)\b[^{]*\{)"</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="redact_graphql">
+<a class="viewcode-back" href="../../../../_autosummary/ov.capture.probes.redaction.html#ov.capture.probes.redaction.redact_graphql">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">redact_graphql</span><span class="p">(</span><span class="n">document</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A GraphQL document with its string and number literals emptied and its comments dropped.</span>
+
+<span class="sd">    A document whose quoting cannot be read is dropped whole.</span>
+
+<span class="sd">    &gt;&gt;&gt; redact_graphql('query { user(email: "a@b.example", age: 41) { id } } # for Ann')</span>
+<span class="sd">    'query { user(email: "", age: 0) { id } } '</span>
+<span class="sd">    """</span>
+    <span class="n">stray</span> <span class="o">=</span> <span class="kc">False</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_blank</span><span class="p">(</span><span class="n">match</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">Match</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">nonlocal</span> <span class="n">stray</span>
+        <span class="k">if</span> <span class="n">match</span><span class="p">[</span><span class="s2">"stray"</span><span class="p">]</span> <span class="ow">or</span> <span class="n">match</span><span class="p">[</span><span class="s2">"open_block"</span><span class="p">]:</span>
+            <span class="n">stray</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="k">if</span> <span class="n">match</span><span class="p">[</span><span class="s2">"string"</span><span class="p">]</span> <span class="ow">or</span> <span class="n">match</span><span class="p">[</span><span class="s2">"plain"</span><span class="p">]:</span>
+            <span class="k">return</span> <span class="s1">'""'</span>
+        <span class="k">return</span> <span class="s2">"0"</span> <span class="k">if</span> <span class="n">match</span><span class="p">[</span><span class="s2">"number"</span><span class="p">]</span> <span class="k">else</span> <span class="s2">""</span>
+
+    <span class="n">redacted</span> <span class="o">=</span> <span class="n">_GRAPHQL_LITERALS</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="n">_blank</span><span class="p">,</span> <span class="n">document</span><span class="p">)</span>
+    <span class="k">return</span> <span class="s2">""</span> <span class="k">if</span> <span class="n">stray</span> <span class="ow">or</span> <span class="n">redacted</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">"{"</span><span class="p">)</span> <span class="o">!=</span> <span class="n">redacted</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">"}"</span><span class="p">)</span> <span class="k">else</span> <span class="n">redacted</span></div>
+
+
+
+<div class="viewcode-block" id="shape_request_body">
+<a class="viewcode-back" href="../../../../_autosummary/ov.capture.probes.redaction.html#ov.capture.probes.redaction.shape_request_body">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">shape_request_body</span><span class="p">(</span><span class="n">body</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">""":func:`shape_only` for a request body, keeping what names a GraphQL operation.</span>
+
+<span class="sd">    &gt;&gt;&gt; shape_request_body({"query": "query Me { me { id } }", "variables": {"token": "s3cr3t"}})</span>
+<span class="sd">    {'query': 'query Me { me { id } }', 'variables': {'token': ''}}</span>
+<span class="sd">    &gt;&gt;&gt; shape_request_body({"query": "red shoes size 41"})</span>
+<span class="sd">    {'query': ''}</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">shape_request_body</span><span class="p">(</span><span class="n">item</span><span class="p">)</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">body</span><span class="p">[:</span><span class="mi">3</span><span class="p">]]</span>
+    <span class="n">shaped</span> <span class="o">=</span> <span class="n">shape_only</span><span class="p">(</span><span class="n">body</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="n">query</span> <span class="o">=</span> <span class="n">body</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"query"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">_GRAPHQL_START</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">query</span><span class="p">):</span>
+            <span class="n">shaped</span><span class="p">[</span><span class="s2">"query"</span><span class="p">]</span> <span class="o">=</span> <span class="n">redact_graphql</span><span class="p">(</span><span class="n">query</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">_is_name</span><span class="p">(</span><span class="n">body</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"operationName"</span><span class="p">)):</span>
+                <span class="n">shaped</span><span class="p">[</span><span class="s2">"operationName"</span><span class="p">]</span> <span class="o">=</span> <span class="n">body</span><span class="p">[</span><span class="s2">"operationName"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">shaped</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_introspected_schema</span><span class="p">(</span><span class="n">parsed</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">parsed</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"data"</span><span class="p">,</span> <span class="n">parsed</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">parsed</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="n">schema</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"__schema"</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="n">schema</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">schema</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
+
+
+<div class="viewcode-block" id="redact_json_body">
+<a class="viewcode-back" href="../../../../_autosummary/ov.capture.probes.redaction.html#ov.capture.probes.redaction.redact_json_body">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">redact_json_body</span><span class="p">(</span><span class="n">body</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The shape of a JSON response body, or ``None`` when it is not JSON (so nothing is stored).</span>
+
+<span class="sd">    A GraphQL introspection result is a schema, not data: its ``__schema`` is kept.</span>
+
+<span class="sd">    &gt;&gt;&gt; redact_json_body(b'{"email": "a@b.example", "ids": [1, 2, 3, 4]}')</span>
+<span class="sd">    b'{"email": "", "ids": [0, 0, 0]}'</span>
+<span class="sd">    &gt;&gt;&gt; redact_json_body(b")]}' not json") is None</span>
+<span class="sd">    True</span>
+<span class="sd">    """</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">parsed</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">body</span><span class="p">)</span>
+        <span class="n">schema</span> <span class="o">=</span> <span class="n">_introspected_schema</span><span class="p">(</span><span class="n">parsed</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">schema</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">"data"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"__schema"</span><span class="p">:</span> <span class="n">schema</span><span class="p">}})</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">shape_only</span><span class="p">(</span><span class="n">parsed</span><span class="p">))</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">RecursionError</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">None</span></div>
 
 
 
@@ -801,7 +907,8 @@ window.runMermaid = runMermaid;</script>
         <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">_MAX_NAME</span>
         <span class="ow">and</span> <span class="n">_NAME</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
         <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span>
-            <span class="nb">len</span><span class="p">(</span><span class="n">part</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">_MAX_PART</span> <span class="ow">and</span> <span class="nb">sum</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">isdigit</span><span class="p">()</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">part</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">_MAX_PART_DIGITS</span>
+            <span class="nb">len</span><span class="p">(</span><span class="n">part</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">_MAX_PART</span>
+            <span class="ow">and</span> <span class="nb">sum</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">isdigit</span><span class="p">()</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">part</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">_MAX_PART_DIGITS</span>
             <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">_PARTS</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
         <span class="p">)</span>
     <span class="p">)</span>
@@ -810,7 +917,9 @@ window.runMermaid = runMermaid;</script>
 <span class="k">def</span><span class="w"> </span><span class="nf">_drop_data_keys</span><span class="p">(</span><span class="n">obj</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Replace object keys that read as data (an email, an id) in an already shaped value."""</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
-        <span class="k">return</span> <span class="p">{(</span><span class="n">k</span> <span class="k">if</span> <span class="n">_is_name</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"&lt;key&gt;"</span><span class="p">):</span> <span class="n">_drop_data_keys</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">obj</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="p">(</span><span class="n">k</span> <span class="k">if</span> <span class="n">_is_name</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"&lt;key&gt;"</span><span class="p">):</span> <span class="n">_drop_data_keys</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">obj</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+        <span class="p">}</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
         <span class="k">return</span> <span class="p">[</span><span class="n">_drop_data_keys</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">obj</span><span class="p">]</span>
     <span class="k">return</span> <span class="n">obj</span>
@@ -846,7 +955,7 @@ window.runMermaid = runMermaid;</script>
         <span class="k">return</span> <span class="n">payload</span>
     <span class="n">stomp</span> <span class="o">=</span> <span class="n">_STOMP</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">payload</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">stomp</span><span class="p">:</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">stomp</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="se">\n</span><span class="si">{</span><span class="n">redact_value</span><span class="p">(</span><span class="n">payload</span><span class="p">[</span><span class="n">stomp</span><span class="o">.</span><span class="n">end</span><span class="p">():])</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">stomp</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="se">\n</span><span class="si">{</span><span class="n">redact_value</span><span class="p">(</span><span class="n">payload</span><span class="p">[</span><span class="n">stomp</span><span class="o">.</span><span class="n">end</span><span class="p">()</span><span class="w"> </span><span class="p">:])</span><span class="si">}</span><span class="s2">"</span>
     <span class="n">packet</span> <span class="o">=</span> <span class="n">_PACKET</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">payload</span><span class="p">)</span>
     <span class="n">prefix</span> <span class="o">=</span> <span class="n">packet</span><span class="p">[</span><span class="mi">0</span><span class="p">][:</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span> <span class="k">if</span> <span class="n">packet</span> <span class="k">else</span> <span class="s2">""</span>
     <span class="n">body</span> <span class="o">=</span> <span class="n">payload</span><span class="p">[</span><span class="n">packet</span><span class="o">.</span><span class="n">end</span><span class="p">()</span> <span class="p">:]</span> <span class="k">if</span> <span class="n">packet</span> <span class="k">else</span> <span class="n">payload</span>
@@ -877,7 +986,11 @@ window.runMermaid = runMermaid;</script>
         <span class="k">elif</span> <span class="n">field</span> <span class="o">==</span> <span class="s2">"event"</span> <span class="ow">and</span> <span class="n">_is_name</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
             <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">redact_value</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">colon</span> <span class="ow">and</span> <span class="n">field</span> <span class="k">else</span> <span class="n">redact_value</span><span class="p">(</span><span class="n">line</span><span class="p">))</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">redact_value</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+                <span class="k">if</span> <span class="n">colon</span> <span class="ow">and</span> <span class="n">field</span>
+                <span class="k">else</span> <span class="n">redact_value</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+            <span class="p">)</span>
     <span class="k">return</span> <span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">out</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">()</span></div>
 
 
@@ -885,27 +998,69 @@ window.runMermaid = runMermaid;</script>
 <div class="viewcode-block" id="redact_url">
 <a class="viewcode-back" href="../../../../_autosummary/ov.capture.probes.redaction.html#ov.capture.probes.redaction.redact_url">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">redact_url</span><span class="p">(</span><span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""``url`` with its query keys kept and their values, and any user:password, dropped.</span>
+<span class="w">    </span><span class="sd">"""``url`` with query keys and named hash routes kept, and everything that reads as a value dropped.</span>
 
-<span class="sd">    &gt;&gt;&gt; redact_url("wss://me:pw@x.test/s?token=abc&amp;v=")</span>
+<span class="sd">    &gt;&gt;&gt; redact_url("wss://me:pw@x.test/s;jsessionid=A1B2?token=abc&amp;v=")</span>
 <span class="sd">    'wss://x.test/s?token=%3Credacted%3A3%3E&amp;v='</span>
+<span class="sd">    &gt;&gt;&gt; redact_url("https://x.test/app#/users/list"), redact_url("https://x.test/cb#access_token=abc")</span>
+<span class="sd">    ('https://x.test/app#/users/list', 'https://x.test/cb')</span>
+<span class="sd">    &gt;&gt;&gt; redact_url("https://x.test/r?abc123def#/reset/9f8e7d6c"), redact_url("data:text/plain,hi")</span>
+<span class="sd">    ('https://x.test/r?%3Credacted%3A9%3E', 'data:&lt;redacted:13&gt;')</span>
 <span class="sd">    """</span>
-    <span class="n">parts</span> <span class="o">=</span> <span class="n">urlsplit</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
-    <span class="n">query</span> <span class="o">=</span> <span class="n">urlencode</span><span class="p">(</span>
-        <span class="p">[(</span><span class="n">k</span><span class="p">,</span> <span class="n">redact_value</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">if</span> <span class="n">v</span> <span class="k">else</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">parse_qsl</span><span class="p">(</span><span class="n">parts</span><span class="o">.</span><span class="n">query</span><span class="p">,</span> <span class="n">keep_blank_values</span><span class="o">=</span><span class="kc">True</span><span class="p">)]</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">parts</span> <span class="o">=</span> <span class="n">urlsplit</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">redact_value</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">parts</span><span class="o">.</span><span class="n">scheme</span> <span class="o">==</span> <span class="s2">"data"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"data:</span><span class="si">{</span><span class="n">redact_value</span><span class="p">(</span><span class="n">url</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="s1">'data:'</span><span class="p">):])</span><span class="si">}</span><span class="s2">"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_pair</span><span class="p">(</span><span class="n">piece</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="n">key</span><span class="p">,</span> <span class="n">equals</span><span class="p">,</span> <span class="n">value</span> <span class="o">=</span> <span class="n">piece</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">"="</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">equals</span><span class="p">:</span>  <span class="c1"># a bare piece is as likely a token as a flag</span>
+            <span class="k">return</span> <span class="n">urlencode</span><span class="p">({</span><span class="s2">""</span><span class="p">:</span> <span class="n">redact_value</span><span class="p">(</span><span class="n">unquote_plus</span><span class="p">(</span><span class="n">key</span><span class="p">))})[</span><span class="mi">1</span><span class="p">:]</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="n">unquote_plus</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="n">unquote_plus</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">urlencode</span><span class="p">({</span><span class="n">key</span> <span class="k">if</span> <span class="n">_is_name</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"&lt;key&gt;"</span><span class="p">:</span> <span class="n">redact_value</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">if</span> <span class="n">value</span> <span class="k">else</span> <span class="s2">""</span><span class="p">})</span>
+
+    <span class="n">query</span> <span class="o">=</span> <span class="s2">"&amp;"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_pair</span><span class="p">(</span><span class="n">piece</span><span class="p">)</span> <span class="k">for</span> <span class="n">piece</span> <span class="ow">in</span> <span class="n">parts</span><span class="o">.</span><span class="n">query</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"&amp;"</span><span class="p">)</span> <span class="k">if</span> <span class="n">piece</span><span class="p">)</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="s2">"/"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">segment</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">";"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">segment</span> <span class="ow">in</span> <span class="n">parts</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">))</span>
+    <span class="n">fragment</span> <span class="o">=</span> <span class="n">parts</span><span class="o">.</span><span class="n">fragment</span>
+    <span class="n">route</span> <span class="o">=</span> <span class="n">fragment</span><span class="o">.</span><span class="n">startswith</span><span class="p">((</span><span class="s2">"/"</span><span class="p">,</span> <span class="s2">"!/"</span><span class="p">))</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span>
+        <span class="n">_is_name</span><span class="p">(</span><span class="n">segment</span><span class="p">)</span> <span class="k">for</span> <span class="n">segment</span> <span class="ow">in</span> <span class="n">fragment</span><span class="o">.</span><span class="n">lstrip</span><span class="p">(</span><span class="s2">"!"</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span> <span class="k">if</span> <span class="n">segment</span>
     <span class="p">)</span>
-    <span class="k">return</span> <span class="n">urlunsplit</span><span class="p">((</span><span class="n">parts</span><span class="o">.</span><span class="n">scheme</span><span class="p">,</span> <span class="n">parts</span><span class="o">.</span><span class="n">netloc</span><span class="o">.</span><span class="n">rpartition</span><span class="p">(</span><span class="s2">"@"</span><span class="p">)[</span><span class="mi">2</span><span class="p">],</span> <span class="n">parts</span><span class="o">.</span><span class="n">path</span><span class="p">,</span> <span class="n">query</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span></div>
+    <span class="n">netloc</span> <span class="o">=</span> <span class="n">parts</span><span class="o">.</span><span class="n">netloc</span><span class="o">.</span><span class="n">rpartition</span><span class="p">(</span><span class="s2">"@"</span><span class="p">)[</span><span class="mi">2</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">urlunsplit</span><span class="p">((</span><span class="n">parts</span><span class="o">.</span><span class="n">scheme</span><span class="p">,</span> <span class="n">netloc</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">query</span><span class="p">,</span> <span class="n">fragment</span> <span class="k">if</span> <span class="n">route</span> <span class="k">else</span> <span class="s2">""</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="redact_header">
+<a class="viewcode-back" href="../../../../_autosummary/ov.capture.probes.redaction.html#ov.capture.probes.redaction.redact_header">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">redact_header</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A header value as it may be persisted: credentials dropped, URLs inside it redacted.</span>
+
+<span class="sd">    &gt;&gt;&gt; redact_header("Link", '&lt;/p?cursor=abc&gt;; rel="next"')</span>
+<span class="sd">    '&lt;/p?cursor=%3Credacted%3A3%3E&gt;; rel="next"'</span>
+<span class="sd">    """</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">SENSITIVE_HEADERS</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">redact_value</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">URL_HEADERS</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">value</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"link"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"&lt;([^&gt;]*)&gt;"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">m</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"&lt;</span><span class="si">{</span><span class="n">redact_url</span><span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span><span class="si">}</span><span class="s2">&gt;"</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"refresh"</span><span class="p">:</span>
+        <span class="n">delay</span><span class="p">,</span> <span class="n">equals</span><span class="p">,</span> <span class="n">target</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">"="</span><span class="p">)</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">delay</span><span class="si">}</span><span class="s2">=</span><span class="si">{</span><span class="n">redact_url</span><span class="p">(</span><span class="n">target</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">equals</span> <span class="k">else</span> <span class="n">value</span>
+    <span class="k">return</span> <span class="n">redact_url</span><span class="p">(</span><span class="n">value</span><span class="p">)</span></div>
 
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_redact_message</span><span class="p">(</span><span class="n">message</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Redact one HAR request or response in place."""</span>
     <span class="k">for</span> <span class="n">header</span> <span class="ow">in</span> <span class="n">message</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"headers"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]:</span>
-        <span class="n">name</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">header</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
-        <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">SENSITIVE_HEADERS</span><span class="p">:</span>
-            <span class="n">header</span><span class="p">[</span><span class="s2">"value"</span><span class="p">]</span> <span class="o">=</span> <span class="n">redact_value</span><span class="p">(</span><span class="n">header</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"value"</span><span class="p">))</span>
-        <span class="k">elif</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"location"</span><span class="p">,</span> <span class="s2">"referer"</span><span class="p">}:</span>
-            <span class="n">header</span><span class="p">[</span><span class="s2">"value"</span><span class="p">]</span> <span class="o">=</span> <span class="n">redact_url</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">header</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"value"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)))</span>
+        <span class="n">header</span><span class="p">[</span><span class="s2">"value"</span><span class="p">]</span> <span class="o">=</span> <span class="n">redact_header</span><span class="p">(</span>
+            <span class="nb">str</span><span class="p">(</span><span class="n">header</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)),</span> <span class="nb">str</span><span class="p">(</span><span class="n">header</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"value"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span>
+        <span class="p">)</span>
     <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="p">[</span><span class="o">*</span><span class="p">(</span><span class="n">message</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cookies"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]),</span> <span class="o">*</span><span class="p">(</span><span class="n">message</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"queryString"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[])]:</span>
         <span class="n">item</span><span class="p">[</span><span class="s2">"value"</span><span class="p">]</span> <span class="o">=</span> <span class="n">redact_value</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"value"</span><span class="p">))</span>
     <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"url"</span><span class="p">,</span> <span class="s2">"redirectURL"</span><span class="p">):</span>
@@ -975,8 +1130,8 @@ window.runMermaid = runMermaid;</script>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -988,7 +1143,7 @@ window.runMermaid = runMermaid;</script>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>

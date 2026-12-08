@@ -62,6 +62,13 @@ Everything a probe needs, injected by the `CaptureSession`.
 `extras` is shared scratch (e.g. the accumulating network record list) so
 streaming probes can hand data to per-state probes without globals.
 
+#### url(url)
+
+`url` as a probe may persist it: without query values when `redact_values`.
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
 ### ov.capture.probes.load_builtin_probes()
 
 Import the builtin probe modules so their `@register_probe` runs.

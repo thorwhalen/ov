@@ -9,6 +9,7 @@ ov.capture.probes.redaction
    .. autosummary::
    
       SENSITIVE_HEADERS
+      URL_HEADERS
       MESSAGE_KEYS
    
    .. rubric:: Functions
@@ -17,7 +18,11 @@ ov.capture.probes.redaction
    
       redact_event_stream
       redact_frame
+      redact_graphql
       redact_har
+      redact_header
+      redact_json_body
       redact_url
       shape_only
+      shape_request_body
    

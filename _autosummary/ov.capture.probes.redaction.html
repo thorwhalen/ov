@@ -30,8 +30,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx_autodoc_typehints.css?v=057ac668" />
@@ -39,12 +39,12 @@
     <link rel="stylesheet" type="text/css" href="../_static/epythet.css?v=feb3a0ec" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=8618f531"></script>
+    <script src="../_static/documentation_options.js?v=bafade30"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.9" />
+  <meta name="docsearch:version" content="0.1.10" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -440,23 +440,29 @@
 <span id="ov-capture-probes-redaction"></span><h1>ov.capture.probes.redaction<a class="headerlink" href="#module-ov.capture.probes.redaction" title="Link to this heading">#</a></h1>
 <p>What of a captured payload is persisted when <code class="docutils literal notranslate"><span class="pre">redact_values</span></code> is on: its shape, not its values.</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="#ov.capture.probes.redaction.shape_only" title="ov.capture.probes.redaction.shape_only"><code class="xref py py-func docutils literal notranslate"><span class="pre">shape_only()</span></code></a> redacts a parsed JSON value (request bodies).</p></li>
+<li><p><a class="reference internal" href="#ov.capture.probes.redaction.shape_only" title="ov.capture.probes.redaction.shape_only"><code class="xref py py-func docutils literal notranslate"><span class="pre">shape_only()</span></code></a> redacts a parsed JSON value; <a class="reference internal" href="#ov.capture.probes.redaction.shape_request_body" title="ov.capture.probes.redaction.shape_request_body"><code class="xref py py-func docutils literal notranslate"><span class="pre">shape_request_body()</span></code></a> does so while keeping a
+GraphQL document (the app’s code) with its inline literals removed, which the analyzers read.</p></li>
+<li><p><a class="reference internal" href="#ov.capture.probes.redaction.redact_json_body" title="ov.capture.probes.redaction.redact_json_body"><code class="xref py py-func docutils literal notranslate"><span class="pre">redact_json_body()</span></code></a> shapes an API (XHR/fetch) JSON response; an introspection result is a
+schema, not data, and is kept.</p></li>
 <li><p><a class="reference internal" href="#ov.capture.probes.redaction.redact_frame" title="ov.capture.probes.redaction.redact_frame"><code class="xref py py-func docutils literal notranslate"><span class="pre">redact_frame()</span></code></a> does the same for a realtime payload (a WebSocket frame, a Server-Sent-Event’s
 data), keeping the protocol it carries: the message name (<code class="docutils literal notranslate"><span class="pre">type</span></code>, <code class="docutils literal notranslate"><span class="pre">event</span></code>…), the socket.io
 packet type and event name, and the STOMP command, which are the app’s vocabulary and what the
 <code class="docutils literal notranslate"><span class="pre">realtime</span></code> analyzer reads. A name or key that looks like an identifier or a secret is dropped.</p></li>
 <li><p><a class="reference internal" href="#ov.capture.probes.redaction.redact_event_stream" title="ov.capture.probes.redaction.redact_event_stream"><code class="xref py py-func docutils literal notranslate"><span class="pre">redact_event_stream()</span></code></a> applies it to each <code class="docutils literal notranslate"><span class="pre">data:</span></code> line of a <code class="docutils literal notranslate"><span class="pre">text/event-stream</span></code> body.</p></li>
-<li><p><a class="reference internal" href="#ov.capture.probes.redaction.redact_url" title="ov.capture.probes.redaction.redact_url"><code class="xref py py-func docutils literal notranslate"><span class="pre">redact_url()</span></code></a> keeps a URL’s query keys and drops their values.</p></li>
+<li><p><a class="reference internal" href="#ov.capture.probes.redaction.redact_url" title="ov.capture.probes.redaction.redact_url"><code class="xref py py-func docutils literal notranslate"><span class="pre">redact_url()</span></code></a> keeps a URL’s query keys and hash route and drops the values.</p></li>
 <li><p><a class="reference internal" href="#ov.capture.probes.redaction.redact_har" title="ov.capture.probes.redaction.redact_har"><code class="xref py py-func docutils literal notranslate"><span class="pre">redact_har()</span></code></a> strips a recorded HAR archive of bodies, credentials and frame values.</p></li>
 </ul>
-<p>JSON <em>response</em> bodies are not redacted here: the API analyzers read them.</p>
+<p>HTML, script, plain-text and XML bodies, DOM snapshots and screenshots are stored as received.</p>
 <p class="rubric">Module Attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#ov.capture.probes.redaction.SENSITIVE_HEADERS" title="ov.capture.probes.redaction.SENSITIVE_HEADERS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SENSITIVE_HEADERS</span></code></a></p></td>
 <td><p>Headers whose values are credentials.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ov.capture.probes.redaction.MESSAGE_KEYS" title="ov.capture.probes.redaction.MESSAGE_KEYS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MESSAGE_KEYS</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ov.capture.probes.redaction.URL_HEADERS" title="ov.capture.probes.redaction.URL_HEADERS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">URL_HEADERS</span></code></a></p></td>
+<td><p>Headers whose value is, or holds, a URL.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ov.capture.probes.redaction.MESSAGE_KEYS" title="ov.capture.probes.redaction.MESSAGE_KEYS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MESSAGE_KEYS</span></code></a></p></td>
 <td><p>Keys whose string value names a message, in the order they are tried.</p></td>
 </tr>
 </tbody>
@@ -471,14 +477,26 @@ packet type and event name, and the STOMP command, which are the app’s vocabul
 <tr class="row-even"><td><p><a class="reference internal" href="#ov.capture.probes.redaction.redact_frame" title="ov.capture.probes.redaction.redact_frame"><code class="xref py py-obj docutils literal notranslate"><span class="pre">redact_frame</span></code></a>(payload)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">payload</span></code> with its values dropped and its protocol and shape kept; non-text is returned as is.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ov.capture.probes.redaction.redact_har" title="ov.capture.probes.redaction.redact_har"><code class="xref py py-obj docutils literal notranslate"><span class="pre">redact_har</span></code></a>(archive)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ov.capture.probes.redaction.redact_graphql" title="ov.capture.probes.redaction.redact_graphql"><code class="xref py py-obj docutils literal notranslate"><span class="pre">redact_graphql</span></code></a>(document)</p></td>
+<td><p>A GraphQL document with its string and number literals emptied and its comments dropped.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#ov.capture.probes.redaction.redact_har" title="ov.capture.probes.redaction.redact_har"><code class="xref py py-obj docutils literal notranslate"><span class="pre">redact_har</span></code></a>(archive)</p></td>
 <td><p>A zipped HAR with no bodies, no credentials, no query values and only the shape of frames.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ov.capture.probes.redaction.redact_url" title="ov.capture.probes.redaction.redact_url"><code class="xref py py-obj docutils literal notranslate"><span class="pre">redact_url</span></code></a>(url)</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">url</span></code> with its query keys kept and their values, and any user:password, dropped.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ov.capture.probes.redaction.redact_header" title="ov.capture.probes.redaction.redact_header"><code class="xref py py-obj docutils literal notranslate"><span class="pre">redact_header</span></code></a>(name, value)</p></td>
+<td><p>A header value as it may be persisted: credentials dropped, URLs inside it redacted.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ov.capture.probes.redaction.shape_only" title="ov.capture.probes.redaction.shape_only"><code class="xref py py-obj docutils literal notranslate"><span class="pre">shape_only</span></code></a>(obj)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ov.capture.probes.redaction.redact_json_body" title="ov.capture.probes.redaction.redact_json_body"><code class="xref py py-obj docutils literal notranslate"><span class="pre">redact_json_body</span></code></a>(body)</p></td>
+<td><p>The shape of a JSON response body, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when it is not JSON (so nothing is stored).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ov.capture.probes.redaction.redact_url" title="ov.capture.probes.redaction.redact_url"><code class="xref py py-obj docutils literal notranslate"><span class="pre">redact_url</span></code></a>(url)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">url</span></code> with query keys and named hash routes kept, and everything that reads as a value dropped.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#ov.capture.probes.redaction.shape_only" title="ov.capture.probes.redaction.shape_only"><code class="xref py py-obj docutils literal notranslate"><span class="pre">shape_only</span></code></a>(obj)</p></td>
 <td><p>Type-preserving redaction of a JSON value (keeps shape for schema synthesis).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ov.capture.probes.redaction.shape_request_body" title="ov.capture.probes.redaction.shape_request_body"><code class="xref py py-obj docutils literal notranslate"><span class="pre">shape_request_body</span></code></a>(body)</p></td>
+<td><p><a class="reference internal" href="#ov.capture.probes.redaction.shape_only" title="ov.capture.probes.redaction.shape_only"><code class="xref py py-func docutils literal notranslate"><span class="pre">shape_only()</span></code></a> for a request body, keeping what names a GraphQL operation.</p></td>
 </tr>
 </tbody>
 </table>
@@ -493,6 +511,12 @@ packet type and event name, and the STOMP command, which are the app’s vocabul
 <dt class="sig sig-object py" id="ov.capture.probes.redaction.SENSITIVE_HEADERS">
 <span class="sig-prename descclassname"><span class="pre">ov.capture.probes.redaction.</span></span><span class="sig-name descname"><span class="pre">SENSITIVE_HEADERS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">frozenset({'authorization',</span> <span class="pre">'cookie',</span> <span class="pre">'proxy-authorization',</span> <span class="pre">'set-cookie',</span> <span class="pre">'x-api-key',</span> <span class="pre">'x-auth-token'})</span></span><a class="headerlink" href="#ov.capture.probes.redaction.SENSITIVE_HEADERS" title="Link to this definition">#</a></dt>
 <dd><p>Headers whose values are credentials.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="ov.capture.probes.redaction.URL_HEADERS">
+<span class="sig-prename descclassname"><span class="pre">ov.capture.probes.redaction.</span></span><span class="sig-name descname"><span class="pre">URL_HEADERS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">frozenset({'content-location',</span> <span class="pre">'link',</span> <span class="pre">'location',</span> <span class="pre">'referer',</span> <span class="pre">'refresh'})</span></span><a class="headerlink" href="#ov.capture.probes.redaction.URL_HEADERS" title="Link to this definition">#</a></dt>
+<dd><p>Headers whose value is, or holds, a URL.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -531,6 +555,22 @@ packet type and event name, and the STOMP command, which are the app’s vocabul
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="ov.capture.probes.redaction.redact_graphql">
+<span class="sig-prename descclassname"><span class="pre">ov.capture.probes.redaction.</span></span><span class="sig-name descname"><span class="pre">redact_graphql</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">document</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ov/capture/probes/redaction.html#redact_graphql"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ov.capture.probes.redaction.redact_graphql" title="Link to this definition">#</a></dt>
+<dd><p>A GraphQL document with its string and number literals emptied and its comments dropped.</p>
+<p>A document whose quoting cannot be read is dropped whole.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">redact_graphql</span><span class="p">(</span><span class="s1">'query { user(email: "a@b.example", age: 41) { id } } # for Ann'</span><span class="p">)</span>
+<span class="go">'query { user(email: "", age: 0) { id } } '</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="ov.capture.probes.redaction.redact_har">
 <span class="sig-prename descclassname"><span class="pre">ov.capture.probes.redaction.</span></span><span class="sig-name descname"><span class="pre">redact_har</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">archive</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ov/capture/probes/redaction.html#redact_har"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ov.capture.probes.redaction.redact_har" title="Link to this definition">#</a></dt>
 <dd><p>A zipped HAR with no bodies, no credentials, no query values and only the shape of frames.</p>
@@ -544,11 +584,48 @@ packet type and event name, and the STOMP command, which are the app’s vocabul
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="ov.capture.probes.redaction.redact_header">
+<span class="sig-prename descclassname"><span class="pre">ov.capture.probes.redaction.</span></span><span class="sig-name descname"><span class="pre">redact_header</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ov/capture/probes/redaction.html#redact_header"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ov.capture.probes.redaction.redact_header" title="Link to this definition">#</a></dt>
+<dd><p>A header value as it may be persisted: credentials dropped, URLs inside it redacted.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">redact_header</span><span class="p">(</span><span class="s2">"Link"</span><span class="p">,</span> <span class="s1">'&lt;/p?cursor=abc&gt;; rel="next"'</span><span class="p">)</span>
+<span class="go">'&lt;/p?cursor=%3Credacted%3A3%3E&gt;; rel="next"'</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ov.capture.probes.redaction.redact_json_body">
+<span class="sig-prename descclassname"><span class="pre">ov.capture.probes.redaction.</span></span><span class="sig-name descname"><span class="pre">redact_json_body</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">body</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ov/capture/probes/redaction.html#redact_json_body"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ov.capture.probes.redaction.redact_json_body" title="Link to this definition">#</a></dt>
+<dd><p>The shape of a JSON response body, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when it is not JSON (so nothing is stored).</p>
+<p>A GraphQL introspection result is a schema, not data: its <code class="docutils literal notranslate"><span class="pre">__schema</span></code> is kept.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">redact_json_body</span><span class="p">(</span><span class="sa">b</span><span class="s1">'{"email": "a@b.example", "ids": [1, 2, 3, 4]}'</span><span class="p">)</span>
+<span class="go">b'{"email": "", "ids": [0, 0, 0]}'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">redact_json_body</span><span class="p">(</span><span class="sa">b</span><span class="s2">")]}' not json"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="ov.capture.probes.redaction.redact_url">
 <span class="sig-prename descclassname"><span class="pre">ov.capture.probes.redaction.</span></span><span class="sig-name descname"><span class="pre">redact_url</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ov/capture/probes/redaction.html#redact_url"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ov.capture.probes.redaction.redact_url" title="Link to this definition">#</a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">url</span></code> with its query keys kept and their values, and any user:password, dropped.</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">redact_url</span><span class="p">(</span><span class="s2">"wss://me:pw@x.test/s?token=abc&amp;v="</span><span class="p">)</span>
+<dd><p><code class="docutils literal notranslate"><span class="pre">url</span></code> with query keys and named hash routes kept, and everything that reads as a value dropped.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">redact_url</span><span class="p">(</span><span class="s2">"wss://me:pw@x.test/s;jsessionid=A1B2?token=abc&amp;v="</span><span class="p">)</span>
 <span class="go">'wss://x.test/s?token=%3Credacted%3A3%3E&amp;v='</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">redact_url</span><span class="p">(</span><span class="s2">"https://x.test/app#/users/list"</span><span class="p">),</span> <span class="n">redact_url</span><span class="p">(</span><span class="s2">"https://x.test/cb#access_token=abc"</span><span class="p">)</span>
+<span class="go">('https://x.test/app#/users/list', 'https://x.test/cb')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">redact_url</span><span class="p">(</span><span class="s2">"https://x.test/r?abc123def#/reset/9f8e7d6c"</span><span class="p">),</span> <span class="n">redact_url</span><span class="p">(</span><span class="s2">"data:text/plain,hi"</span><span class="p">)</span>
+<span class="go">('https://x.test/r?%3Credacted%3A9%3E', 'data:&lt;redacted:13&gt;')</span>
 </pre></div>
 </div>
 <dl class="field-list simple">
@@ -564,7 +641,25 @@ packet type and event name, and the STOMP command, which are the app’s vocabul
 <dd><p>Type-preserving redaction of a JSON value (keeps shape for schema synthesis).</p>
 <p>Replaces leaf values with type-zero placeholders so GenSON still infers the
 correct schema while no actual value (which may be a secret/PII) is
-persisted. Arrays are sampled to keep the store bounded.</p>
+persisted. An array keeps its first three items, then each further distinct
+shape, up to a bound.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ov.capture.probes.redaction.shape_request_body">
+<span class="sig-prename descclassname"><span class="pre">ov.capture.probes.redaction.</span></span><span class="sig-name descname"><span class="pre">shape_request_body</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">body</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ov/capture/probes/redaction.html#shape_request_body"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ov.capture.probes.redaction.shape_request_body" title="Link to this definition">#</a></dt>
+<dd><p><a class="reference internal" href="#ov.capture.probes.redaction.shape_only" title="ov.capture.probes.redaction.shape_only"><code class="xref py py-func docutils literal notranslate"><span class="pre">shape_only()</span></code></a> for a request body, keeping what names a GraphQL operation.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">shape_request_body</span><span class="p">({</span><span class="s2">"query"</span><span class="p">:</span> <span class="s2">"query Me { me { id } }"</span><span class="p">,</span> <span class="s2">"variables"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"token"</span><span class="p">:</span> <span class="s2">"s3cr3t"</span><span class="p">}})</span>
+<span class="go">{'query': 'query Me { me { id } }', 'variables': {'token': ''}}</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shape_request_body</span><span class="p">({</span><span class="s2">"query"</span><span class="p">:</span> <span class="s2">"red shoes size 41"</span><span class="p">})</span>
+<span class="go">{'query': ''}</span>
+</pre></div>
+</div>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a></span></p>
@@ -623,11 +718,16 @@ persisted. Arrays are sampled to keep the store bounded.</p>
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.capture.probes.redaction.MESSAGE_KEYS"><code class="docutils literal notranslate"><span class="pre">MESSAGE_KEYS</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.capture.probes.redaction.SENSITIVE_HEADERS"><code class="docutils literal notranslate"><span class="pre">SENSITIVE_HEADERS</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.capture.probes.redaction.URL_HEADERS"><code class="docutils literal notranslate"><span class="pre">URL_HEADERS</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.capture.probes.redaction.redact_event_stream"><code class="docutils literal notranslate"><span class="pre">redact_event_stream()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.capture.probes.redaction.redact_frame"><code class="docutils literal notranslate"><span class="pre">redact_frame()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.capture.probes.redaction.redact_graphql"><code class="docutils literal notranslate"><span class="pre">redact_graphql()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.capture.probes.redaction.redact_har"><code class="docutils literal notranslate"><span class="pre">redact_har()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.capture.probes.redaction.redact_header"><code class="docutils literal notranslate"><span class="pre">redact_header()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.capture.probes.redaction.redact_json_body"><code class="docutils literal notranslate"><span class="pre">redact_json_body()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.capture.probes.redaction.redact_url"><code class="docutils literal notranslate"><span class="pre">redact_url()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.capture.probes.redaction.shape_only"><code class="docutils literal notranslate"><span class="pre">shape_only()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ov.capture.probes.redaction.shape_request_body"><code class="docutils literal notranslate"><span class="pre">shape_request_body()</span></code></a></li>
 </ul>
   </nav></div>
 
@@ -653,8 +753,8 @@ persisted. Arrays are sampled to keep the store bounded.</p>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -666,7 +766,7 @@ persisted. Arrays are sampled to keep the store bounded.</p>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>

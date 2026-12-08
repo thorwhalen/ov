@@ -1,4 +1,4 @@
-> built 2026-12-08 09:39 UTC from e17b494 (main) · ov 0.1.9. Details: build_info.json
+> built 2026-12-08 10:06 UTC from f8f7860 (main) · ov 0.1.10. Details: build_info.json
 
 # index.html.md
 
@@ -82,7 +82,7 @@ Each agent reuses Phase 1–3 machinery unchanged and routes by the §10 cost ga
 
 ## Authorization & privacy
 
-`ov` analyzes *publicly served* frontend material and observable network behavior of targets you are **authorized** to inspect. Foreign-target runs require an explicit `authorized=True` acknowledgement; secret/PII capture is off by default: storage, cookie, credential-header, request-body, WebSocket-frame and event-stream values are redacted (names and shapes are kept), and the HAR is stored without bodies, query values or credentials. JSON response bodies and the URLs in network records are stored as received. It does not defeat access controls.
+`ov` analyzes *publicly served* frontend material and observable network behavior of targets you are **authorized** to inspect. Foreign-target runs require an explicit `authorized=True` acknowledgement; secret/PII capture is off by default: storage, cookie, credential-header, request-body, WebSocket-frame and event-stream values are redacted (names and shapes are kept), and the HAR is stored without bodies, query values or credentials. URLs in network, navigation, console and fingerprint records and in their headers keep query keys but not values. XHR/fetch responses are stored as a JSON shape or not at all (fetched scripts and source maps excepted); a GraphQL document keeps its identifiers, without inline literals. Everything else is stored as captured: the pages and scripts the browser loads, DOM and accessibility snapshots, screenshots, console text, the journey steps, the target URL you gave, URL paths and object keys. It does not defeat access controls.
 
 ## Status
 
@@ -3699,6 +3699,13 @@ Everything a probe needs, injected by the `CaptureSession`.
 `extras` is shared scratch (e.g. the accumulating network record list) so
 streaming probes can hand data to per-state probes without globals.
 
+#### url(url)
+
+`url` as a probe may persist it: without query values when `redact_values`.
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
 ### ov.capture.probes.load_builtin_probes()
 
 Import the builtin probe modules so their `@register_probe` runs.
@@ -3854,31 +3861,39 @@ Snapshot current state into artifacts. Default: nothing.
 
 What of a captured payload is persisted when `redact_values` is on: its shape, not its values.
 
-- [`shape_only()`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.shape_only) redacts a parsed JSON value (request bodies).
+- [`shape_only()`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.shape_only) redacts a parsed JSON value; [`shape_request_body()`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.shape_request_body) does so while keeping a
+  GraphQL document (the app’s code) with its inline literals removed, which the analyzers read.
+- [`redact_json_body()`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.redact_json_body) shapes an API (XHR/fetch) JSON response; an introspection result is a
+  schema, not data, and is kept.
 - [`redact_frame()`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.redact_frame) does the same for a realtime payload (a WebSocket frame, a Server-Sent-Event’s
   data), keeping the protocol it carries: the message name (`type`, `event`…), the socket.io
   packet type and event name, and the STOMP command, which are the app’s vocabulary and what the
   `realtime` analyzer reads. A name or key that looks like an identifier or a secret is dropped.
 - [`redact_event_stream()`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.redact_event_stream) applies it to each `data:` line of a `text/event-stream` body.
-- [`redact_url()`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.redact_url) keeps a URL’s query keys and drops their values.
+- [`redact_url()`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.redact_url) keeps a URL’s query keys and hash route and drops the values.
 - [`redact_har()`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.redact_har) strips a recorded HAR archive of bodies, credentials and frame values.
 
-JSON *response* bodies are not redacted here: the API analyzers read them.
+HTML, script, plain-text and XML bodies, DOM snapshots and screenshots are stored as received.
 
 ### Module Attributes
 
 | [`SENSITIVE_HEADERS`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.SENSITIVE_HEADERS)   | Headers whose values are credentials.                                 |
 |----------------------------------------------------------------------|-----------------------------------------------------------------------|
+| [`URL_HEADERS`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.URL_HEADERS)         | Headers whose value is, or holds, a URL.                              |
 | [`MESSAGE_KEYS`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.MESSAGE_KEYS)        | Keys whose string value names a message, in the order they are tried. |
 
 ### Functions
 
-| [`redact_event_stream`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.redact_event_stream)(body)   | A `text/event-stream` body with each event's data shaped and its id dropped.                   |
-|------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
-| [`redact_frame`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.redact_frame)(payload)       | `payload` with its values dropped and its protocol and shape kept; non-text is returned as is. |
-| [`redact_har`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.redact_har)(archive)         | A zipped HAR with no bodies, no credentials, no query values and only the shape of frames.     |
-| [`redact_url`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.redact_url)(url)             | `url` with its query keys kept and their values, and any user:password, dropped.               |
-| [`shape_only`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.shape_only)(obj)             | Type-preserving redaction of a JSON value (keeps shape for schema synthesis).                  |
+| [`redact_event_stream`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.redact_event_stream)(body)   | A `text/event-stream` body with each event's data shaped and its id dropped.                                              |
+|------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------|
+| [`redact_frame`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.redact_frame)(payload)       | `payload` with its values dropped and its protocol and shape kept; non-text is returned as is.                            |
+| [`redact_graphql`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.redact_graphql)(document)    | A GraphQL document with its string and number literals emptied and its comments dropped.                                  |
+| [`redact_har`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.redact_har)(archive)         | A zipped HAR with no bodies, no credentials, no query values and only the shape of frames.                                |
+| [`redact_header`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.redact_header)(name, value)  | A header value as it may be persisted: credentials dropped, URLs inside it redacted.                                      |
+| [`redact_json_body`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.redact_json_body)(body)      | The shape of a JSON response body, or `None` when it is not JSON (so nothing is stored).                                  |
+| [`redact_url`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.redact_url)(url)             | `url` with query keys and named hash routes kept, and everything that reads as a value dropped.                           |
+| [`shape_only`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.shape_only)(obj)             | Type-preserving redaction of a JSON value (keeps shape for schema synthesis).                                             |
+| [`shape_request_body`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.shape_request_body)(body)    | [`shape_only()`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.shape_only) for a request body, keeping what names a GraphQL operation. |
 
 ### ov.capture.probes.redaction.MESSAGE_KEYS *= ('type', 'event', 'action', 'op', 'method', 'cmd')*
 
@@ -3887,6 +3902,10 @@ Keys whose string value names a message, in the order they are tried.
 ### ov.capture.probes.redaction.SENSITIVE_HEADERS *= frozenset({'authorization', 'cookie', 'proxy-authorization', 'set-cookie', 'x-api-key', 'x-auth-token'})*
 
 Headers whose values are credentials.
+
+### ov.capture.probes.redaction.URL_HEADERS *= frozenset({'content-location', 'link', 'location', 'referer', 'refresh'})*
+
+Headers whose value is, or holds, a URL.
 
 ### ov.capture.probes.redaction.redact_event_stream(body)
 
@@ -3918,6 +3937,20 @@ A socket.io namespace and ack id are dropped from the packet prefix.
 * **Return type:**
   [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
 
+### ov.capture.probes.redaction.redact_graphql(document)
+
+A GraphQL document with its string and number literals emptied and its comments dropped.
+
+A document whose quoting cannot be read is dropped whole.
+
+```pycon
+>>> redact_graphql('query { user(email: "a@b.example", age: 41) { id } } # for Ann')
+'query { user(email: "", age: 0) { id } } '
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
 ### ov.capture.probes.redaction.redact_har(archive)
 
 A zipped HAR with no bodies, no credentials, no query values and only the shape of frames.
@@ -3928,13 +3961,45 @@ Only the `.har` document is kept: every other member of the archive is a body. R
 * **Return type:**
   [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
 
-### ov.capture.probes.redaction.redact_url(url)
+### ov.capture.probes.redaction.redact_header(name, value)
 
-`url` with its query keys kept and their values, and any user:password, dropped.
+A header value as it may be persisted: credentials dropped, URLs inside it redacted.
 
 ```pycon
->>> redact_url("wss://me:pw@x.test/s?token=abc&v=")
+>>> redact_header("Link", '</p?cursor=abc>; rel="next"')
+'</p?cursor=%3Credacted%3A3%3E>; rel="next"'
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### ov.capture.probes.redaction.redact_json_body(body)
+
+The shape of a JSON response body, or `None` when it is not JSON (so nothing is stored).
+
+A GraphQL introspection result is a schema, not data: its `__schema` is kept.
+
+```pycon
+>>> redact_json_body(b'{"email": "a@b.example", "ids": [1, 2, 3, 4]}')
+b'{"email": "", "ids": [0, 0, 0]}'
+>>> redact_json_body(b")]}' not json") is None
+True
+```
+
+* **Return type:**
+  [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+### ov.capture.probes.redaction.redact_url(url)
+
+`url` with query keys and named hash routes kept, and everything that reads as a value dropped.
+
+```pycon
+>>> redact_url("wss://me:pw@x.test/s;jsessionid=A1B2?token=abc&v=")
 'wss://x.test/s?token=%3Credacted%3A3%3E&v='
+>>> redact_url("https://x.test/app#/users/list"), redact_url("https://x.test/cb#access_token=abc")
+('https://x.test/app#/users/list', 'https://x.test/cb')
+>>> redact_url("https://x.test/r?abc123def#/reset/9f8e7d6c"), redact_url("data:text/plain,hi")
+('https://x.test/r?%3Credacted%3A9%3E', 'data:<redacted:13>')
 ```
 
 * **Return type:**
@@ -3946,7 +4011,22 @@ Type-preserving redaction of a JSON value (keeps shape for schema synthesis).
 
 Replaces leaf values with type-zero placeholders so GenSON still infers the
 correct schema while no actual value (which may be a secret/PII) is
-persisted. Arrays are sampled to keep the store bounded.
+persisted. An array keeps its first three items, then each further distinct
+shape, up to a bound.
+
+* **Return type:**
+  [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
+
+### ov.capture.probes.redaction.shape_request_body(body)
+
+[`shape_only()`](_autosummary/ov.capture.probes.redaction.html.md#ov.capture.probes.redaction.shape_only) for a request body, keeping what names a GraphQL operation.
+
+```pycon
+>>> shape_request_body({"query": "query Me { me { id } }", "variables": {"token": "s3cr3t"}})
+{'query': 'query Me { me { id } }', 'variables': {'token': ''}}
+>>> shape_request_body({"query": "red shoes size 41"})
+{'query': ''}
+```
 
 * **Return type:**
   [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
@@ -5325,18 +5405,16 @@ True
 
 # About this build
 
-This documentation was built on **2026-12-08 09:39 UTC** from commit <a href="https://github.com/thorwhalen/ov/commit/e17b4946aa269646b59c30d953c027529c5e7ebb"><code>e17b494</code></a> on branch <code>main</code>, for **ov 0.1.9** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-08 10:06 UTC** from commit <a href="https://github.com/thorwhalen/ov/commit/f8f7860232887336fcb23ad8c6b5843cd2e841e0"><code>f8f7860</code></a> on branch <code>main</code>, for **ov 0.1.10** (from <code>pyproject.toml</code>).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.1.9) is behind the latest release on PyPI (0.1.10): `pip install ov` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                                                                                                                                      |
 |---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/ov/commit/e17b4946aa269646b59c30d953c027529c5e7ebb"><code>e17b4946aa269646b59c30d953c027529c5e7ebb</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/ov/commit/f8f7860232887336fcb23ad8c6b5843cd2e841e0"><code>f8f7860232887336fcb23ad8c6b5843cd2e841e0</code></a> |
 | Branch              | <code>main</code>                                                                                                                                    |
 | Tags at this commit | none                                                                                                                                                 |
 | Working tree        | clean                                                                                                                                                |
@@ -5347,9 +5425,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/ov</code>                                                                 |
-| Run          | <a href="https://github.com/thorwhalen/ov/actions/runs/48031351287">48031351287</a>        |
+| Run          | <a href="https://github.com/thorwhalen/ov/actions/runs/48035978115">48035978115</a>        |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>e17b4946aa269646b59c30d953c027529c5e7ebb</code> (in the history of the built commit) |
+| Event commit | <code>f8f7860232887336fcb23ad8c6b5843cd2e841e0</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -5374,13 +5452,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/ov/0.1.10/">0.1.10</a>, newer than the documented version (0.1.9).
+Latest release: <a href="https://pypi.org/project/ov/0.1.10/">0.1.10</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/ov && cd ov
-git checkout e17b4946aa269646b59c30d953c027529c5e7ebb
+git checkout f8f7860232887336fcb23ad8c6b5843cd2e841e0
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
