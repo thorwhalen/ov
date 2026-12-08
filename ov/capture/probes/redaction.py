@@ -327,12 +327,13 @@ def redact_header(name: str, value: str) -> str:
     if name == "link":
         return re.sub(r"<([^<>]*)>", lambda m: f"<{redact_url(m[1])}>", value)
     if name == "refresh":
-        parts = re.match(r"([^;,]*)([;,])(.*)", value, re.S)
-        if not parts:
-            return value
+        # "<delay>[;, or space][url=]<target>"; a browser takes whitespace as the separator too
+        parts = re.match(r"\s*([0-9.]*)\s*([;,]?)\s*(.*)", value, re.S)
         delay, sep, target = parts.groups()
-        target = re.sub(r"(?i)^\s*url\s*=\s*", "", target).strip().strip("'\"")
-        return f"{delay}{sep} url={redact_url(target)}"
+        target = re.sub(r"(?i)^url\s*=\s*", "", target).strip().strip("'\"")
+        if not target:
+            return value  # a delay alone
+        return f"{delay}{sep or ';'} url={redact_url(target)}"
     return redact_url(value)
 
 
