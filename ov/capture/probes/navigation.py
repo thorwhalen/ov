@@ -75,7 +75,9 @@ class NavigationProbe(Probe):
                 spa = ctx.page.evaluate("window.__ov_nav || []")
             except Exception:  # noqa: BLE001
                 spa = []
-        spa = [{**entry, "url": ctx.url(entry.get("url"))} for entry in spa]
+        # ``window.__ov_nav`` is the page's to overwrite: keep only what looks like ours.
+        entries = spa if isinstance(spa, list) else []
+        spa = [{**e, "url": ctx.url(str(e.get("url") or ""))} for e in entries if isinstance(e, dict)]
         payload = {"hard": self.events, "soft": spa}
         art = ctx.store.put_artifact(
             json.dumps(payload, indent=2).encode("utf-8"),

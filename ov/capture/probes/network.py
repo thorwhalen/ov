@@ -16,11 +16,10 @@ import json
 from typing import Any
 
 from ...base import Artifact
-from ...util import redact_value
 from . import Probe, ProbeContext, register_probe
 from .redaction import (
-    SENSITIVE_HEADERS,
     redact_event_stream,
+    redact_header,
     redact_json_body,
     shape_request_body,
 )
@@ -29,10 +28,7 @@ from .redaction import (
 def _scrub_headers(headers: dict[str, str], *, redact: bool) -> dict[str, str]:
     if not redact:
         return dict(headers)
-    return {
-        k: (redact_value(v) if k.lower() in SENSITIVE_HEADERS else v)
-        for k, v in headers.items()
-    }
+    return {k: redact_header(k, v) for k, v in headers.items()}
 
 
 def _capturable(content_type: str | None, config) -> bool:
@@ -42,18 +38,21 @@ def _capturable(content_type: str | None, config) -> bool:
     return base in config.capture_body_content_types
 
 
-def _redacted_body(body: bytes, content_type: str, resource_type: str) -> bytes | None:
+def _redacted_body(body: bytes, content_type: str, resource_type: str, url: str) -> bytes | None:
     """What of a response body is stored when redacting; ``None`` for nothing.
 
-    API traffic (XHR/fetch) is where user data travels. Documents, scripts and
-    source maps are the served app, and are kept.
+    API traffic (XHR/fetch) is where user data travels, whatever it is labelled:
+    it is kept as a JSON shape or not at all, except fetched scripts and source
+    maps. Documents and scripts the page loads are the served app, and are kept.
     """
     kind = content_type.split(";")[0].strip().lower()
     if kind == "text/event-stream":
         return redact_event_stream(body)
-    if "json" in kind and resource_type in ("xhr", "fetch"):
-        return redact_json_body(body)
-    return body
+    if resource_type not in ("xhr", "fetch"):
+        return body
+    if "javascript" in kind or url.partition("?")[0].endswith(".map"):
+        return body
+    return redact_json_body(body)
 
 
 @register_probe("network", produces=("request", "network"))
@@ -110,7 +109,7 @@ class NetworkProbe(Probe):
                 try:
                     body = response.body()
                     if body is not None and ctx.config.redact_values:
-                        body = _redacted_body(body, content_type, req.resource_type)
+                        body = _redacted_body(body, content_type, req.resource_type, response.url)
                         if body is None:
                             rec["body_redacted"] = "not JSON"
                     if body is not None and len(body) <= ctx.config.max_body_bytes:

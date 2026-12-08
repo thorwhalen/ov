@@ -159,6 +159,8 @@ class FingerprintProbe(Probe):
         headers = self._main_doc_headers(ctx)
         findings = detect_technologies(signals, headers)
         ctx.run.fingerprint = findings
+        if signals.get("scripts"):
+            signals = {**signals, "scripts": [ctx.url(src) for src in signals["scripts"]]}
 
         art = ctx.store.put_artifact(
             json.dumps({"signals": signals, "headers": headers}, indent=2).encode(
