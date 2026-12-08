@@ -1,0 +1,18 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>IndexedDB fixture</title></head>
+<body><p>An app that keeps notes in IndexedDB.</p>
+<script>
+  // two object stores, three notes and no tags; window.__idb_ready is set when written
+  const req = indexedDB.open('notes-app', 1);
+  req.onupgradeneeded = () => {
+    const db = req.result;
+    db.createObjectStore('notes', { keyPath: 'id' });
+    db.createObjectStore('tags');
+  };
+  req.onsuccess = () => {
+    const db = req.result;
+    const tx = db.transaction('notes', 'readwrite');
+    for (const id of [1, 2, 3]) tx.objectStore('notes').put({ id, text: 'secret ' + id });
+    tx.oncomplete = () => { db.close(); window.__idb_ready = true; };
+  };
+</script></body></html>

@@ -265,6 +265,7 @@ def check_requirements(
     if "clis" in want:
         for cli, hint in (
             ("retire", "npm install -g retire"),
+            ("lighthouse", "npm install -g lighthouse  # the opt-in `lighthouse` probe"),
             ("wappalyzer", "pipx install wappalyzer  # GPL-3.0, optional"),
         ):
             ver = _which_version(cli)

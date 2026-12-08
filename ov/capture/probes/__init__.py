@@ -41,6 +41,7 @@ class ProbeContext:
     config: OvConfig
     page: Any = None  # Playwright Page
     cdp: Any = None  # CdpSession | None
+    read_only: bool = False  # the session aborts writes; a probe that leaves the browser must not make any
     step: JourneyStep | None = None
     extras: dict[str, Any] = field(default_factory=dict)
 
@@ -83,6 +84,7 @@ def load_builtin_probes() -> None:
         console,
         dom,
         fingerprint,
+        lighthouse,
         navigation,
         network,
         perf,

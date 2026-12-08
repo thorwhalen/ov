@@ -30,8 +30,9 @@ The arch/API reconstruction and evidence layers have optional extras (`pip insta
 
 Capture is organized into **probes** — independent, registerable units that each write typed artifacts into a content-addressed store:
 
-- **Behavioral**: `navigation`, `network` (request/response + size-capped bodies), `dom` (serialized DOM + ARIA snapshot + full AX tree), `screenshot`, `console`, `perf`, `storage`, `websocket`, `sse`.
+- **Behavioral**: `navigation`, `network` (request/response + size-capped bodies), `dom` (serialized DOM + ARIA snapshot + full AX tree), `screenshot`, `console`, `perf`, `storage` (keys, cookie flags, IndexedDB stores and record counts; values redacted), `websocket`, `sse`.
 - **Static**: `fingerprint` (framework/library detection), `assets` (inventory).
+- **External, opt-in**: `lighthouse` — one Lighthouse audit of the entry page (category scores and failing audits), when the `lighthouse` CLI is installed (`npm install -g lighthouse`; `ov check` lists it). It audits an anonymous first visit in its own Chrome. It runs only when named (`probes=[..., "lighthouse"]`; `"all"` leaves opt-in probes out), and is skipped under `read_only`.
 
 The five **operate** primitives — `observe` / `act` / `journal` / `progress` / `snapshot_state` — are the deterministic, LLM-free "hands" the host (or a scripted driver) uses to drive a journey; the journey trace *is* the UX evidence.
 
@@ -80,7 +81,7 @@ Each agent reuses Phase 1–3 machinery unchanged and routes by the §10 cost ga
 
 ## Status
 
-Built in phases (see the GitHub issues). **Phases 1–3** are shipped: the capture spine + operate primitives, the deterministic UX + architecture analysis + reports + synopsis, and the host-agent skill layer with the grounded evidence bundle. **Phase 4** adds the optional in-package agent layer (`ov[agents]`, above) and **review mode** — own-target diff / regression detection (`ov.diff`, `ov.overview(url, mode="review")`). Its remaining depth items (source-map / GraphQL / Lighthouse probes) are deferred to follow-up issues.
+Built in phases (see the GitHub issues). **Phases 1–3** are shipped: the capture spine + operate primitives, the deterministic UX + architecture analysis + reports + synopsis, and the host-agent skill layer with the grounded evidence bundle. **Phase 4** adds the optional in-package agent layer (`ov[agents]`, above) and **review mode** — own-target diff / regression detection (`ov.diff`, `ov.overview(url, mode="review")`). Its depth items (source maps, GraphQL introspection, Lighthouse, WebSocket / perf / storage depth) are in.
 
 ---
 

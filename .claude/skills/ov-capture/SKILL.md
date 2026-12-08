@@ -33,8 +33,9 @@ headed=False, store=None, crawl_pages=None, config=None, authorized=None)`.
 `probes="default"` enables: `navigation`, `network`, `dom` (DOM + ARIA snapshot +
 full AX tree), `screenshot`, `console`, `fingerprint`, `assets`, `a11y` (computed
 text styles for contrast + axe-core if available). `probes="all"` adds `perf`
-(Core Web Vitals), `storage` (redacted), `websocket`, `sse`. Or pass an explicit
-list. Unknown names are ignored with a note on the run.
+(Core Web Vitals), `storage` (redacted), `websocket`, `sse`; it leaves out opt-in
+probes. `lighthouse` (one Lighthouse audit, needs the `lighthouse` CLI, skipped under
+`read_only`) runs only when named. Or pass an explicit list. Unknown names are ignored with a note on the run.
 
 Pick probes by goal: UX/accessibility → keep `a11y` + add `perf`; API
 reconstruction → ensure `network` (default); realtime app → add `websocket`/`sse`.

@@ -73,7 +73,8 @@ def observe(
         journey: an optional scripted action list (guided-replay), each item an
             :class:`~ov.base.Action` or a dict like ``{"type": "click", "ref": "e3"}``.
         mode: ``"reconstruct"`` (foreign target) or ``"review"`` (own target).
-        probes: ``"default"``, ``"all"``, or an iterable of probe names.
+        probes: ``"default"``, ``"all"`` (every probe but the opt-in ones, such as
+            ``"lighthouse"``), or an iterable of probe names.
         headed: run the browser headed (default headless).
         store: a :class:`~ov.capture.stores.CaptureStore`, a path, or ``None``.
         crawl_pages: if set (>1), politely crawl that many same-origin pages.
