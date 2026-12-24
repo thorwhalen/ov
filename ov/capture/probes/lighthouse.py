@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -29,6 +30,11 @@ TIMEOUT_S = 180
 #: Characters cmd.exe gives a meaning to, refused in a URL when Lighthouse is an npm ``.cmd`` shim.
 _CMD_META = frozenset('&|<>^%"!()')
 _SHIM_SUFFIXES = (".cmd", ".bat")
+#: ``"%~dp0\\<path>\\lighthouse\\cli\\index.js"`` (or ``%dp0%``) as a shim spells it.
+_SHIM_SCRIPT = re.compile(
+    r'"%(?:~dp0|dp0%)\\?([^"%]*?lighthouse[\\/]cli[\\/]index\.js)"', re.IGNORECASE
+)
+_SHIM_READ_CHARS = 20_000
 #: Seconds Lighthouse gets to close its Chrome after SIGINT, before SIGKILL.
 KILL_GRACE_S = 5
 #: An audit scoring below this is listed as failing (Lighthouse shows < 0.9 as not passed).
@@ -37,11 +43,15 @@ PASS_SCORE = 0.9
 MAX_AUDITS = 10
 
 
+class LighthouseRefused(ValueError):
+    """ov's own refusal to run Lighthouse; its message is quoted in the run's note."""
+
+
 def lighthouse_command() -> list[str] | None:
     """The command that runs Lighthouse, or ``None`` when the CLI is not installed.
 
     On Windows npm installs a ``lighthouse.cmd`` shim, which runs through cmd.exe and would
-    reparse the URL; when the CLI script sits beside it, ``node`` runs that script directly.
+    reparse the URL; when the CLI script can be found from it, ``node`` runs that script directly.
     """
     path = shutil.which("lighthouse")
     if not path:
@@ -50,17 +60,47 @@ def lighthouse_command() -> list[str] | None:
 
 
 def _node_command_for_shim(path: str, *, node: str | None) -> list[str] | None:
-    """``[node, <the CLI script>]`` for an npm ``.cmd``/``.bat`` shim whose script is there, else None.
+    """``[node, <the CLI script>]`` for a ``.cmd``/``.bat`` shim whose script is found, else None.
+
+    Looked for: beside the shim (npm's global layout), at the path
+    the shim's own text names (pnpm), then beside a ``node_modules/.bin`` folder.
+    A ``node.exe`` beside the shim is preferred, as the shim itself does.
 
     >>> _node_command_for_shim("/usr/bin/lighthouse", node="node") is None
     True
     """
     if not node or not path.lower().endswith(_SHIM_SUFFIXES):
         return None
-    script = os.path.join(
-        os.path.dirname(path), "node_modules", "lighthouse", "cli", "index.js"
-    )
-    return [node, script] if os.path.isfile(script) else None
+    path = os.path.abspath(path)
+    folder = os.path.dirname(path)
+    candidates = [
+        os.path.join(folder, "node_modules", "lighthouse", "cli", "index.js"),
+        *_scripts_named_in(path),
+    ]
+    if os.path.basename(folder) == ".bin":  # node_modules/.bin: the package is beside it
+        candidates.append(
+            os.path.join(os.path.dirname(folder), "lighthouse", "cli", "index.js")
+        )
+    script = next((c for c in candidates if os.path.isfile(c)), None)
+    if script is None:
+        return None
+    local_node = os.path.join(folder, "node.exe")
+    return [local_node if os.path.isfile(local_node) else node, script]
+
+
+def _scripts_named_in(shim: str) -> list[str]:
+    """The Lighthouse CLI scripts a shim's text points at, relative to its own folder."""
+    try:
+        with open(shim, encoding="utf-8", errors="replace") as handle:
+            text = handle.read(_SHIM_READ_CHARS)
+    except OSError:
+        return []
+    return [
+        os.path.normpath(
+            os.path.join(os.path.dirname(shim), *found.replace("\\", "/").split("/"))
+        )
+        for found in _SHIM_SCRIPT.findall(text)
+    ]
 
 
 def _unsafe_for_shim(url: str, command: list[str], *, windows: bool) -> bool:
@@ -97,16 +137,16 @@ def run_lighthouse(
     that did not load) returns that report; any other failure raises.
     """
     if urlsplit(url).scheme not in ("http", "https"):
-        raise ValueError("lighthouse audits only http(s) URLs")
+        raise LighthouseRefused("lighthouse audits only http(s) URLs")
     if any(
-        ord(c) <= 0x20 for c in url
+        ord(c) <= 0x20 or ord(c) == 0x7F for c in url
     ):  # urlsplit drops tabs and newlines; the argv would not
-        raise ValueError(
+        raise LighthouseRefused(
             "lighthouse audits only URLs without whitespace or control characters"
         )
     if _unsafe_for_shim(url, command, windows=os.name == "nt"):
         # only when the CLI script was not found beside npm's .cmd shim (see lighthouse_command)
-        raise ValueError(
+        raise LighthouseRefused(
             "on Windows, a URL with cmd.exe metacharacters cannot go through lighthouse.cmd"
         )
     proc = subprocess.Popen(
@@ -259,7 +299,7 @@ class LighthouseProbe(Probe):
             summary = summarize_lighthouse(self.runner(url, command=command))
         except Exception as error:  # noqa: BLE001 (a failed audit must not fail the run)
             reason = (
-                f": {error}" if isinstance(error, ValueError) else ""
+                f": {error}" if isinstance(error, LighthouseRefused) else ""
             )  # our own refusals say why
             ctx.run.notes.append(
                 f"lighthouse probe failed: {type(error).__name__}{reason}"
