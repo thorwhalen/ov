@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=468bc497"></script>
+    <script src="../_static/documentation_options.js?v=e2f3408e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.14" />
+  <meta name="docsearch:version" content="0.1.15" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -436,8 +436,8 @@
   <section id="module-ov.reporting.synopsis">
 <span id="ov-reporting-synopsis"></span><h1>ov.reporting.synopsis<a class="headerlink" href="#module-ov.reporting.synopsis" title="Link to this heading">#</a></h1>
 <p>Synopsis: structured map-reduce over findings into one agent-consumable file (§8.4).</p>
-<p>Maps each <a class="reference internal" href="ov.base.html#ov.base.Finding" title="ov.base.Finding"><code class="xref py py-class docutils literal notranslate"><span class="pre">Finding</span></code></a> into a compact synopsis record, **deduplicates
-deterministically** (cluster on type + evidence-ref overlap + normalized summary;
+<p>Maps each <a class="reference internal" href="ov.base.html#ov.base.Finding" title="ov.base.Finding"><code class="xref py py-class docutils literal notranslate"><span class="pre">Finding</span></code></a> into a compact synopsis record, <strong>deduplicates
+deterministically</strong> (cluster on type + evidence-ref overlap + normalized summary;
 merge to the union of evidence refs and the max severity), and emits two
 renderings from one source: <code class="docutils literal notranslate"><span class="pre">synopsis.json</span></code> (the SSOT a downstream agent
 consumes) and <code class="docutils literal notranslate"><span class="pre">SYNOPSIS.md</span></code> derived from it (never hand-authored). Evidence-id

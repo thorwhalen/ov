@@ -12,7 +12,7 @@ or paths.
 | [`render_reports`](#ov.reporting.render.render_reports)(run_or_analyses, \*[, ...])   | Render and persist the report sections; return their store keys/paths.   |
 |-----------------------------------------------------------------------------------------------|--------------------------------------------------------------------------|
 
-### ov.reporting.render.render_reports(run_or_analyses, , sections='default', out_dir=None, store=None)
+### ov.reporting.render.render_reports(run_or_analyses, `*`, sections='default', out_dir=None, store=None)
 
 Render and persist the report sections; return their store keys/paths.
 

@@ -11,7 +11,7 @@ the synopsis, returning the synopsis path/key. No model is involved.
 | [`run_overview`](#ov.reporting.overview.run_overview)(url, \*[, headed, mode, probes, ...])   | Run the full deterministic pipeline and return the synopsis path/key.   |
 |-------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------|
 
-### ov.reporting.overview.run_overview(url, , headed=False, mode='reconstruct', probes='default', store=None, out_dir=None, authorized=None, lenses=('ux', 'arch'), baseline=None, \*\*observe_kw)
+### ov.reporting.overview.run_overview(url, `*`, headed=False, mode='reconstruct', probes='default', store=None, out_dir=None, authorized=None, lenses=('ux', 'arch'), baseline=None, \*\*observe_kw)
 
 Run the full deterministic pipeline and return the synopsis path/key.
 

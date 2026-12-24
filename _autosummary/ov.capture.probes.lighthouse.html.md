@@ -32,6 +32,11 @@ Lighthouse itself; set `CHROME_PATH` to point it at a particular one.
 | [`LighthouseProbe`](#ov.capture.probes.lighthouse.LighthouseProbe)()   | Audit the run's target URL once with Lighthouse, at the end of the run.   |
 |----------------------------------------------------------------------|---------------------------------------------------------------------------|
 
+### Exceptions
+
+| [`LighthouseRefused`](#ov.capture.probes.lighthouse.LighthouseRefused)   | ov's own refusal to run Lighthouse; its message is quoted in the run's note.   |
+|----------------------------------------------------------------------|--------------------------------------------------------------------------------|
+
 ### ov.capture.probes.lighthouse.KILL_GRACE_S *= 5*
 
 Seconds Lighthouse gets to close its Chrome after SIGINT, before SIGKILL.
@@ -56,7 +61,7 @@ Seams (tests inject fakes): how to find the CLI, and how to run it.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### *static* runner(url, , command, timeout=180)
+#### *static* runner(url, `*`, command, timeout=180)
 
 Run Lighthouse on `url` and return its JSON report.
 
@@ -68,6 +73,12 @@ that did not load) returns that report; any other failure raises.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
+
+### *exception* ov.capture.probes.lighthouse.LighthouseRefused
+
+Bases: [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueError)
+
+ov’s own refusal to run Lighthouse; its message is quoted in the run’s note.
 
 ### ov.capture.probes.lighthouse.MAX_AUDITS *= 10*
 
@@ -86,12 +97,12 @@ Seconds one Lighthouse run may take.
 The command that runs Lighthouse, or `None` when the CLI is not installed.
 
 On Windows npm installs a `lighthouse.cmd` shim, which runs through cmd.exe and would
-reparse the URL; when the CLI script sits beside it, `node` runs that script directly.
+reparse the URL; when the CLI script can be found from it, `node` runs that script directly.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### ov.capture.probes.lighthouse.run_lighthouse(url, , command, timeout=180)
+### ov.capture.probes.lighthouse.run_lighthouse(url, `*`, command, timeout=180)
 
 Run Lighthouse on `url` and return its JSON report.
 
@@ -104,7 +115,7 @@ that did not load) returns that report; any other failure raises.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### ov.capture.probes.lighthouse.summarize_lighthouse(report, , max_audits=10)
+### ov.capture.probes.lighthouse.summarize_lighthouse(report, `*`, max_audits=10)
 
 Category scores and the failing audits of a Lighthouse report, the worst
 `max_audits` per category (pure).

@@ -3,8 +3,8 @@
 Playwright facade – the baseline driver (§9, D1).
 
 This hides Playwright behind a clean lifecycle so no caller (or skill, or future
-agent) ever touches a raw Playwright object. It is treated as a \*facade over a
-CDP escape hatch, not a wall\*: [`BrowserSession.cdp()`](#ov.capture.browser.BrowserSession.cdp) lazily attaches a
+agent) ever touches a raw Playwright object. It is treated as a *facade over a
+CDP escape hatch, not a wall*: [`BrowserSession.cdp()`](#ov.capture.browser.BrowserSession.cdp) lazily attaches a
 [`CdpSession`](ov.capture.cdp.html.md#ov.capture.cdp.CdpSession) for the ~20% the high-level API can’t reach.
 
 The sync Playwright API is used deliberately – capture is a synchronous,
@@ -32,7 +32,7 @@ Raised when Playwright or its browsers are not usable.
 Carries the install hint so the message is actionable, per the project’s
 informative-errors principle.
 
-### *class* ov.capture.browser.BrowserSession(config, , record_har=True)
+### *class* ov.capture.browser.BrowserSession(config, `*`, record_har=True)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

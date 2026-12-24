@@ -51,7 +51,7 @@ Return the TLS certificate info for `origin` (`Network.getCertificate`).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-#### get_full_ax_tree(, frame_id=None)
+#### get_full_ax_tree(`*`, frame_id=None)
 
 Return the full AX tree as flattened nodes (recorded as evidence).
 

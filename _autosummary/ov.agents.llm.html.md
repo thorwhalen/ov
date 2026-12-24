@@ -61,7 +61,7 @@ short-circuits (no optional dependency needed); the other forms defer to
 'hi'
 ```
 
-### ov.agents.llm.structured(prompt, schema, , llm=None, images=None, retries=1)
+### ov.agents.llm.structured(prompt, schema, `*`, llm=None, images=None, retries=1)
 
 Best-effort schema-conforming dict from an LLM, or `None` if unavailable.
 

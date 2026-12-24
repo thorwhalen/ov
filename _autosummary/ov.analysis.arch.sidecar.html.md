@@ -3,8 +3,8 @@
 Python facade over the Node reverse-engineering sidecar (§6.1, D2).
 
 The mature JS-only tooling (`source-map`, bundle unpacking, AST literal
-extraction) lives in a long-lived Node process spoken to over \*\*newline-delimited
-JSON-RPC 2.0 on stdio\*\* – the same transport MCP uses, sub-process-bound with no
+extraction) lives in a long-lived Node process spoken to over **newline-delimited
+JSON-RPC 2.0 on stdio** – the same transport MCP uses, sub-process-bound with no
 network exposure of a process that ingests untrusted JS. The wire contract is
 defined once here as typed methods; the sidecar functions are pure and stateless.
 
@@ -21,7 +21,7 @@ Everything degrades gracefully: if Node or the sidecar deps are absent,
 | [`SidecarUnavailable`](#ov.analysis.arch.sidecar.SidecarUnavailable)   | Raised when the Node sidecar cannot be used (Node/deps missing).   |
 |-----------------------------------------------------------------------|--------------------------------------------------------------------|
 
-### *class* ov.analysis.arch.sidecar.Sidecar(, node='node', script=None, timeout=30.0)
+### *class* ov.analysis.arch.sidecar.Sidecar(`*`, node='node', script=None, timeout=30.0)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

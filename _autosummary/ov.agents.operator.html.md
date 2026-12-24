@@ -68,7 +68,7 @@ Pursue `input_data` (the goal) and return `(CaptureRun, info)` (aw protocol).
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`CaptureRun`](ov.base.html.md#ov.base.CaptureRun), [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]
 
-### ov.agents.operator.make_llm_decider(llm=None, , instruction=None)
+### ov.agents.operator.make_llm_decider(llm=None, `*`, instruction=None)
 
 A model-backed [`Decider`](#ov.agents.operator.Decider) that picks the next [`Action`](ov.base.html.md#ov.base.Action).
 

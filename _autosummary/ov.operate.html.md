@@ -27,7 +27,7 @@ Primitives (each is individually callable and testable):
 | [`progress`](#ov.operate.progress)(history, \*[, no_progress_steps])         | Compute loop/no-progress facts from the journey `history` so far.            |
 | [`perceive`](#ov.operate.perceive)(page[, strategy])                         | Dispatch to the named perception strategy (defaults to `ax_snapshot`).       |
 
-### ov.operate.act(page, action, , perception='ax_snapshot', polite_rate_s=0.0)
+### ov.operate.act(page, action, `*`, perception='ax_snapshot', polite_rate_s=0.0)
 
 Execute `action` against `page` and return the result + a fresh Observation.
 
@@ -45,7 +45,7 @@ Append `step` to `run.steps` and return it.
 * **Return type:**
   [`JourneyStep`](ov.base.html.md#ov.base.JourneyStep)
 
-### ov.operate.make_step(, intent, action=None, pre_observation=None, result=None, artifact_ids=None, network_delta=0, console_delta=0, note=None)
+### ov.operate.make_step(`*`, intent, action=None, pre_observation=None, result=None, artifact_ids=None, network_delta=0, console_delta=0, note=None)
 
 Build a `JourneyStep` from an action’s before/after observations.
 
@@ -79,7 +79,7 @@ an informative error per the project’s principles.
 * **Return type:**
   [`Observation`](ov.base.html.md#ov.base.Observation)
 
-### ov.operate.progress(history, , no_progress_steps=3)
+### ov.operate.progress(history, `*`, no_progress_steps=3)
 
 Compute loop/no-progress facts from the journey `history` so far.
 

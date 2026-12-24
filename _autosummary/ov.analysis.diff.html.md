@@ -33,7 +33,7 @@ Two entry points:
 | [`finding_key`](#ov.analysis.diff.finding_key)(finding)                                | Return a stable cross-run identity for a finding (pure, model-free).                                                        |
 | [`load_diff`](#ov.analysis.diff.load_diff)(store, run_id)                            | Load a run's serialized [`RunDiff`](ov.base.html.md#ov.base.RunDiff) blob, or `None` if absent. |
 
-### ov.analysis.diff.build_diff(run_or_id, , baseline=None, store=None, persist=True)
+### ov.analysis.diff.build_diff(run_or_id, `*`, baseline=None, store=None, persist=True)
 
 Diff a run against a baseline (explicit or auto-discovered) and persist it.
 

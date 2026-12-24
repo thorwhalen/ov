@@ -57,7 +57,7 @@ Return the `Artifact` with `artifact_id` or `None`.
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* ov.OvConfig(, store_root=default_store_root(), headed=False, browser='chromium', nav_timeout_ms=30000, default_probes=('navigation', 'network', 'dom', 'screenshot', 'console', 'fingerprint', 'assets', 'a11y'), max_body_bytes=2000000, console_text_cap=2000, ws_frame_cap=4096, capture_body_content_types=('application/json', 'application/javascript', 'text/javascript', 'text/html', 'text/css', 'text/event-stream', 'application/graphql', 'application/xml', 'text/plain'), max_steps=40, max_failures=6, wall_clock_s=300.0, no_progress_steps=3, redact_values=True, capture_secrets=False, respect_robots=True, polite_rate_s=0.3, authorized=False, use_proxy=False, stealth_profile=None)
+### *class* ov.OvConfig(`*`, store_root=default_store_root(), headed=False, browser='chromium', nav_timeout_ms=30000, default_probes=('navigation', 'network', 'dom', 'screenshot', 'console', 'fingerprint', 'assets', 'a11y'), max_body_bytes=2000000, console_text_cap=2000, ws_frame_cap=4096, capture_body_content_types=('application/json', 'application/javascript', 'text/javascript', 'text/html', 'text/css', 'text/event-stream', 'application/graphql', 'application/xml', 'text/plain'), max_steps=40, max_failures=6, wall_clock_s=300.0, no_progress_steps=3, redact_values=True, capture_secrets=False, respect_robots=True, polite_rate_s=0.3, authorized=False, use_proxy=False, stealth_profile=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -129,7 +129,7 @@ Configuration for the model, should be a dictionary conforming to [`ConfigDict`]
 
 Deltas that got worse or are newly present (a downstream fix list).
 
-### ov.analyze(run, , lenses=('ux', 'arch'), llm=None, store=None)
+### ov.analyze(run, `*`, lenses=('ux', 'arch'), llm=None, store=None)
 
 Run the deterministic UX + architecture analyzers over a captured run.
 
@@ -140,7 +140,7 @@ evidence bundle to add narrative judgment.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### ov.check_requirements(, components=None, verbose=True)
+### ov.check_requirements(`*`, components=None, verbose=True)
 
 Detect missing system dependencies and print exact install commands.
 
@@ -158,7 +158,7 @@ True
 * **Return type:**
   [`RequirementReport`](ov.util.html.md#ov.util.RequirementReport)
 
-### ov.diff(run, , baseline=None, store=None)
+### ov.diff(run, `*`, baseline=None, store=None)
 
 Diff an analyzed run against a prior baseline run (own-target review mode).
 
@@ -178,7 +178,7 @@ The distinguishing capability of `mode="review"`: report what is *new*,
   first review run). Sets `Finding.diff_status` on the run in place and
   persists a `diff_<run_id>` blob that the review report + synopsis read.
 
-### ov.observe(url, , goal=None, journey=None, mode='reconstruct', probes='default', headed=False, store=None, crawl_pages=None, config=None, authorized=None, read_only=False)
+### ov.observe(url, `*`, goal=None, journey=None, mode='reconstruct', probes='default', headed=False, store=None, crawl_pages=None, config=None, authorized=None, read_only=False)
 
 Drive the target and capture everything. Zero-config default works.
 
@@ -213,14 +213,14 @@ Returns the synopsis path/handle. This is the pit-of-success entry point.
 * **Return type:**
   [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
 
-### ov.report(run_or_analyses, , sections='default', out_dir=None, store=None)
+### ov.report(run_or_analyses, `*`, sections='default', out_dir=None, store=None)
 
 Render Markdown reports from analyses. Returns the written paths/keys.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
 
-### ov.synopsis(reports_or_dir, , out=None, store=None)
+### ov.synopsis(reports_or_dir, `*`, out=None, store=None)
 
 Extract-and-aggregate many reports into one synopsis for downstream agents.
 

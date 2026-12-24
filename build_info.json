@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-08T17:13:01Z",
+  "built_at": "2026-12-24T05:19:03Z",
   "package": {
     "name": "ov",
-    "version": "0.1.14",
+    "version": "0.1.15",
     "display_name": "ov",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "afa8d405ee3b346b07aa74b22755af1a052873d8",
-    "short_commit": "afa8d40",
+    "commit": "66426ce4d0034c31fc5f57888abcd228a897b46e",
+    "short_commit": "66426ce",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/ov",
-    "commit_url": "https://github.com/thorwhalen/ov/commit/afa8d405ee3b346b07aa74b22755af1a052873d8",
+    "commit_url": "https://github.com/thorwhalen/ov/commit/66426ce4d0034c31fc5f57888abcd228a897b46e",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/ov",
-    "sha": "afa8d405ee3b346b07aa74b22755af1a052873d8",
+    "sha": "66426ce4d0034c31fc5f57888abcd228a897b46e",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "48115183879",
-    "run_url": "https://github.com/thorwhalen/ov/actions/runs/48115183879",
+    "run_id": "51516356123",
+    "run_url": "https://github.com/thorwhalen/ov/actions/runs/51516356123",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.26",
+    "epythet": "0.2.32",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -56,18 +56,20 @@
   },
   "site": {
     "modules_documented": 70,
-    "objects_documented": 375
+    "objects_documented": 376
   },
   "pypi": {
     "checked": true,
-    "latest": "0.1.14",
-    "relation": "same",
+    "latest": "0.1.16",
+    "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/ov && cd ov\ngit checkout afa8d405ee3b346b07aa74b22755af1a052873d8\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/ov && cd ov\ngit checkout 66426ce4d0034c31fc5f57888abcd228a897b46e\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.1.15) is behind the latest release on PyPI (0.1.16): `pip install ov` gives newer code than these docs describe."
+    ]
   }
 }

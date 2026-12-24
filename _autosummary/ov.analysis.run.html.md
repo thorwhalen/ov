@@ -28,7 +28,7 @@ rank, so they must not be lost to an earlier versionless detection).
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### ov.analysis.run.run_analysis(run, , lenses=('ux', 'arch'), store=None, config=None)
+### ov.analysis.run.run_analysis(run, `*`, lenses=('ux', 'arch'), store=None, config=None)
 
 Run the deterministic analyzers for `lenses` over a run; return per-analyzer summaries.
 

@@ -2,8 +2,8 @@
 
 Single source of truth (SSOT) for the `ov` artifact schema.
 
-One Pydantic v2 model tree defines *what a capture is* and \*what an analysis
-produces\*. Every other module reads from these models rather than inventing its
+One Pydantic v2 model tree defines *what a capture is* and *what an analysis
+produces*. Every other module reads from these models rather than inventing its
 own shapes – this is the SSOT discipline from the build specification (§3.3).
 
 The tree has four families:
@@ -72,7 +72,7 @@ touch an element carry a `ref` (a stable affordance handle) *and* a human
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* ov.base.ActionResult(, action, ok, error=None, observation=None, t_ms=0.0)
+### *class* ov.base.ActionResult(`*`, action, ok, error=None, observation=None, t_ms=0.0)
 
 Bases: `BaseModel`
 
@@ -85,7 +85,7 @@ layer) decide the next step without a second explicit observe call.
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* ov.base.Affordance(, ref, role, name='', bbox=None, enabled=True, editable=False)
+### *class* ov.base.Affordance(`*`, ref, role, name='', bbox=None, enabled=True, editable=False)
 
 Bases: `BaseModel`
 
@@ -178,7 +178,7 @@ honest “can’t tell from the evidence” outcome is `type="undetermined"`.
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* ov.base.FindingDelta(, key, status, direction='neutral', signal='', category='', title='', finding_id=None, baseline_finding_id=None, severity_score=None, baseline_severity_score=None, severity_tier=None, detail=None)
+### *class* ov.base.FindingDelta(`*`, key, status, direction='neutral', signal='', category='', title='', finding_id=None, baseline_finding_id=None, severity_score=None, baseline_severity_score=None, severity_tier=None, detail=None)
 
 Bases: `BaseModel`
 

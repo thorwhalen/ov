@@ -2,8 +2,8 @@
 
 Synopsis: structured map-reduce over findings into one agent-consumable file (§8.4).
 
-Maps each [`Finding`](ov.base.html.md#ov.base.Finding) into a compact synopsis record, \*\*deduplicates
-deterministically\*\* (cluster on type + evidence-ref overlap + normalized summary;
+Maps each [`Finding`](ov.base.html.md#ov.base.Finding) into a compact synopsis record, **deduplicates
+deterministically** (cluster on type + evidence-ref overlap + normalized summary;
 merge to the union of evidence refs and the max severity), and emits two
 renderings from one source: `synopsis.json` (the SSOT a downstream agent
 consumes) and `SYNOPSIS.md` derived from it (never hand-authored). Evidence-id
@@ -17,7 +17,7 @@ overlap is a model-free check, more reliable than LLM similarity-judging.
 | [`dedupe_findings`](#ov.reporting.synopsis.dedupe_findings)(findings)                     | Cluster + merge findings deterministically; return synopsis records (pure).              |
 | [`render_synopsis_md`](#ov.reporting.synopsis.render_synopsis_md)(doc)                       | Derive SYNOPSIS.md from the synopsis JSON (never hand-authored).                         |
 
-### ov.reporting.synopsis.build_synopsis(run_or_id, , out=None, store=None)
+### ov.reporting.synopsis.build_synopsis(run_or_id, `*`, out=None, store=None)
 
 Build + persist `synopsis.json` and the derived `SYNOPSIS.md`; return the md path/key.
 
@@ -27,7 +27,7 @@ the Markdown is derived. Both are written to the store (and `out` dir if given).
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### ov.reporting.synopsis.build_synopsis_doc(run, , diff=None)
+### ov.reporting.synopsis.build_synopsis_doc(run, `*`, diff=None)
 
 Build the `synopsis.json` SSOT document from a run’s findings (pure).
 

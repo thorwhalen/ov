@@ -146,7 +146,7 @@ whose path escapes the root are skipped and counted in `skipped_unsafe`.
 * **Return type:**
   [`MapRecovery`](#ov.analysis.arch.sourcemaps.MapRecovery)
 
-### ov.analysis.arch.sourcemaps.sanitize_source_path(raw, , source_root='')
+### ov.analysis.arch.sourcemaps.sanitize_source_path(raw, `*`, source_root='')
 
 Turn an untrusted `sources` entry into a safe root-relative path (or `None`).
 

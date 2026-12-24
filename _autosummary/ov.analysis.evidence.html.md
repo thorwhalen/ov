@@ -41,7 +41,7 @@ budget math and grounding are testable without it.
 * **Type:**
   Per-model image caps
 
-### ov.analysis.evidence.build_evidence_bundle(run, store, , step_id=None, model='opus', task='Assess UX and architecture; cite marks/facts for every claim.', max_marks=20, overlay=True, out_dir=None)
+### ov.analysis.evidence.build_evidence_bundle(run, store, `*`, step_id=None, model='opus', task='Assess UX and architecture; cite marks/facts for every claim.', max_marks=20, overlay=True, out_dir=None)
 
 Assemble a grounded [`EvidenceBundle`](ov.base.html.md#ov.base.EvidenceBundle) for a step (model-free).
 

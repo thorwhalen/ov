@@ -68,7 +68,7 @@ available (captured upstream). Falls back to selection order on a cycle.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`RegisteredFn`](#ov.registry.RegisteredFn)]
 
-#### register(name, , requires=(), produces=(), \*\*meta)
+#### register(name, `*`, requires=(), produces=(), \*\*meta)
 
 Decorator: register `fn` under `name` with its declared deps.
 

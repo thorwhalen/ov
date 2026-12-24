@@ -86,7 +86,7 @@ True
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### ov.analysis.reliability.verify_findings(findings, run, , bundle=None)
+### ov.analysis.reliability.verify_findings(findings, run, `*`, bundle=None)
 
 Apply cite-or-abstain + mark-membership; downgrade unsupported findings.
 

@@ -15,7 +15,7 @@ on the same browser, and is a context manager for safe teardown.
 | [`CaptureSession`](#ov.capture.session.CaptureSession)(\*, target_url[, config, ...])   | Drive one target and record everything into the store (zero-config default).   |
 |--------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------|
 
-### *class* ov.capture.session.CaptureSession(, target_url, config=None, store=None, mode='reconstruct', probes='default', record_har=True, read_only=False)
+### *class* ov.capture.session.CaptureSession(`*`, target_url, config=None, store=None, mode='reconstruct', probes='default', record_har=True, read_only=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -58,7 +58,7 @@ Navigate the page to `url` (waits for the default load state).
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### open(url=None, , intent='load')
+#### open(url=None, `*`, intent='load')
 
 Navigate to the target (or `url`) and capture the initial state.
 
@@ -69,7 +69,7 @@ Navigate to the target (or `url`) and capture the initial state.
 
 The active Playwright `Page` for `operate` primitives / the driver.
 
-#### snapshot_state(, intent='observe', strategy='ax_snapshot')
+#### snapshot_state(`*`, intent='observe', strategy='ax_snapshot')
 
 Capture all probes for the current state and journal a `JourneyStep`.
 

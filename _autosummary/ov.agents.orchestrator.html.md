@@ -64,7 +64,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 What a study produced: the run, the synopsis, report paths, and step metadata.
 
-### ov.agents.orchestrator.study(url, , llm=None, lenses=('ux', 'arch'), \*\*kwargs)
+### ov.agents.orchestrator.study(url, `*`, llm=None, lenses=('ux', 'arch'), \*\*kwargs)
 
 Run an end-to-end study of `url` (the in-package twin of the `study-web-app` skill).
 

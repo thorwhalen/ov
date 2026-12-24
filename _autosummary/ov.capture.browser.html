@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=468bc497"></script>
+    <script src="../_static/documentation_options.js?v=e2f3408e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.14" />
+  <meta name="docsearch:version" content="0.1.15" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -437,8 +437,8 @@
 <span id="ov-capture-browser"></span><h1>ov.capture.browser<a class="headerlink" href="#module-ov.capture.browser" title="Link to this heading">#</a></h1>
 <p>Playwright facade – the baseline driver (§9, D1).</p>
 <p>This hides Playwright behind a clean lifecycle so no caller (or skill, or future
-agent) ever touches a raw Playwright object. It is treated as a *facade over a
-CDP escape hatch, not a wall*: <a class="reference internal" href="#ov.capture.browser.BrowserSession.cdp" title="ov.capture.browser.BrowserSession.cdp"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BrowserSession.cdp()</span></code></a> lazily attaches a
+agent) ever touches a raw Playwright object. It is treated as a <em>facade over a
+CDP escape hatch, not a wall</em>: <a class="reference internal" href="#ov.capture.browser.BrowserSession.cdp" title="ov.capture.browser.BrowserSession.cdp"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BrowserSession.cdp()</span></code></a> lazily attaches a
 <a class="reference internal" href="ov.capture.cdp.html#ov.capture.cdp.CdpSession" title="ov.capture.cdp.CdpSession"><code class="xref py py-class docutils literal notranslate"><span class="pre">CdpSession</span></code></a> for the ~20% the high-level API can’t reach.</p>
 <p>The sync Playwright API is used deliberately – capture is a synchronous,
 step-by-step orchestration and the sync API keeps the code legible. HAR is

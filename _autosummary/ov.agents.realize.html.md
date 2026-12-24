@@ -23,7 +23,7 @@ a foreign-host tool server (`mcp`) is opt-in; call [`estimate()`](#ov.agents.rea
 | [`materialize`](#ov.agents.realize.materialize)(\*[, roles, dest, scope, ...])      | Realize ov's agents on the **host** backend: write `.claude/agents/` + link skills. |
 | [`realize_agent`](#ov.agents.realize.realize_agent)(role_or_name, \*[, backend, ...]) | Realize a single ov agent on `backend` (`"host"` | `"sdk"` | `"mcp"`).              |
 
-### ov.agents.realize.complete_agent(role_or_name, , skills_dir=None, policy=None, llm=None)
+### ov.agents.realize.complete_agent(role_or_name, `*`, skills_dir=None, policy=None, llm=None)
 
 `COMPLETE` one ov skill into a `coact.AgentDefinition` (the lift).
 
@@ -34,14 +34,14 @@ persona — the deterministic template path is used otherwise.
 * **Return type:**
   [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
 
-### ov.agents.realize.complete_all(, roles=None, skills_dir=None, policy=None)
+### ov.agents.realize.complete_all(`*`, roles=None, skills_dir=None, policy=None)
 
 `COMPLETE` every ov agent (or `roles`) → `{role: AgentDefinition}`.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### ov.agents.realize.estimate(roles=None, , skills_dir=None)
+### ov.agents.realize.estimate(roles=None, `*`, skills_dir=None)
 
 The cost gate — coact’s fan-out estimate over the selected ov agents.
 
@@ -57,7 +57,7 @@ print(estimate(["ux-analyst", "arch-analyst"]).render())
 * **Return type:**
   [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
 
-### ov.agents.realize.materialize(, roles=None, dest=None, scope='project', project_dir=None, link=True, skills_dir=None, force=False, policy=None)
+### ov.agents.realize.materialize(`*`, roles=None, dest=None, scope='project', project_dir=None, link=True, skills_dir=None, force=False, policy=None)
 
 Realize ov’s agents on the **host** backend: write `.claude/agents/` + link skills.
 
@@ -70,7 +70,7 @@ Code discovers both, then verifies discovery. Returns coact’s `RealizedHost`
 * **Return type:**
   [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
 
-### ov.agents.realize.realize_agent(role_or_name, , backend='host', skills_dir=None, policy=None, \*\*kwargs)
+### ov.agents.realize.realize_agent(role_or_name, `*`, backend='host', skills_dir=None, policy=None, \*\*kwargs)
 
 Realize a single ov agent on `backend` (`"host"` | `"sdk"` | `"mcp"`).
 

@@ -29,7 +29,7 @@ Run the server directly with `python -m ov.agents.mcp` (or the `ov mcp` CLI).
 | [`ov_tools`](#ov.agents.mcp.ov_tools)()                                      | The `ov` callables exposed as MCP tools (coarse, stateless, JSON-shaped).       |
 | [`study_url`](#ov.agents.mcp.study_url)(url, \*[, mode, authorized, ...])     | Study a web app end-to-end (deterministic) and return its synopsis.             |
 
-### ov.agents.mcp.capture_url(url, , mode='reconstruct', authorized=False, crawl_pages=0)
+### ov.agents.mcp.capture_url(url, `*`, mode='reconstruct', authorized=False, crawl_pages=0)
 
 Capture a web app (behavioral + static streams) and return a compact summary.
 
@@ -54,7 +54,7 @@ Run the `ov` MCP server over stdio (`python -m ov.agents.mcp` / `ov mcp`).
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### ov.agents.mcp.mcp_server(, name='ov', tools=None, input_trans=None)
+### ov.agents.mcp.mcp_server(`*`, name='ov', tools=None, input_trans=None)
 
 Build a FastMCP server exposing `ov` to foreign hosts (via `py2mcp`).
 
@@ -73,7 +73,7 @@ The `ov` callables exposed as MCP tools (coarse, stateless, JSON-shaped).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)]
 
-### ov.agents.mcp.study_url(url, , mode='reconstruct', authorized=False, crawl_pages=0, lenses='ux,arch')
+### ov.agents.mcp.study_url(url, `*`, mode='reconstruct', authorized=False, crawl_pages=0, lenses='ux,arch')
 
 Study a web app end-to-end (deterministic) and return its synopsis.
 

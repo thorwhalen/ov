@@ -52,7 +52,7 @@ Human-readable multi-line summary with install hints for what’s missing.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### ov.util.check_requirements(, components=None, verbose=True)
+### ov.util.check_requirements(`*`, components=None, verbose=True)
 
 Detect missing system dependencies and print exact install commands.
 
@@ -70,7 +70,7 @@ True
 * **Return type:**
   [`RequirementReport`](#ov.util.RequirementReport)
 
-### ov.util.content_hash(data, , length=16)
+### ov.util.content_hash(data, `*`, length=16)
 
 Return a short, stable SHA-256 hex digest for content-addressing.
 
@@ -84,7 +84,7 @@ True
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### ov.util.redact_mapping(mapping, , redact=True)
+### ov.util.redact_mapping(mapping, `*`, redact=True)
 
 Return a copy of `mapping` with values redacted when `redact` is true.
 
@@ -116,7 +116,7 @@ source tree.
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### ov.util.stable_hash(obj, , length=16)
+### ov.util.stable_hash(obj, `*`, length=16)
 
 Hash an arbitrary JSON-able object deterministically (sorted keys).
 

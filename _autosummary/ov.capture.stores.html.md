@@ -71,7 +71,7 @@ Load a `CaptureRun` by id (accepts bare id or `<id>.json`).
 * **Return type:**
   [`CaptureRun`](ov.base.html.md#ov.base.CaptureRun)
 
-#### put_artifact(data, , kind, step_id=None, content_type=None, meta=None)
+#### put_artifact(data, `*`, kind, step_id=None, content_type=None, meta=None)
 
 Store `data` content-addressed and return its `Artifact` record.
 

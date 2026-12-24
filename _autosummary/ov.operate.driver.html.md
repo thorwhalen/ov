@@ -20,7 +20,7 @@ Goal-pursuit (`advance` toward a success predicate) is the host’s job via the
 |------------------------------------------------------------------------------------|------------------------------------------------------------------------|
 | [`replay`](#ov.operate.driver.replay)(session, actions)          | Execute a scripted action list, capturing + journaling each step.      |
 
-### ov.operate.driver.crawl(session, , max_pages=5)
+### ov.operate.driver.crawl(session, `*`, max_pages=5)
 
 Politely crawl same-origin links breadth-first, capturing each page.
 

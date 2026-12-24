@@ -36,7 +36,7 @@ axe-style accessibility impact tiers -> numeric weight.
 
 Nielsen UX severity tiers (0 cosmetic .. 4 catastrophe) -> numeric weight.
 
-### ov.analysis.ux.severity.make_severity(impact_tier, , nodes=1, states_affected=1, journey_fraction=1.0)
+### ov.analysis.ux.severity.make_severity(impact_tier, `*`, nodes=1, states_affected=1, journey_fraction=1.0)
 
 Build a [`Severity`](ov.base.html.md#ov.base.Severity) with the `impact x reach` score.
 

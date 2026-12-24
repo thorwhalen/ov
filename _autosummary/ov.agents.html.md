@@ -149,7 +149,7 @@ A software-architecture analyst (Opus-routed). `llm` is the injected model.
 * **Return type:**
   [`AnalystAgent`](ov.agents.analyst.html.md#ov.agents.analyst.AnalystAgent)
 
-### ov.agents.complete_agent(role_or_name, , skills_dir=None, policy=None, llm=None)
+### ov.agents.complete_agent(role_or_name, `*`, skills_dir=None, policy=None, llm=None)
 
 `COMPLETE` one ov skill into a `coact.AgentDefinition` (the lift).
 
@@ -160,7 +160,7 @@ persona — the deterministic template path is used otherwise.
 * **Return type:**
   [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
 
-### ov.agents.complete_all(, roles=None, skills_dir=None, policy=None)
+### ov.agents.complete_all(`*`, roles=None, skills_dir=None, policy=None)
 
 `COMPLETE` every ov agent (or `roles`) → `{role: AgentDefinition}`.
 
@@ -193,7 +193,7 @@ once per agent lift, not in a hot loop, so the cost is immaterial.
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### ov.agents.estimate(roles=None, , skills_dir=None)
+### ov.agents.estimate(roles=None, `*`, skills_dir=None)
 
 The cost gate — coact’s fan-out estimate over the selected ov agents.
 
@@ -209,7 +209,7 @@ print(estimate(["ux-analyst", "arch-analyst"]).render())
 * **Return type:**
   [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
 
-### ov.agents.materialize(, roles=None, dest=None, scope='project', project_dir=None, link=True, skills_dir=None, force=False, policy=None)
+### ov.agents.materialize(`*`, roles=None, dest=None, scope='project', project_dir=None, link=True, skills_dir=None, force=False, policy=None)
 
 Realize ov’s agents on the **host** backend: write `.claude/agents/` + link skills.
 
@@ -222,7 +222,7 @@ Code discovers both, then verifies discovery. Returns coact’s `RealizedHost`
 * **Return type:**
   [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
 
-### ov.agents.mcp_server(, name='ov', tools=None, input_trans=None)
+### ov.agents.mcp_server(`*`, name='ov', tools=None, input_trans=None)
 
 Build a FastMCP server exposing `ov` to foreign hosts (via `py2mcp`).
 
@@ -241,7 +241,7 @@ The `ov` callables exposed as MCP tools (coarse, stateless, JSON-shaped).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)]
 
-### ov.agents.realize_agent(role_or_name, , backend='host', skills_dir=None, policy=None, \*\*kwargs)
+### ov.agents.realize_agent(role_or_name, `*`, backend='host', skills_dir=None, policy=None, \*\*kwargs)
 
 Realize a single ov agent on `backend` (`"host"` | `"sdk"` | `"mcp"`).
 
@@ -268,7 +268,7 @@ short-circuits (no optional dependency needed); the other forms defer to
 'hi'
 ```
 
-### ov.agents.skill_path(name, , skills_dir=None)
+### ov.agents.skill_path(name, `*`, skills_dir=None)
 
 Absolute path to skill `name`’s directory (the one holding `SKILL.md`).
 
@@ -278,7 +278,7 @@ discoverable, rather than letting coact fail later on a missing path.
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### ov.agents.structured(prompt, schema, , llm=None, images=None, retries=1)
+### ov.agents.structured(prompt, schema, `*`, llm=None, images=None, retries=1)
 
 Best-effort schema-conforming dict from an LLM, or `None` if unavailable.
 
@@ -295,7 +295,7 @@ Resolution order honours dependency injection:
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### ov.agents.study(url, , llm=None, lenses=('ux', 'arch'), \*\*kwargs)
+### ov.agents.study(url, `*`, llm=None, lenses=('ux', 'arch'), \*\*kwargs)
 
 Run an end-to-end study of `url` (the in-package twin of the `study-web-app` skill).
 

@@ -119,7 +119,7 @@ True
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### ov.analysis.arch.graphql.type_to_schema(type_ref, types, , depth=3, nullable=True)
+### ov.analysis.arch.graphql.type_to_schema(type_ref, types, `*`, depth=3, nullable=True)
 
 A GraphQL type reference as JSON Schema (pure); nullable unless wrapped in `NON_NULL`.
 
