@@ -62,8 +62,8 @@ def lighthouse_command() -> list[str] | None:
 def _node_command_for_shim(path: str, *, node: str | None) -> list[str] | None:
     """``[node, <the CLI script>]`` for a ``.cmd``/``.bat`` shim whose script is found, else None.
 
-    Looked for: beside the shim (npm's global layout), beside its folder (a
-    ``node_modules/.bin`` shim), then at the path the shim's own text names (pnpm, yarn).
+    Looked for: beside the shim (npm's global layout), at the path
+    the shim's own text names (pnpm), then beside a ``node_modules/.bin`` folder.
     A ``node.exe`` beside the shim is preferred, as the shim itself does.
 
     >>> _node_command_for_shim("/usr/bin/lighthouse", node="node") is None
@@ -71,12 +71,16 @@ def _node_command_for_shim(path: str, *, node: str | None) -> list[str] | None:
     """
     if not node or not path.lower().endswith(_SHIM_SUFFIXES):
         return None
+    path = os.path.abspath(path)
     folder = os.path.dirname(path)
     candidates = [
         os.path.join(folder, "node_modules", "lighthouse", "cli", "index.js"),
-        os.path.join(os.path.dirname(folder), "lighthouse", "cli", "index.js"),
         *_scripts_named_in(path),
     ]
+    if os.path.basename(folder) == ".bin":  # node_modules/.bin: the package is beside it
+        candidates.append(
+            os.path.join(os.path.dirname(folder), "lighthouse", "cli", "index.js")
+        )
     script = next((c for c in candidates if os.path.isfile(c)), None)
     if script is None:
         return None

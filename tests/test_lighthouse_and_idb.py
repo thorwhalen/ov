@@ -395,3 +395,15 @@ def test_delete_is_refused_and_only_ov_refusals_are_quoted():
 
     with pytest.raises(LighthouseRefused, match="control"):
         run_lighthouse("http://t/\x7f", command=["false"])
+
+
+def test_a_script_beside_an_ordinary_folder_is_not_taken(tmp_path):
+    from ov.capture.probes.lighthouse import _node_command_for_shim
+
+    shim = tmp_path / "bin" / "lighthouse.cmd"
+    shim.parent.mkdir()
+    shim.write_text("@node ...")
+    stray = tmp_path / "lighthouse" / "cli" / "index.js"
+    stray.parent.mkdir(parents=True)
+    stray.write_text("")
+    assert _node_command_for_shim(str(shim), node="node") is None
