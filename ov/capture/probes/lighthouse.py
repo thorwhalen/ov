@@ -77,7 +77,9 @@ def _node_command_for_shim(path: str, *, node: str | None) -> list[str] | None:
         os.path.join(folder, "node_modules", "lighthouse", "cli", "index.js"),
         *_scripts_named_in(path),
     ]
-    if os.path.basename(folder) == ".bin":  # node_modules/.bin: the package is beside it
+    if (
+        os.path.basename(folder) == ".bin"
+    ):  # node_modules/.bin: the package is beside it
         candidates.append(
             os.path.join(os.path.dirname(folder), "lighthouse", "cli", "index.js")
         )
