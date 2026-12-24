@@ -366,3 +366,32 @@ def test_a_cmd_shim_with_its_script_beside_it_runs_through_node(tmp_path):
     script.write_text("")
     assert _node_command_for_shim(str(shim), node="node") == ["node", str(script)]
     assert _node_command_for_shim(str(shim), node=None) is None
+
+
+def test_a_shim_finds_its_script_from_a_bin_folder_or_its_own_text(tmp_path):
+    from ov.capture.probes.lighthouse import _node_command_for_shim
+
+    bin_shim = tmp_path / "node_modules" / ".bin" / "lighthouse.cmd"
+    bin_shim.parent.mkdir(parents=True)
+    bin_shim.write_text("@node ...")
+    script = tmp_path / "node_modules" / "lighthouse" / "cli" / "index.js"
+    script.parent.mkdir(parents=True)
+    script.write_text("")
+    assert _node_command_for_shim(str(bin_shim), node="node") == ["node", str(script)]
+
+    shim = tmp_path / "pnpm" / "lighthouse.CMD"
+    shim.parent.mkdir()
+    target = tmp_path / "pnpm" / "global" / "5" / "lighthouse" / "cli" / "index.js"
+    target.parent.mkdir(parents=True)
+    target.write_text("")
+    shim.write_text('@"%~dp0\\node.exe" "%~dp0\\global\\5\\lighthouse\\cli\\index.js" %*\n')
+    assert _node_command_for_shim(str(shim), node="node") == ["node", str(target)]
+    (shim.parent / "node.exe").write_text("")
+    assert _node_command_for_shim(str(shim), node="node")[0] == str(shim.parent / "node.exe")
+
+
+def test_delete_is_refused_and_only_ov_refusals_are_quoted():
+    from ov.capture.probes.lighthouse import LighthouseRefused, run_lighthouse
+
+    with pytest.raises(LighthouseRefused, match="control"):
+        run_lighthouse("http://t/\x7f", command=["false"])

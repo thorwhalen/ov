@@ -11,6 +11,7 @@ description: >-
 coact:
   model: opus
   tools: [Bash, Read, Grep, Glob]
+  skills: [ov-capture, ov-operate, ov-analyze-ux, ov-analyze-arch, ov-report]
   memory: project
   mcp:
     - module: ov.agents.mcp
