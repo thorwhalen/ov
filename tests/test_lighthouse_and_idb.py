@@ -350,7 +350,7 @@ def test_run_lighthouse_refuses_cmd_metacharacters_through_a_windows_cmd_shim(mo
 def test_run_lighthouse_refuses_whitespace_and_control_characters():
     from ov.capture.probes.lighthouse import run_lighthouse
 
-    for url in ("http://t/\n--config-path=x.js", "http://t/ a", "http://t/\ta"):
+    for url in ("http://t/\n--config-path=x.js", "http://t/\ta"):
         with pytest.raises(ValueError, match="whitespace"):
             run_lighthouse(url, command=["false"])
 
@@ -407,3 +407,30 @@ def test_a_script_beside_an_ordinary_folder_is_not_taken(tmp_path):
     stray.parent.mkdir(parents=True)
     stray.write_text("")
     assert _node_command_for_shim(str(shim), node="node") is None
+
+
+def test_plain_spaces_are_encoded_and_control_characters_still_refused(monkeypatch):
+    from ov.capture.probes import lighthouse as lh
+
+    seen = []
+
+    def _popen(args, **kwargs):
+        seen.append(args)
+        raise OSError("stop here")
+
+    monkeypatch.setattr(lh.subprocess, "Popen", _popen)
+    for given, passed in (
+        ("http://t/a b c", "http://t/a%20b%20c"),
+        ("  http://t/a  ", "http://t/a"),
+        ("http://t/a%20b c", "http://t/a%20b%20c"),
+    ):
+        with pytest.raises(OSError):
+            lh.run_lighthouse(given, command=["lh"])
+        assert passed in seen[-1]
+    started = len(seen)
+    for url in ("http://t/\n", "http://t/\ta", " http://t/\r", "http://t/ \x7f"):
+        with pytest.raises(lh.LighthouseRefused, match="control"):
+            lh.run_lighthouse(url, command=["lh"])
+    with pytest.raises(lh.LighthouseRefused, match="http"):
+        lh.run_lighthouse(" --config-path=x http://t", command=["lh"])
+    assert len(seen) == started
