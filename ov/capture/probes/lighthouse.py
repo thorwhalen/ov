@@ -138,6 +138,8 @@ def run_lighthouse(
     run that exits non-zero but still printed a report (a ``runtimeError``, such as a page
     that did not load) returns that report; any other failure raises.
     """
+    # As a browser does: spaces at the ends are dropped, spaces inside are encoded.
+    url = url.strip(" ").replace(" ", "%20")
     if urlsplit(url).scheme not in ("http", "https"):
         raise LighthouseRefused("lighthouse audits only http(s) URLs")
     if any(
