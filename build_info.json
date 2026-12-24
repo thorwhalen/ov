@@ -1,32 +1,34 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-24T05:19:03Z",
+  "built_at": "2026-12-24T05:33:17Z",
   "package": {
     "name": "ov",
-    "version": "0.1.15",
+    "version": "0.1.17",
     "display_name": "ov",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "66426ce4d0034c31fc5f57888abcd228a897b46e",
-    "short_commit": "66426ce",
+    "commit": "433a88367695ddc392fcf55ee7848a0b5b1e41a8",
+    "short_commit": "433a883",
     "branch": "main",
-    "tags": [],
+    "tags": [
+      "0.1.17"
+    ],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/ov",
-    "commit_url": "https://github.com/thorwhalen/ov/commit/66426ce4d0034c31fc5f57888abcd228a897b46e",
+    "commit_url": "https://github.com/thorwhalen/ov/commit/433a88367695ddc392fcf55ee7848a0b5b1e41a8",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/ov",
-    "sha": "66426ce4d0034c31fc5f57888abcd228a897b46e",
+    "sha": "eca13fc01a676de07bbb176ec11a9ae73c8fd1f6",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "51516356123",
-    "run_url": "https://github.com/thorwhalen/ov/actions/runs/51516356123",
+    "run_id": "51518342700",
+    "run_url": "https://github.com/thorwhalen/ov/actions/runs/51518342700",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -61,15 +63,15 @@
   "pypi": {
     "checked": true,
     "latest": "0.1.16",
-    "relation": "behind",
+    "relation": "ahead",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/ov && cd ov\ngit checkout 66426ce4d0034c31fc5f57888abcd228a897b46e\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/ov && cd ov\ngit checkout 433a88367695ddc392fcf55ee7848a0b5b1e41a8\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": false,
     "notes": [
-      "The documented version (0.1.15) is behind the latest release on PyPI (0.1.16): `pip install ov` gives newer code than these docs describe."
+      "The documented version (0.1.17) is ahead of the latest release on PyPI (0.1.16): these docs describe unreleased code."
     ]
   }
 }

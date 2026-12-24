@@ -5,21 +5,21 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-24 05:19 UTC** from commit <a href="https://github.com/thorwhalen/ov/commit/66426ce4d0034c31fc5f57888abcd228a897b46e"><code>66426ce</code></a> on branch <code>main</code>, for **ov 0.1.15** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-24 05:33 UTC** from commit <a href="https://github.com/thorwhalen/ov/commit/433a88367695ddc392fcf55ee7848a0b5b1e41a8"><code>433a883</code></a> on branch <code>main</code>, for **ov 0.1.17** (from <code>pyproject.toml</code>).
 
 :::{warning}
 The documentation and the package may be misaligned:
 
-- The documented version (0.1.15) is behind the latest release on PyPI (0.1.16): `pip install ov` gives newer code than these docs describe.
+- The documented version (0.1.17) is ahead of the latest release on PyPI (0.1.16): these docs describe unreleased code.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/thorwhalen/ov/commit/66426ce4d0034c31fc5f57888abcd228a897b46e"><code>66426ce4d0034c31fc5f57888abcd228a897b46e</code></a> |
+| Commit | <a href="https://github.com/thorwhalen/ov/commit/433a88367695ddc392fcf55ee7848a0b5b1e41a8"><code>433a88367695ddc392fcf55ee7848a0b5b1e41a8</code></a> |
 | Branch | <code>main</code> |
-| Tags at this commit | none |
+| Tags at this commit | <code>0.1.17</code> |
 | Working tree | clean |
 | Remote | <code>https://github.com/thorwhalen/ov</code> |
 
@@ -28,9 +28,9 @@ The documentation and the package may be misaligned:
 | | |
 |---|---|
 | Repository | <code>thorwhalen/ov</code> |
-| Run | <a href="https://github.com/thorwhalen/ov/actions/runs/51516356123">51516356123</a> |
+| Run | <a href="https://github.com/thorwhalen/ov/actions/runs/51518342700">51518342700</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>66426ce4d0034c31fc5f57888abcd228a897b46e</code> (in the history of the built commit) |
+| Event commit | <code>eca13fc01a676de07bbb176ec11a9ae73c8fd1f6</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -55,13 +55,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/ov/0.1.16/">0.1.16</a>, newer than the documented version (0.1.15).
+Latest release: <a href="https://pypi.org/project/ov/0.1.16/">0.1.16</a>, older than the documented version (0.1.17).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/ov && cd ov
-git checkout 66426ce4d0034c31fc5f57888abcd228a897b46e
+git checkout 433a88367695ddc392fcf55ee7848a0b5b1e41a8
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

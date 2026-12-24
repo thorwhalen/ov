@@ -1,4 +1,4 @@
-> built 2026-12-24 05:19 UTC from 66426ce (main) · ov 0.1.15. Details: build_info.json
+> built 2026-12-24 05:33 UTC from 433a883 (main) · ov 0.1.17. Details: build_info.json
 
 # index.html.md
 
@@ -5689,20 +5689,20 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-24 05:19 UTC** from commit 66426ce on branch main, for **ov 0.1.15** (from pyproject.toml).
+This documentation was built on **2026-12-24 05:33 UTC** from commit 433a883 on branch main, for **ov 0.1.17** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.1.15) is behind the latest release on PyPI (0.1.16): `pip install ov` gives newer code than these docs describe.
+- The documented version (0.1.17) is ahead of the latest release on PyPI (0.1.16): these docs describe unreleased code.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 66426ce4d0034c31fc5f57888abcd228a897b46e |
+| Commit              | 433a88367695ddc392fcf55ee7848a0b5b1e41a8 |
 | Branch              | main                                     |
-| Tags at this commit | none                                     |
+| Tags at this commit | 0.1.17                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/thorwhalen/ov         |
 
@@ -5711,9 +5711,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/ov                                                                 |
-| Run          | 51516356123                                                                   |
+| Run          | 51518342700                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 66426ce4d0034c31fc5f57888abcd228a897b46e (in the history of the built commit) |
+| Event commit | eca13fc01a676de07bbb176ec11a9ae73c8fd1f6 (in the history of the built commit) |
 
 ## Tools
 
@@ -5738,13 +5738,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.16, newer than the documented version (0.1.15).
+Latest release: 0.1.16, older than the documented version (0.1.17).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/ov && cd ov
-git checkout 66426ce4d0034c31fc5f57888abcd228a897b46e
+git checkout 433a88367695ddc392fcf55ee7848a0b5b1e41a8
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

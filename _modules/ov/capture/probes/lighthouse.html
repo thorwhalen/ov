@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../../_static/documentation_options.js?v=e2f3408e"></script>
+    <script src="../../../../_static/documentation_options.js?v=71734efd"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.15" />
+  <meta name="docsearch:version" content="0.1.17" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -803,7 +803,9 @@ window.runMermaid = runMermaid;</script>
         <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="s2">"node_modules"</span><span class="p">,</span> <span class="s2">"lighthouse"</span><span class="p">,</span> <span class="s2">"cli"</span><span class="p">,</span> <span class="s2">"index.js"</span><span class="p">),</span>
         <span class="o">*</span><span class="n">_scripts_named_in</span><span class="p">(</span><span class="n">path</span><span class="p">),</span>
     <span class="p">]</span>
-    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span> <span class="o">==</span> <span class="s2">".bin"</span><span class="p">:</span>  <span class="c1"># node_modules/.bin: the package is beside it</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span> <span class="o">==</span> <span class="s2">".bin"</span>
+    <span class="p">):</span>  <span class="c1"># node_modules/.bin: the package is beside it</span>
         <span class="n">candidates</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
             <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">folder</span><span class="p">),</span> <span class="s2">"lighthouse"</span><span class="p">,</span> <span class="s2">"cli"</span><span class="p">,</span> <span class="s2">"index.js"</span><span class="p">)</span>
         <span class="p">)</span>
@@ -864,6 +866,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    run that exits non-zero but still printed a report (a ``runtimeError``, such as a page</span>
 <span class="sd">    that did not load) returns that report; any other failure raises.</span>
 <span class="sd">    """</span>
+    <span class="c1"># As a browser does: spaces at the ends are dropped, spaces inside are encoded.</span>
+    <span class="n">url</span> <span class="o">=</span> <span class="n">url</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s2">" "</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">" "</span><span class="p">,</span> <span class="s2">"%20"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">urlsplit</span><span class="p">(</span><span class="n">url</span><span class="p">)</span><span class="o">.</span><span class="n">scheme</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"http"</span><span class="p">,</span> <span class="s2">"https"</span><span class="p">):</span>
         <span class="k">raise</span> <span class="n">LighthouseRefused</span><span class="p">(</span><span class="s2">"lighthouse audits only http(s) URLs"</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">any</span><span class="p">(</span>
